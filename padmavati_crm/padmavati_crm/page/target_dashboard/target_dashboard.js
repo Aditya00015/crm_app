@@ -12,6 +12,8 @@ var This_weeks_Lead_Target = [];
 var This_months_Lead_Target = [];
 var This_years_Lead_Target = [];
 
+
+
 // Function to calculate the yearly target for each item group
 function calculateYearlyTargetByGroup(data) {
 	const totalsByGroup = {};
