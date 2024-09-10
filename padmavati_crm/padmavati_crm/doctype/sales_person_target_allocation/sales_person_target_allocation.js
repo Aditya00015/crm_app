@@ -75,20 +75,36 @@ frappe.ui.form.on('Sales Person Target Allocation', {
     designation(frm) {
         if (frm.doc.designation && frm.doc.designation.length > 0) {
             frm.add_custom_button(__("Fetch Sales Person"), () => {
+                // Function to dynamically build the filters based on available values
+                let filters = {};
+
+                if (frm.doc.area) {
+                    filters["custom_area"] = frm.doc.area;
+                }
+                if (frm.doc.country) {
+                    filters["custom_country"] = frm.doc.country;
+                }
+                if (frm.doc.state) {
+                    filters["custom_state_"] = frm.doc.state;
+                }
+                if (frm.doc.district) {
+                    filters["custom_district"] = frm.doc.district;
+                }
+                if (frm.doc.designation) {
+                    filters["designation"] = frm.doc.designation;
+                }
+
+                // Make the call with dynamic filters
                 frappe.call({
                     method: "frappe.client.get_list",
                     args: {
                         doctype: "Employee",
-                        filters: {
-                            "custom_area": frm.doc.area,
-                            "designation": frm.doc.designation
-                        },
+                        filters: filters,
                         fields: ["*"]
                     },
                     callback: function (r) {
                         if (r.message) {
                             const response = r.message;
-                            console.log(response);
                             response.forEach(data => {
                                 // Fetch Sales Person record using the employee record name
                                 frappe.call({

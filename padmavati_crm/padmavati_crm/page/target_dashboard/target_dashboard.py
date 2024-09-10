@@ -57,6 +57,21 @@ def get_leads_records_based_on_sales_person():
     except Exception as e:
         frappe.throw(e)
 
+@frappe.whitelist()
+def get_sales_order_records_based_on_sales_person():
+    all_records = []
+    try:
+        # Fetching the lead records
+        sales_order_records = frappe.get_list(
+            "Sales Order", filters=[["owner", "=", frappe.session.user]], fields=["*"]
+        )
+        for records in sales_order_records:
+            single_so_record = frappe.get_doc("Sales Order", records, fields=["*"])
+            all_records.append(single_so_record)
+        return all_records
+    except Exception as e:
+        frappe.throw(e)
+
 
 @frappe.whitelist()
 def get_daily_lead_records_count():

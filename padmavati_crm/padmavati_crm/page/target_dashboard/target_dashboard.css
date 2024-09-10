@@ -45,7 +45,8 @@
     border-radius: 4px;
 }
 
-.lead_filters_selection {
+.lead_filters_selection,
+.sales_order_filters_selection {
     padding: 10px;
 }
 

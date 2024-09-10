@@ -175,6 +175,9 @@ frappe.ui.form.on('Sales Person', {
                         }
                     </style>
                     <div class="grid">`;
+                    response.message.forEach(function (record) {
+                        
+                    })
                     let target_lead_view_html = `<style>
                         .grid {
                             display: grid;
@@ -266,6 +269,7 @@ frappe.ui.form.on('Sales Person', {
                                 name: record.name
                             },
                             callback: function (recordDetails) {
+                                console.log(recordDetails);
                                 if (recordDetails && recordDetails.message) {
                                     // Check if the current salesperson is in the sales_person_list
                                     let isTargeted = recordDetails.message.sales_person_list.some(row => row.sales_person_name === frm.doc.name);

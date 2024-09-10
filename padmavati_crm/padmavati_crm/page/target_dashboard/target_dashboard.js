@@ -18,7 +18,10 @@ var This_months_Lead_record;
 var This_quarters_Lead_record;
 var This_Years_Lead_Record;
 var This_Quarters_Lead_Value;
+var Sales_Orders_Records;
 var Current_Quarter;
+var Final_Card_Quantity;
+
 
 // ------------------------------------Function to get current quarter---------------------------------//
 function getCurrentQuarter() {
@@ -152,7 +155,7 @@ function calculateYearlyLead(data) {
 }
 
 
-// Calling the fetch lead records function
+// -----------------------------------Calling the fetch lead records function-------------------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_leads_records_based_on_sales_person",
 	callback: (response) => {
@@ -160,7 +163,15 @@ frappe.call({
 	}
 })
 
-// Function to append lead_records in table
+// -----------------------------------Calling the fetch sales order records function-------------------------------//
+frappe.call({
+	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_sales_order_records_based_on_sales_person",
+	callback: (response) => {
+		Sales_Orders_Records = response.message;
+	}
+})
+
+// --------------------------------Function to append lead_records in table------------------------------//
 function appendLeadRecordsToTable() {
 	const leadTableBody = document.getElementById('lead-report-data');
 
@@ -178,7 +189,47 @@ function appendLeadRecordsToTable() {
 	});
 }
 
-// Calling the fetch todays lead record count
+
+// --------------------------------Function to append sales_order_records in table------------------------------//
+function appendSalesOrderRecordsToTable() {
+	const salesOrderTableBody = document.getElementById('sales-order-report-data');
+
+	Sales_Orders_Records.forEach(so => {
+		const final_litre_quantities = [];
+		so.items.forEach(item => {
+			frappe.call({
+				method: "frappe.client.get",
+				args: {
+					doctype: "Item",
+					name: item.item_name,
+				},
+				callback: (response) => {
+					const uom_table = response.message.uoms;
+					const uom_conversion_factor = parseInt(uom_table.filter(data => data.uom === item.uom).map(data => data.conversion_factor));
+					const litre_conversion_factor = parseInt(uom_table.filter(data => data.uom === "Litre").map(data => data.conversion_factor));
+					final_litre_quantity = (uom_conversion_factor / litre_conversion_factor) * item.qty;
+					final_litre_quantities.push({
+						final_litre_quantity: final_litre_quantity,
+						item_group: item.item_group
+					});
+					const row = document.createElement('tr');
+					row.innerHTML = `
+					<td><a href="/app/sales-order/${so.name}">${so.name}</a></td>
+					<td>${so.customer}</td>
+					<td>${item.item_name}</td>
+					<td>${item.delivery_date}</td>
+					<td>${item.uom}</td>
+					<td>${item.qty}</td>
+					<td>${final_litre_quantity}</td>
+					`;
+					salesOrderTableBody.appendChild(row);
+					Final_Card_Quantity = final_litre_quantities;
+				}
+			})
+		})
+	});
+}
+// ----------------------------Calling the fetch todays lead record count------------------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_daily_lead_records_count",
 	callback: (response) => {
@@ -186,7 +237,7 @@ frappe.call({
 	}
 })
 
-// Calling the fetch this weeks lead record count
+// -----------------------------------Calling the fetch this weeks lead record count--------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_this_weeks_lead_records_count",
 	callback: (response) => {
@@ -194,7 +245,7 @@ frappe.call({
 	}
 })
 
-// Calling the fetch this months lead record count
+// -------------------------------Calling the fetch this months lead record count---------------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_this_months_lead_records_count",
 	callback: (response) => {
@@ -202,7 +253,7 @@ frappe.call({
 	}
 })
 
-// Calling the fetch this quarters lead records
+// ----------------------Calling the fetch this quarters lead records--------------------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_this_quarters_lead_records_count",
 	callback: (response) => {
@@ -210,7 +261,7 @@ frappe.call({
 	}
 })
 
-// Calling the fetch this years lead records
+// ---------------------Calling the fetch this years lead records-------------------------------//
 frappe.call({
 	method: "padmavati_crm.padmavati_crm.page.target_dashboard.target_dashboard.get_this_years_lead_records_count",
 	callback: (response) => {
@@ -225,20 +276,26 @@ function appendTodaysTarget() {
 	const monthtargetDiv = document.querySelector('.monthly_target');
 	const quartertargetDiv = document.querySelector('.quarterly_target');
 	const yeartargetDiv = document.querySelector('.yearly_target');
-
-	// Append item and lead targets for today
-	Todays_Item_Target.forEach(item => {
-		const itemDiv = document.createElement('div');
-		itemDiv.classList.add('target-item');
-		itemDiv.innerHTML = `<h5>${item.item_group}: 0/${item.item_group_target} ${item.item_group_uom}</h5>`;
-		todaytargetDiv.appendChild(itemDiv);
-	});
-	Todays_Lead_Target.forEach(lead => {
-		const leadDiv = document.createElement('div');
-		leadDiv.classList.add('target-lead');
-		leadDiv.innerHTML = `<h5>Leads: ${Todays_Lead_Record_Count.length}/${lead.today_lead_target}</h5>`;
-		todaytargetDiv.appendChild(leadDiv);
-	});
+	setTimeout(() => {
+		const final_quantity_per_black_water = Final_Card_Quantity.filter(data => data.item_group === "Black Water").map(data => data.final_litre_quantity);
+		Todays_Item_Target.forEach(item => {
+			const itemDiv = document.createElement('div');
+			itemDiv.classList.add('target-item');
+			if (item.item_group === "Black Water") {
+				itemDiv.innerHTML = `<h5>${item.item_group}: ${eval(final_quantity_per_black_water.join("+"))} /${item.item_group_target} ${item.item_group_uom}</h5>`;
+			} else  {
+				itemDiv.innerHTML = `<h5>${item.item_group}: 0 /${item.item_group_target} ${item.item_group_uom}</h5>`;
+			}
+			todaytargetDiv.appendChild(itemDiv);
+		});
+		// Append item and lead targets for today
+		Todays_Lead_Target.forEach(lead => {
+			const leadDiv = document.createElement('div');
+			leadDiv.classList.add('target-lead');
+			leadDiv.innerHTML = `<h5>Leads: ${Todays_Lead_Record_Count.length}/${lead.today_lead_target}</h5>`;
+			todaytargetDiv.appendChild(leadDiv);
+		});
+	}, 1000)
 
 	// Append item and lead targets for the week
 	This_weeks_Item_Target.forEach(item => {
@@ -373,42 +430,14 @@ frappe.pages['target-dashboard'].on_page_load = function (wrapper) {
 
 			// Calling the appending function of lead records
 			appendLeadRecordsToTable();
-			// var data = document.querySelector(".lead_filters_selection").value
-			// console.log(document.querySelector(".lead_filters_selection").value);
-			// console.log(This_weeks_Lead_record);
-			// Select the lead filters dropdown element
-var leadFilters = document.querySelector(".lead_filters_selection");
 
-// Add an onchange event listener
-leadFilters.addEventListener("change", function() {
-    // Get the value of the selected option
-    var data = leadFilters.value;
+			// Calling the appending function of lead records
+			appendSalesOrderRecordsToTable();
 
-    // Log the selected value
-    console.log(data);
-
-    // Assuming This_weeks_Lead_record is already defined as an array of leads
-    console.log(This_weeks_Lead_record);
-
-    // Clear previous data from the lead-report-data element
-    const leadTableBody = document.getElementById("lead-report-data");
-    // leadTableBody.innerHTML = ""; // Clear previous content
-
-    This_weeks_Lead_record.forEach(lead => {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td><a href="/app/lead/${lead.name}">${lead.name}</a></td>
-            <td>${lead.lead_name}</td>
-            <td>${lead.company_name}</td>
-            <td>${lead.industry}</td>
-            <td>${lead.mobile_no}</td>
-            <td>${lead.qualification_status}</td>
-        `;
-        leadTableBody.appendChild(row);
-    });
-});
-
-
+			// // 
+			// setTimeout(() => {
+			// 	console.log(eval(Final_Card_Quantity.join("+")))
+			// }, 1000)
 		}
 	});
 
