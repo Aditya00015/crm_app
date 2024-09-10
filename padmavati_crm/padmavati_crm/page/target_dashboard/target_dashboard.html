@@ -1,0 +1,96 @@
+<div class="row number-container">
+    <div class="col border mr-3 today_target">
+        Today
+    </div>
+    <div class="col border mr-3 weekly_target">
+        This Week
+    </div>
+    <div class="col border mr-3 monthly_target">
+        This Month
+    </div>
+    <div class="col border mr-3 quarterly_target">
+        This Quarter
+    </div>
+    <div class="col border yearly_target">
+        This Year
+    </div>
+</div>
+<div class="report-container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin : 0px; font-weight: 600;">Lead Details</h3>
+        <div style="display:  flex; gap: 20px; align-items: center;">
+            <label>From</label>
+            <input type="date" style="padding : 8px" />
+
+            <label>To</label>
+            <input type="date" style="padding : 8px" />
+            <div>
+                <select class="lead_filters_selection">
+                    <option>Today</option>
+                    <option>Last Week</option>
+                    <option>Yesterday</option>
+                    <option>This Week</option>
+                    <option>This Month</option>
+                    <option>Last Month</option>
+                    <option>This Year</option>
+                    <option>Last Year</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Lead ID</th>
+                <th>Full Name</th>
+                <th>Organization</th>
+                <th>Industry</th>
+                <th>Mobile Number</th>
+                <th>Qualification Status</th>
+            </tr>
+        </thead>
+        <tbody id="lead-report-data">
+            <!-- Dynamic appending the lead records -->
+        </tbody>
+    </table>
+</div>
+<div class="report-container">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="margin : 0px; font-weight: 600;">Sales Order Details</h3>
+        <div style="display:  flex; gap: 20px; align-items: center;">
+            <label>From</label>
+            <input type="date" style="padding : 8px" />
+
+            <label>To</label>
+            <input type="date" style="padding : 8px" />
+            <div>
+                <select class="filters_selection">
+                    <option>Today</option>
+                    <option>Last Week</option>
+                    <option>Yesterday</option>
+                    <option>This Week</option>
+                    <option>This Month</option>
+                    <option>Last Month</option>
+                    <option>This Year</option>
+                    <option>Last Year</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Item</th>
+                <th>Delivery Date</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody id="sales-order-report-data">
+        </tbody>
+    </table>
+</div>

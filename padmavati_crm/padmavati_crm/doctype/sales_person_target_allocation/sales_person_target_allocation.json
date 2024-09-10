@@ -8,11 +8,11 @@
  "field_order": [
   "area_details_section",
   "country",
-  "districtarea",
+  "district",
   "designation",
   "column_break_lfbk",
   "state",
-  "street",
+  "area",
   "section_break_aafo",
   "item_target_table",
   "lead_target",
@@ -39,12 +39,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "districtarea",
-   "fieldtype": "Link",
-   "label": "District/Area",
-   "options": "Geographic Location"
-  },
-  {
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
@@ -54,12 +48,6 @@
    "fieldname": "area_details_section",
    "fieldtype": "Section Break",
    "label": "Details "
-  },
-  {
-   "fieldname": "street",
-   "fieldtype": "Link",
-   "label": "Street",
-   "options": "Geographic Location"
   },
   {
    "fieldname": "section_break_liva",
@@ -96,13 +84,13 @@
    "fieldname": "country",
    "fieldtype": "Link",
    "label": "Country",
-   "options": "Geographic Location"
+   "options": "Country"
   },
   {
    "fieldname": "state",
    "fieldtype": "Link",
    "label": "State",
-   "options": "Geographic Location"
+   "options": "States"
   },
   {
    "fieldname": "total_holidays",
@@ -176,11 +164,23 @@
    "fieldtype": "Table",
    "label": "Lead Summary",
    "options": "Lead Target Table"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Link",
+   "label": "District",
+   "options": "Districts"
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Link",
+   "label": "Area",
+   "options": "Area"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-06 12:50:21.124500",
+ "modified": "2024-09-10 16:24:35.789463",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

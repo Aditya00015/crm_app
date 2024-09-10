@@ -44,8 +44,6 @@ app_license = "mit"
 
 # include js in doctype views
 doctype_js = {"Lead": "public/js/lead.js", 
-              "Employee": "public/js/employee.js",
-              "Customer": "public/js/customer.js",
               "Holiday List": "public/js/holiday_list.js",
               "Sales Person": "public/js/sales_person.js"
               }
