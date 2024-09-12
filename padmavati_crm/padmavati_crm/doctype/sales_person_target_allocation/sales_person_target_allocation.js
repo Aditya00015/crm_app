@@ -28,12 +28,12 @@ frappe.ui.form.on('Sales Person Target Allocation', {
             frm.refresh_field("holiday_list");
         }
     },
-    to(frm) {
+    to_date(frm) {
         frappe.call({
             method: "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.get_total_days",
             args: {
-                from_date: frm.doc.from,
-                to_date: frm.doc.to,
+                from_date: frm.doc.from_date,
+                to_date: frm.doc.to_date,
                 include_sundays: frm.doc.include_sundays
             },
             callback: (response) => {
@@ -53,8 +53,8 @@ frappe.ui.form.on('Sales Person Target Allocation', {
                                 method: "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.filter_holidays",
                                 args: {
                                     list_of_holidays: holidays,
-                                    from_date: frm.doc.from,
-                                    end_date: frm.doc.to
+                                    from_date: frm.doc.from_date,
+                                    end_date: frm.doc.to_date
                                 },
                                 callback: (r) => {
                                     let Total_Holiday_dates = r.message;
@@ -106,38 +106,46 @@ frappe.ui.form.on('Sales Person Target Allocation', {
                         if (r.message) {
                             const response = r.message;
                             response.forEach(data => {
-                                // Fetch Sales Person record using the employee record name
-                                frappe.call({
-                                    method: "frappe.client.get_list",
-                                    args: {
-                                        doctype: "Sales Person",
-                                        filters: {
-                                            "employee": data.name
+                                if (data.user_id !== frappe.session.user) {
+                                    
+                                    frappe.call({
+                                        method: "frappe.client.get_list",
+                                        args: {
+                                            doctype: "Sales Person",
+                                            filters: {
+                                                "employee": data.name
+                                            },
+                                            fields: ["name"]
                                         },
-                                        fields: ["name"]
-                                    },
-                                    callback: function (salesPersonResponse) {
-                                        if (salesPersonResponse.message && salesPersonResponse.message.length > 0) {
-                                            const salesPersonData = salesPersonResponse.message[0];
-
-                                            // Add new entry to the sales_person_list
-                                            var child = frm.add_child('sales_person_list');
-                                            frappe.model.set_value(child.doctype, child.name, 'employee_id', data.name);
-                                            frappe.model.set_value(child.doctype, child.name, 'sales_person_name', salesPersonData.name);
-                                            frm.refresh_field('sales_person_list');
+                                        callback: function (salesPersonResponse) {
+                                            if (salesPersonResponse.message && salesPersonResponse.message.length > 0) {
+                                                const salesPersonData = salesPersonResponse.message[0];
+                                                
+                                                // Checking if the employee already exists in the sales_person_list
+                                                const isDuplicate = frm.doc.sales_person_list.some(row => row.employee_id === data.name);
+                                                
+                                                if (!isDuplicate) {
+                                                 
+                                                    var child = frm.add_child('sales_person_list');
+                                                    frappe.model.set_value(child.doctype, child.name, 'employee_id', data.name);
+                                                    frappe.model.set_value(child.doctype, child.name, 'sales_person_name', salesPersonData.name);
+                                                    frm.refresh_field('sales_person_list');
+                                                }
+                                            }
                                         }
-                                    }
-                                });
+                                    });
+                                }
                             });
                         }
                     }
-                });
+                });     
             });
         } else {
             frm.remove_custom_button(__("Fetch Sales Person"));
         }
     },
     validate(frm) {
+        console.log("target summary");
         // Checking if Target_summary has value
         if (Target_summary && Array.isArray(Target_summary)) {
             // Clear existing rows in the child tables
@@ -216,8 +224,9 @@ function processWeeksAndTargets(frm, Total_days) {
                         dates_info: JSON.stringify(Weeks_based_on_from_to),
                         daily_target: 0,
                         daily_quantity: 0,
-                        current_date: frm.doc.from,
+                        current_date: frm.doc.from_date,
                         lead_target: frm.doc.lead_target || 0,
+                        uom : '',
                         itemGroup: ''
                     },
                     callback: (r) => {
@@ -233,7 +242,7 @@ function processWeeksAndTargets(frm, Total_days) {
                             dates_info: JSON.stringify(Weeks_based_on_from_to),
                             daily_target: row.amount || 0,
                             daily_quantity: row.quantity || 0,
-                            current_date: frm.doc.from,
+                            current_date: frm.doc.from_date,
                             uom: row.uom,
                             lead_target: frm.doc.lead_target || 0,
                             itemGroup: row.item_group || ''

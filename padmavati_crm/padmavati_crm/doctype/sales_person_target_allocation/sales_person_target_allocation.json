@@ -19,8 +19,8 @@
   "target_details_section",
   "include_sundays",
   "consider_holiday_list",
-  "from",
-  "to",
+  "from_date",
+  "to_date",
   "column_break_gldj",
   "holiday_list",
   "total_holidays",
@@ -59,18 +59,8 @@
    "label": "Target Timeline"
   },
   {
-   "fieldname": "from",
-   "fieldtype": "Date",
-   "label": "From"
-  },
-  {
    "fieldname": "column_break_gldj",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "to",
-   "fieldtype": "Date",
-   "label": "To"
   },
   {
    "depends_on": "eval:doc.consider_holiday_list === 1;",
@@ -176,11 +166,21 @@
    "fieldtype": "Link",
    "label": "Area",
    "options": "Area"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-10 16:24:35.789463",
+ "modified": "2024-09-12 18:22:34.398044",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

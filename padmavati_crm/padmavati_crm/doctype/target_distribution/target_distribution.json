@@ -1,0 +1,180 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-09-12 15:21:06.749815",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "country",
+  "district",
+  "designation",
+  "column_break_rpdh",
+  "state",
+  "area",
+  "sales_person",
+  "section_break_pyvo",
+  "target_details",
+  "lead_target",
+  "section_break_zrpo",
+  "include_sundays",
+  "consider_holiday_list",
+  "holiday_list",
+  "column_break_stvq",
+  "from_date",
+  "to_date",
+  "sales_person_distribution_tab",
+  "item_group",
+  "lead_group",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Link",
+   "label": "District",
+   "options": "Districts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_rpdh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "States",
+   "read_only": 1
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Link",
+   "label": "Area",
+   "options": "Area",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person"
+  },
+  {
+   "fieldname": "section_break_pyvo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "bold": 1,
+   "fieldname": "target_details",
+   "fieldtype": "Table",
+   "label": "Target Details",
+   "options": "Item Group Target"
+  },
+  {
+   "default": "0",
+   "fieldname": "include_sundays",
+   "fieldtype": "Check",
+   "label": "Include Sundays"
+  },
+  {
+   "default": "0",
+   "fieldname": "consider_holiday_list",
+   "fieldtype": "Check",
+   "label": "Consider Holiday List"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List ",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "section_break_zrpo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_stvq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lead_target",
+   "fieldtype": "Int",
+   "label": "Lead Target"
+  },
+  {
+   "fieldname": "sales_person_distribution_tab",
+   "fieldtype": "Tab Break",
+   "label": "Sales Person Distribution "
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Table",
+   "label": "Item Group",
+   "options": "Item Group Target Distribution"
+  },
+  {
+   "fieldname": "lead_group",
+   "fieldtype": "Table",
+   "label": "Lead Group",
+   "options": "Lead Group Distribution"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Target Distribution",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2024-09-12 18:23:10.348451",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Target Distribution",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
