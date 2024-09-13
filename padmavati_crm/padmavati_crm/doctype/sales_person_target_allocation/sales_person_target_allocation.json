@@ -12,7 +12,9 @@
   "designation",
   "column_break_lfbk",
   "state",
+  "district_zone",
   "area",
+  "sales_person",
   "section_break_aafo",
   "item_target_table",
   "lead_target",
@@ -24,14 +26,7 @@
   "column_break_gldj",
   "holiday_list",
   "total_holidays",
-  "section_break_liva",
-  "sales_person_list",
-  "target_overview_tab",
-  "target_summary",
-  "quantity_target_overview_tab",
-  "target_quantity_summary",
-  "lead_target_overview_tab",
-  "lead_summary"
+  "first_day_of_the_week"
  ],
  "fields": [
   {
@@ -48,10 +43,6 @@
    "fieldname": "area_details_section",
    "fieldtype": "Section Break",
    "label": "Details "
-  },
-  {
-   "fieldname": "section_break_liva",
-   "fieldtype": "Section Break"
   },
   {
    "fieldname": "target_details_section",
@@ -93,12 +84,6 @@
    "fieldtype": "Section Break"
   },
   {
-   "fieldname": "sales_person_list",
-   "fieldtype": "Table",
-   "label": "Sales Person List",
-   "options": "Employee Table"
-  },
-  {
    "description": "Set the Item Group, its target quantity and target amount",
    "fieldname": "item_target_table",
    "fieldtype": "Table",
@@ -118,42 +103,9 @@
    "label": "Consider Holiday List"
   },
   {
-   "fieldname": "target_overview_tab",
-   "fieldtype": "Tab Break",
-   "label": "Amount Target Overview"
-  },
-  {
-   "fieldname": "target_summary",
-   "fieldtype": "Table",
-   "label": "Target Summary",
-   "options": "Amount Targets Table"
-  },
-  {
-   "fieldname": "quantity_target_overview_tab",
-   "fieldtype": "Tab Break",
-   "label": "Quantity Target Overview"
-  },
-  {
-   "fieldname": "target_quantity_summary",
-   "fieldtype": "Table",
-   "label": "Target Quantity Summary",
-   "options": "Quantity Target Table"
-  },
-  {
    "fieldname": "lead_target",
    "fieldtype": "Int",
    "label": "Lead Target"
-  },
-  {
-   "fieldname": "lead_target_overview_tab",
-   "fieldtype": "Tab Break",
-   "label": "Lead Target Overview"
-  },
-  {
-   "fieldname": "lead_summary",
-   "fieldtype": "Table",
-   "label": "Lead Summary",
-   "options": "Lead Target Table"
   },
   {
    "fieldname": "district",
@@ -176,11 +128,30 @@
    "fieldname": "to_date",
    "fieldtype": "Date",
    "label": "To"
+  },
+  {
+   "fieldname": "district_zone",
+   "fieldtype": "Link",
+   "label": "District Zone",
+   "options": "District Zone"
+  },
+  {
+   "fetch_from": "country.custom_first_day_of_the_week",
+   "fieldname": "first_day_of_the_week",
+   "fieldtype": "Data",
+   "label": "First Day Of The Week",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-12 18:22:34.398044",
+ "modified": "2024-09-13 14:32:47.833768",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

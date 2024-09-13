@@ -18,11 +18,11 @@ class TargetDistribution(Document):
                     "item_group": data.item_group or "",
                     "uom": data.uom or "",
                     "quantity": data.quantity or 0,
-                    "amount": data.amount or 0,
                 }
             )
         
         # *****************Assign other fields************************** #
+        sales_person_target_allocation.sales_person = self.sales_person
         sales_person_target_allocation.lead_target = self.lead_target
         sales_person_target_allocation.include_sundays = self.include_sundays
         sales_person_target_allocation.consider_holiday_list = self.consider_holiday_list

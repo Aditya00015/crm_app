@@ -1,62 +1,63 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2024-09-06 10:43:27.902578",
+ "creation": "2024-09-13 16:06:12.838045",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "item_group",
   "uom",
-  "week_start",
-  "week_end",
-  "daily_quantity_target",
+  "daily_quantity",
+  "daily_quantity_acheived",
   "weekly_quantity_target",
-  "monthly_quantity_target"
+  "weekly_quantity_acheived",
+  "monthly_quantity_target",
+  "monthly_quantity_acheived"
  ],
  "fields": [
   {
-   "columns": 2,
    "fieldname": "item_group",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Item Group",
+   "label": "Item group",
    "options": "Item Group"
   },
   {
-   "columns": 1,
-   "fieldname": "week_start",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Week Start"
-  },
-  {
-   "columns": 1,
-   "fieldname": "week_end",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Week End"
-  },
-  {
-   "columns": 2,
-   "fieldname": "daily_quantity_target",
+   "fieldname": "daily_quantity",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Daily Quantity Target "
+   "label": "Daily Quantity"
   },
   {
-   "columns": 2,
    "fieldname": "weekly_quantity_target",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Weekly Quantity Target"
   },
   {
-   "columns": 2,
    "fieldname": "monthly_quantity_target",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Monthly Quantity Target"
+  },
+  {
+   "fieldname": "daily_quantity_acheived",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Daily Quantity Acheived"
+  },
+  {
+   "fieldname": "weekly_quantity_acheived",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Weekly Quantity Acheived"
+  },
+  {
+   "fieldname": "monthly_quantity_acheived",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Monthly Quantity Acheived"
   },
   {
    "fieldname": "uom",
@@ -69,10 +70,10 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-06 17:24:03.105132",
+ "modified": "2024-09-13 16:15:20.905381",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
- "name": "Quantity Target Table",
+ "name": "Quantity Target",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

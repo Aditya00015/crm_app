@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class EmployeeTable(Document):
+class SalesPersonSetting(Document):
 	pass

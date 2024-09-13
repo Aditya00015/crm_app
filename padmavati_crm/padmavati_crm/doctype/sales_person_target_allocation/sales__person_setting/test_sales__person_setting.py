@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestEmployeeTable(FrappeTestCase):
+class TestSalesPersonSetting(FrappeTestCase):
 	pass

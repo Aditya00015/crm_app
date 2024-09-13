@@ -1,30 +1,19 @@
 {
  "actions": [],
  "allow_rename": 1,
- "creation": "2024-09-06 12:47:20.911628",
+ "creation": "2024-09-13 16:09:35.808660",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "week_start",
-  "week_end",
   "daily_lead_target",
+  "daily_lead_acheived",
   "weekly_lead_target",
-  "monthly_lead_target"
+  "weekly_lead_acheived",
+  "monthly_lead_target",
+  "monthly_lead_acheived"
  ],
  "fields": [
-  {
-   "fieldname": "week_start",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Week Start"
-  },
-  {
-   "fieldname": "week_end",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Week End"
-  },
   {
    "fieldname": "daily_lead_target",
    "fieldtype": "Int",
@@ -42,15 +31,31 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Monthly Lead Target"
+  },
+  {
+   "fieldname": "daily_lead_acheived",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Daily Lead Acheived"
+  },
+  {
+   "fieldname": "weekly_lead_acheived",
+   "fieldtype": "Data",
+   "label": "Weekly Lead Acheived"
+  },
+  {
+   "fieldname": "monthly_lead_acheived",
+   "fieldtype": "Data",
+   "label": "Monthly Lead Acheived "
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-06 13:22:58.869553",
+ "modified": "2024-09-13 17:49:23.056344",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
- "name": "Lead Target Table",
+ "name": "Lead Target",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",
