@@ -334,13 +334,13 @@ def calculate_targets(
 			month_lead_target = sum(
 				week["weekly_lead_target"]
 				for week in dates_info
-				if f"{datetime.strptime(week["weekStart"], '%Y-%m-%d').year}-{datetime.strptime(week["weekStart"], '%Y-%m-%d').month:02d}"
+				if f"{datetime.strptime(week['weekStart'], '%Y-%m-%d').year}-{datetime.strptime(week['weekStart'], '%Y-%m-%d').month:02d}"
 				not in incomplete_months
 			)
 			month_quantity_target = sum(
 				week["weekly_quantity_target"]
 				for week in dates_info
-				if f"{datetime.strptime(week["weekStart"], '%Y-%m-%d').year}-{datetime.strptime(week["weekStart"], '%Y-%m-%d').month:02d}"
+				if f"{datetime.strptime(week['weekStart'], '%Y-%m-%d').year}-{datetime.strptime(week['weekStart'], '%Y-%m-%d').month:02d}"
 				not in incomplete_months
 			)
 			week["monthly_lead_target"] = month_lead_target
