@@ -19,15 +19,16 @@ frappe.query_reports["Target Vs Achieved"] = {
             "label": "Status",
             "fieldname": "status",
             "fieldtype": "Select",
-            "options": ["Daily Qty", "Weekly Qty", "Monthly Qty"],
-            "default": "Daily Qty"
+            "options": ["Daily"],
+            "default": "Daily",
+            "readonly": true
         },
         {
             "label": "Type",
             "fieldname": "type",
             "fieldtype": "Select",
-            "options": ["", "Sales Order", "Lead"],  // Blank option is the first item
-            "default": ""  // Set the default to the blank option
+            "options": ["", "Sales Order", "Lead"],
+            "default": ""
         }
     ],
 };
