@@ -1,139 +1,149 @@
 import frappe
 
 def execute(filters=None):
-    # Define the columns to display in the report
+    print("\n\n\n\n", filters)
+
+    # Determine the selected type from filters
+    report_type = filters.get("type") if filters else ""
+
+    # Define columns based on the selected type
     columns = [
-        {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
-        {"label": "Item Group", "fieldname": "item_group", "fieldtype": "Data", "width": 150},
-        {"label": "UOM", "fieldname": "uom", "fieldtype": "Data", "width": 100},
-        {"label": "Daily Qty", "fieldname": "daily_qty", "fieldtype": "Float", "width": 100},
-        {"label": "Weekly Qty", "fieldname": "weekly_qty", "fieldtype": "Float", "width": 100},
-        {"label": "Daily Achieved Qty", "fieldname": "daily_achieved_qty", "fieldtype": "Float", "width": 150},
-        {"label": "Weekly Achieved Qty", "fieldname": "weekly_achieved_qty", "fieldtype": "Float", "width": 150},
-        {"label": "Employee", "fieldname": "employee", "fieldtype": "Data", "width": 150},
-        {"label": "Company", "fieldname": "company", "fieldtype": "Data", "width": 150},
+        {
+            "label": "Sales Person Name",
+            "fieldname": "sales_person_name",
+            "fieldtype": "Link",
+            "options": "Sales Person",
+            "width": 150,
+        },
     ]
+
+    if report_type != "Lead":
+        columns.extend([
+            {
+                "label": "Quantity Target",
+                "fieldname": "allocated_target",
+                "fieldtype": "Float",
+                "width": 200,
+            },
+            {
+                "label": "Quantity Target Achieved",
+                "fieldname": "target_achieved",
+                "fieldtype": "Float",
+                "width": 200,
+                "class": "target-achieved"  # Add a custom CSS class
+            },
+        ])
+
+    if report_type != "Sales Order":
+        columns.extend([
+            {
+                "label": "Item Group",
+                "fieldname": "item_group",
+                "fieldtype": "Data",
+                "width": 150,
+            },
+            {"label": "UOM", "fieldname": "uom", "fieldtype": "Data", "width": 100},
+            {
+                "label": "Lead Target",
+                "fieldname": "allocated_lead_target",
+                "fieldtype": "Float",
+                "width": 200,
+            },
+            {
+                "label": "Lead Target Achieved",
+                "fieldname": "lead_target_achieved",
+                "fieldtype": "Float",
+                "width": 200,
+            },
+        ])
 
     # Initialize conditions for the SQL query
     conditions = []
-    
-    # Filter conditions based on the filters provided
-    if filters.get("company"):
-        conditions.append("`emp`.`company` = %(company)s")
-    if filters.get("sales_person"):
-        conditions.append("`sp`.`name` = %(sales_person)s")
-    if filters.get("item_group"):
-        conditions.append("`qt`.`item_group` = %(item_group)s")
-    if filters.get("min_daily_qty"):
-        conditions.append("`qt`.`daily_quantity` >= %(min_daily_qty)s")
-    if filters.get("max_daily_qty"):
-        conditions.append("`qt`.`daily_quantity` <= %(max_daily_qty)s")
-    if filters.get("min_weekly_qty"):
-        conditions.append("`qt`.`weekly_quantity_target` >= %(min_weekly_qty)s")
-    if filters.get("max_weekly_qty"):
-        conditions.append("`qt`.`weekly_quantity_target` <= %(max_weekly_qty)s")
 
     # Combine all conditions for the WHERE clause
     where_clause = " AND ".join(conditions)
     if where_clause:
         where_clause = "WHERE " + where_clause
 
+    # Build the SQL query based on the selected type
+    query = f"""
+                 SELECT 
+                     sp.name AS sales_person_name,
+                     qt.item_group AS item_group,
+                     qt.uom AS uom
+         """
+
+    if report_type != "Lead":
+        query += f"""
+                  , qt.daily_quantity AS allocated_target,
+                  COALESCE(SUM(soi.conversion_factor), 0) AS target_achieved
+              """
+
+    if report_type != "Sales Order":
+        query += f"""
+                  , COALESCE(lt.daily_lead_target, 0) AS allocated_lead_target,
+                  COALESCE(lead_counts.lead_target_achieved, 0) AS lead_target_achieved
+              """
+
+    query += f"""
+                FROM 
+                    `tabSales Person` AS sp
+                JOIN 
+                    `tabQuantity Target` AS qt
+                ON 
+                    sp.name = qt.parent
+                LEFT JOIN 
+                    `tabLead Target` AS lt
+                ON 
+                    sp.name = lt.parent
+                LEFT JOIN 
+                    (
+                        SELECT 
+                            st.sales_person AS sales_person,
+                            COUNT(DISTINCT lead.name) AS lead_target_achieved
+                        FROM 
+                            `tabSales Order` AS so
+                        JOIN 
+                            `tabSales Team` AS st
+                        ON 
+                            so.name = st.parent
+                        LEFT JOIN 
+                            `tabLead` AS lead
+                        ON 
+                            st.sales_person = lead.custom_sales_person
+                        WHERE 
+                            so.docstatus = 1
+                        GROUP BY 
+                            st.sales_person
+                    ) AS lead_counts
+                ON 
+                    sp.name = lead_counts.sales_person
+                LEFT JOIN 
+                    `tabSales Order` AS so
+                ON 
+                    EXISTS (
+                        SELECT 1
+                        FROM `tabSales Order Item` AS soi
+                        JOIN `tabSales Team` AS st
+                        ON so.name = st.parent
+                        WHERE st.sales_person = sp.name
+                          AND so.name = soi.parent
+                          AND soi.item_group = qt.item_group
+                          AND so.docstatus = 1
+                  )
+                LEFT JOIN 
+                    `tabSales Order Item` AS soi
+                ON 
+                    so.name = soi.parent
+                    AND soi.item_group = qt.item_group
+                    AND so.docstatus = 1
+                {where_clause}
+                GROUP BY 
+                    sp.name, qt.item_group, qt.uom, qt.daily_quantity, lt.daily_lead_target, lead_counts.lead_target_achieved
+            """
+
     # Execute the SQL query and fetch data
-    data = frappe.db.sql(f"""
-        SELECT 
-            `sp`.`name` AS `sales_person_name`,
-            `qt`.`item_group` AS `item_group`,
-            `qt`.`uom` AS `uom`,
-            `qt`.`daily_quantity` AS `daily_qty`,
-            `qt`.`weekly_quantity_target` AS `weekly_qty`,
-            `qt`.`daily_quantity_acheived` AS `daily_achieved_qty`,
-            `qt`.`weekly_quantity_acheived` AS `weekly_achieved_qty`,
-            `sp`.`employee` AS `employee`,
-            `emp`.`company` AS `company`
-        FROM 
-            `tabSales Person` AS `sp`
-        JOIN 
-            `tabQuantity Target` AS `qt` 
-        ON 
-            `sp`.`name` = `qt`.`parent`
-        LEFT JOIN 
-            `tabEmployee` AS `emp`
-        ON 
-            `sp`.`employee` = `emp`.`name`
-        {where_clause}
-    """, filters, as_dict=True)
+    data = frappe.db.sql(query, filters, as_dict=True)
 
     # Return columns and data
     return columns, data
-
-
-
-# import frappe
-
-# def execute(filters=None):
-#     # Define the columns to display in the report
-#     columns = [
-#         {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
-#         {"label": "Item Group", "fieldname": "item_group", "fieldtype": "Data", "width": 150},
-#         {"label": "UOM", "fieldname": "uom", "fieldtype": "Data", "width": 100},
-#         {"label": "Daily Qty", "fieldname": "daily_qty", "fieldtype": "Float", "width": 100},
-#         {"label": "Weekly Qty", "fieldname": "weekly_qty", "fieldtype": "Float", "width": 100},
-#         {"label": "Daily Achieved Qty", "fieldname": "daily_achieved_qty", "fieldtype": "Float", "width": 150},
-#         {"label": "Weekly Achieved Qty", "fieldname": "weekly_achieved_qty", "fieldtype": "Float", "width": 150},
-#         {"label": "Employee", "fieldname": "employee", "fieldtype": "Data", "width": 150},
-#         {"label": "Company", "fieldname": "company", "fieldtype": "Data", "width": 150},
-#     ]
-
-#     # Initialize conditions for the SQL query
-#     conditions = []
-    
-#     # Add filters based on user input
-#     if filters.get("company"):
-#         conditions.append("`emp`.`company` = %(company)s")
-#     if filters.get("sales_person"):
-#         conditions.append("`sp`.`name` = %(sales_person)s")
-#     if filters.get("item_group"):
-#         conditions.append("`qt`.`item_group` = %(item_group)s")
-    
-#     # Add conditions for daily and weekly quantities
-#     if filters.get("min_daily_qty"):
-#         conditions.append("`qt`.`daily_quantity` >= %(min_daily_qty)s")
-#     if filters.get("max_daily_qty"):
-#         conditions.append("`qt`.`daily_quantity` <= %(max_daily_qty)s")
-#     if filters.get("min_weekly_qty"):
-#         conditions.append("`qt`.`weekly_quantity_target` >= %(min_weekly_qty)s")
-#     if filters.get("max_weekly_qty"):
-#         conditions.append("`qt`.`weekly_quantity_target` <= %(max_weekly_qty)s")
-
-#     # Combine all conditions for the WHERE clause
-#     where_clause = " AND ".join(conditions)
-#     if where_clause:
-#         where_clause = "WHERE " + where_clause
-
-#     # Execute the SQL query and fetch data
-#     data = frappe.db.sql(f"""
-#         SELECT 
-#             `sp`.`name` AS `sales_person_name`,
-#             `qt`.`item_group` AS `item_group`,
-#             `qt`.`uom` AS `uom`,
-#             `qt`.`daily_quantity` AS `daily_qty`,
-#             `qt`.`weekly_quantity_target` AS `weekly_qty`,
-#             `qt`.`daily_quantity_acheived` AS `daily_achieved_qty`,
-#             `qt`.`weekly_quantity_acheived` AS `weekly_achieved_qty`,
-#             `sp`.`employee` AS `employee`,
-#             `emp`.`company` AS `company`
-#         FROM 
-#             `tabSales Person` AS `sp`
-#         JOIN 
-#             `tabQuantity Target` AS `qt` 
-#         ON 
-#             `sp`.`name` = `qt`.`parent`
-#         LEFT JOIN 
-#             `tabEmployee` AS `emp`
-#         ON 
-#             `sp`.`employee` = `emp`.`name`
-#         {where_clause}
-#     """, filters, as_dict=True)
-
-#     # Return columns and data
-#     return columns, data

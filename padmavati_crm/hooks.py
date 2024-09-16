@@ -43,10 +43,11 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Lead": "public/js/lead.js", 
-              "Holiday List": "public/js/holiday_list.js",
-              "Sales Person": "public/js/sales_person.js"
-              }
+doctype_js = {
+    "Lead": "public/js/lead.js",
+    "Holiday List": "public/js/holiday_list.js",
+    "Sales Person": "public/js/sales_person.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -245,9 +246,10 @@ doctype_js = {"Lead": "public/js/lead.js",
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
-fixtures = [{
-    "dt": "Custom Field",
-    "filters": [
-        ["module", "=", "Padmavati_CRM"]
-    ]
-}]
+fixtures = [
+    {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
+    {
+        "dt": "Workspace",
+        "filters": [["module", "=", "Padmavati_CRM"]],
+    },
+]

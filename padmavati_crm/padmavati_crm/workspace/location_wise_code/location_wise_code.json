@@ -1,0 +1,107 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"EMRas_3sj1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">Location wise Code</span>\",\"col\":12}},{\"id\":\"nHW_Jibers\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Location</span>\",\"col\":12}},{\"id\":\"NZasrFEEn3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country\",\"col\":3}},{\"id\":\"reKxjDZfbz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Zone\",\"col\":3}},{\"id\":\"X91gr7X84l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"States\",\"col\":3}},{\"id\":\"QWyXXWdCP2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"State Zone\",\"col\":3}},{\"id\":\"s99-DGOhUw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Districts\",\"col\":3}},{\"id\":\"RadM9FI4K2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"District Zone\",\"col\":3}},{\"id\":\"LGhgr0LEV3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area\",\"col\":3}},{\"id\":\"QmI323Kj-S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Zone\",\"col\":3}},{\"id\":\"1QbhY6UEdR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Society\",\"col\":3}},{\"id\":\"pfypmwUzpZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sub Society\",\"col\":3}},{\"id\":\"ExChqL9W0W\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Street\",\"col\":3}}]",
+ "creation": "2024-09-13 09:34:48.293243",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "map",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Location wise Code",
+ "links": [],
+ "modified": "2024-09-16 15:17:09.290008",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Location wise Code",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Country",
+   "type": "URL",
+   "url": "/app/country"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Country Zone",
+   "type": "URL",
+   "url": "/app/country-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "States",
+   "type": "URL",
+   "url": "/app/states"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "State Zone",
+   "type": "URL",
+   "url": "/app/state-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Districts",
+   "type": "URL",
+   "url": "/app/districts"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "District Zone",
+   "type": "URL",
+   "url": "/app/district-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area",
+   "type": "URL",
+   "url": "/app/area"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area Zone",
+   "type": "URL",
+   "url": "/app/area-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Society",
+   "type": "URL",
+   "url": "/app/society"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Sub Society",
+   "type": "URL",
+   "url": "/app/sub-society"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Street",
+   "type": "URL",
+   "url": "/app/street"
+  }
+ ],
+ "title": "Location wise Code"
+}
