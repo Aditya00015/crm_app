@@ -252,4 +252,8 @@ fixtures = [
         "dt": "Workspace",
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
+     {
+        "dt": "Property Setter",
+        "filters": [["module", "=", "Padmavati_CRM"]],
+    },
 ]

@@ -6,43 +6,44 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "daily_lead_target",
-  "weekly_lead_target",
-  "monthly_lead_target",
-  "dates"
+  "week_start",
+  "week_end",
+  "target",
+  "date_range"
  ],
  "fields": [
   {
-   "fieldname": "daily_lead_target",
-   "fieldtype": "Int",
+   "fieldname": "week_start",
+   "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Daily Lead Target"
+   "label": "Week Start"
   },
   {
-   "fieldname": "weekly_lead_target",
-   "fieldtype": "Int",
+   "fieldname": "week_end",
+   "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Weekly Lead Target"
+   "label": "Week End"
   },
   {
-   "fieldname": "monthly_lead_target",
+   "fieldname": "target",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Monthly Lead Target"
+   "label": "Target"
   },
   {
-   "fieldname": "dates",
+   "fieldname": "date_range",
    "fieldtype": "Data",
-   "label": "Dates"
+   "label": "Date Range",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-16 16:41:10.891217",
+ "modified": "2024-09-18 12:48:32.840599",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
- "name": "Lead Target",
+ "name": "Weekly Lead Target",
  "owner": "Administrator",
  "permissions": [],
  "sort_field": "modified",

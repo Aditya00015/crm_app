@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-09-18 12:52:10.572478",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "quarter_start_date",
+  "quarter_end_date",
+  "target",
+  "date_range"
+ ],
+ "fields": [
+  {
+   "fieldname": "quarter_start_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Quarter Start Date"
+  },
+  {
+   "fieldname": "quarter_end_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Quarter End Date"
+  },
+  {
+   "fieldname": "target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target"
+  },
+  {
+   "fieldname": "date_range",
+   "fieldtype": "Long Text",
+   "label": "Date Range",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-09-18 12:53:46.424392",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Quarterly Lead Target",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

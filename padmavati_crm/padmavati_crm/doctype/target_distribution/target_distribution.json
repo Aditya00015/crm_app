@@ -12,20 +12,19 @@
   "state",
   "area",
   "sales_person",
-  "section_break_pyvo",
-  "target_details",
-  "lead_target",
   "section_break_zrpo",
+  "from_date",
   "include_sundays",
   "consider_holiday_list",
-  "holiday_list",
   "column_break_stvq",
-  "from_date",
   "to_date",
-  "sales_person_distribution_tab",
+  "amended_from",
+  "holiday_list",
+  "section_break_srjn",
   "item_group",
-  "lead_group",
-  "amended_from"
+  "lead_target",
+  "sales_persons_tab",
+  "distribution_table"
  ],
  "fields": [
   {
@@ -67,17 +66,6 @@
    "options": "Sales Person"
   },
   {
-   "fieldname": "section_break_pyvo",
-   "fieldtype": "Section Break"
-  },
-  {
-   "bold": 1,
-   "fieldname": "target_details",
-   "fieldtype": "Table",
-   "label": "Target Details",
-   "options": "Item Group Target"
-  },
-  {
    "default": "0",
    "fieldname": "include_sundays",
    "fieldtype": "Check",
@@ -104,32 +92,30 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "lead_target",
-   "fieldtype": "Int",
-   "label": "Lead Target"
-  },
-  {
-   "fieldname": "sales_person_distribution_tab",
-   "fieldtype": "Tab Break",
-   "label": "Sales Person Distribution "
-  },
-  {
    "fieldname": "item_group",
    "fieldtype": "Table",
    "label": "Item Group",
-   "options": "Item Group Target Distribution"
-  },
-  {
-   "fieldname": "lead_group",
-   "fieldtype": "Table",
-   "label": "Lead Group",
-   "options": "Lead Group Distribution"
+   "options": "Target Distribution Table"
   },
   {
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
    "options": "Designation"
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "section_break_srjn",
+   "fieldtype": "Section Break"
   },
   {
    "fieldname": "amended_from",
@@ -142,20 +128,26 @@
    "search_index": 1
   },
   {
-   "fieldname": "from_date",
-   "fieldtype": "Date",
-   "label": "From"
+   "fieldname": "sales_persons_tab",
+   "fieldtype": "Tab Break",
+   "label": "Sales Persons"
   },
   {
-   "fieldname": "to_date",
-   "fieldtype": "Date",
-   "label": "To"
+   "fieldname": "distribution_table",
+   "fieldtype": "Table",
+   "label": "Distribution",
+   "options": "Sales Person Distribution Table"
+  },
+  {
+   "fieldname": "lead_target",
+   "fieldtype": "Int",
+   "label": "Lead Target"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-12 18:23:10.348451",
+ "modified": "2024-09-18 15:34:22.472546",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",

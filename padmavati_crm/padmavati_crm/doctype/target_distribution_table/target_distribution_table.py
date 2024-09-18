@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class LeadTarget(Document):
+class TargetDistributionTable(Document):
 	pass

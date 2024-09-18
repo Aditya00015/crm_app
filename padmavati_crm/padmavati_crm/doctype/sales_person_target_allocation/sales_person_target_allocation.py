@@ -1,10 +1,10 @@
-# Copyright (c) 2024, Sanskar and contributors
-# For license information, please see license.txt
+# # Copyright (c) 2024, Sanskar and contributors
+# # For license information, please see license.txt
 
 import frappe
 import json
 from frappe.model.document import Document
-from datetime import datetime, timedelta, date
+from datetime import datetime, timedelta
 from collections import defaultdict
 from dateutil import relativedelta
 import calendar
@@ -12,363 +12,417 @@ from frappe.utils import today
 
 
 class SalesPersonTargetAllocation(Document):
-    def validate(self):
-        # pass
-        list_of_holidays = []
-        holiday_list = frappe.get_doc("Holiday List", self.holiday_list, as_dict=True)
-        for data in holiday_list.holidays:
-            list_of_holidays.append({"holiday_date": str(data.holiday_date)})
+    first_day_of_the_week = frappe.get_system_settings("first_day_of_the_week")
+    def after_insert(self):
+        Daily_Lead_Target_Data = self.daily_lead_targets()
+        for targets in Daily_Lead_Target_Data:
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            sales_person_target_update.append("custom_lead", {
+                "date" : targets.get("date"),
+                "target" : targets.get("lead_target")
+            })
+            sales_person_target_update.save()
+        frappe.db.commit()
+        Weekly_Lead_Target_Data = self.get_weeks_between_dates(self.first_day_of_the_week)
+        for targets in Weekly_Lead_Target_Data:
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            sales_person_target_update.append("custom_weekly_lead_details", {
+                "week_start" : targets.get("weekStart"),
+                "week_end" : targets.get("weekEnd"),
+                "date_range" : str(targets.get("dates")),
+                "target" : targets.get("lead_target"),
+            })
+            sales_person_target_update.save()
+        frappe.db.commit()
+        Monthly_Lead_Target_Data = self.generate_dynamic_date_lists()
+        for targets in Monthly_Lead_Target_Data:
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            sales_person_target_update.append("custom_monthly_lead_details", {
+                "month_start" : targets.get("month_start_date"),
+                "month_end" : targets.get("month_end_date"),
+                "target" : targets.get("lead_value"),
+                "date_range" : str(targets.get("dates")),
+            })
+            sales_person_target_update.save()
+        frappe.db.commit()
+        Quarterly_Lead_Target_Data = self.generate_quarterly_date_lists()
+        for targets in Quarterly_Lead_Target_Data:
+            # Skip if quarter_start_date is None
+            if targets.get("quarter_start_date") is None:
+                continue
 
-        # **************Getting Total Days*****************#
-        getting_total_days = frappe.call(
-            "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.get_total_days",
-            include_sundays=self.include_sundays,
-            from_date=self.from_date,
-            to_date=self.to_date,
-        )
+            # Fetch the Sales Person document
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            
+            # Append the target details
+            sales_person_target_update.append("custom_quarterly_lead_details", {
+                "quarter_start_date" : targets.get("quarter_start_date"),
+                "quarter_end_date" : targets.get("quarter_end_date"),
+                "target" : targets.get("lead_value"),
+                "date_range" : str(targets.get("dates")),
+            })
 
-        # **************Filtering Out Holidays*****************#
-        filter_holidays = frappe.call(
-            "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.filter_holidays",
-            list_of_holidays=list_of_holidays,
-            from_date=self.from_date,
-            end_date=self.to_date,
-        )
+            # Save the document after appending
+            sales_person_target_update.save()
 
-        # **************Filtering Out Holiday Date From Total Days*****************#
-        filtered_dates = []
-        # Loop through each date in getting_total_days["dates"]
-        for date in getting_total_days["dates"]:
-            # Check if the current date is not in the list of holidays
-            if date not in filter_holidays:
-                filtered_dates.append(date)
-        getting_total_days["dates"] = filtered_dates
+        # Commit the transaction
+        frappe.db.commit()
+        Yearly_Lead_Target_Data = self.generate_yearly_data()
+        for targets in Yearly_Lead_Target_Data:
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            sales_person_target_update.append("custom_yearly_lead_details", {
+                "year_start_date" : targets.get("year_start_date"),
+                "year_end_date" : targets.get("year_end_date"),
+                "target" : targets.get("lead_value"),
+                "date_range" : str(targets.get("dates")),
+            })
+            sales_person_target_update.save()
+        frappe.db.commit()
+        Daily_Item_Group_Target_Data = self.daily_item_targets()
+        for targets in Daily_Item_Group_Target_Data:
+            sales_person_target_update = frappe.get_doc("Sales Person", self.sales_person)
+            sales_person_target_update.append("custom_daily_item_group_details", {
+                "item_group" : targets.get("itemGroup"),
+                "uom" : targets.get("uom"),
+                "date" : targets.get("date"),
+                "target" : targets.get("target"),
+            })
+            sales_person_target_update.save()
+        frappe.db.commit()
+    
+    def generate_yearly_data(self):
+        # Get the list of total days excluding holidays and optionally Sundays
+        total_days_list = self.get_total_days_list()
 
-        # **************WeekStarts and WeekEnds Calculation*****************#
-        weeks_data = frappe.call(
-            "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.get_weeks_with_dates",
-            dates_str=filtered_dates,
-            holiday_list=filter_holidays,
-        )
+        # Convert total_days_list to date objects for processing
+        total_days_list_dates = [
+            datetime.strptime(date_str, "%Y-%m-%d").date()
+            for date_str in total_days_list
+        ]
 
-        # **************calculate targets*****************#
-        for items in self.item_target_table:
-            calculating_targets = frappe.call(
-                "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.calculate_targets",
-                dates_info=weeks_data["weeks"],
-                current_date=self.from_date,
-                end_date=self.to_date,
-                itemGroup=items.item_group,
-                uom=items.uom,
-                daily_quantity=items.quantity,
-                lead_target=self.lead_target,
-                sales_person=self.sales_person,
+        lead_num = self.lead_target  # Assuming lead_target is defined in the object
+        if not total_days_list_dates:
+            raise ValueError(
+                "No valid dates available in the range after applying filters."
             )
-            today = datetime.today().strftime("%Y-%m-%d")
-            Todays_Records = []
-            Total_Dates = []
-            # Assuming calculating_targets is a dictionary with 'dates_info' as a key
-            for record in calculating_targets["dates_info"]:
-                for dates in record["dates"]:
-                    Total_Dates.append(dates)
-                # Check if today is in the 'dates' list of the current record
-                if today in record["dates"]:
-                    Todays_Records.append(record)
-                else:
-                    print("No information for today in this record.")
-            Todays_Quantity_Records = []
-            Todays_Lead_Records = []
-            print(Total_Dates)
-            for record in Todays_Records:
-                # Create dictionaries for each list based on the desired fields
-                list1_record = {
-                    "item_group": record.get("item_group"),
-                    "uom": record.get("uom"),
-                    "weekStart": record.get("weekStart"),
-                    "weekEnd": record.get("weekEnd"),
-                    "dates": record.get("dates"),
-                    "daily_quantity_target": record.get("daily_quantity_target"),
-                    "weekly_quantity_target": record.get("weekly_quantity_target"),
-                    "monthly_quantity_target": record.get("monthly_quantity_target"),
-                    "sales_person": record.get("sales_person"),
+
+        to_date = total_days_list_dates[-1]
+        from_date = total_days_list_dates[0]
+
+        # Initialize lists to store the dates for each year
+        date_lists = []
+        date_details_list = []  # List to store detailed year-wise information
+        all_dates = []
+
+        # Loop through each year in the range
+        current_year = from_date.year
+        while current_year <= to_date.year:
+            # Set the start and end date for the current year
+            year_start_date = datetime(current_year, 1, 1).date()
+            print("demo",year_start_date)
+            year_end_date = datetime(current_year, 12, 31).date()
+            # Use to_date if it's within the year
+            current_end_date = min(year_end_date, to_date)
+
+            # Create the list for the current year
+            year_list = []
+            for day in total_days_list_dates:
+                if year_start_date <= day <= current_end_date:
+                    year_list.append(day.strftime("%Y-%m-%d"))
+                    all_dates.append(day.strftime("%Y-%m-%d"))
+
+            year_list_length = len(year_list)
+            lead_value = year_list_length * lead_num
+
+            # Add the year list to date_lists
+            date_lists.append(year_list)
+
+            # Add to date_details_list
+            date_details_list.append(
+                {
+                    "year_start_date": year_start_date.strftime('%Y-%m-%d'),
+                    "year_end_date": year_end_date.strftime('%Y-%m-%d'),
+                    "dates": year_list,
+                    "lead_value": lead_value,  # Add the calculated lead value to the dictionary
                 }
+            )
 
-                list2_record = {
-                    "weekStart": record.get("weekStart"),
-                    "weekEnd": record.get("weekEnd"),
-                    "dates": record.get("dates"),
-                    "daily_lead_target": record.get("daily_lead_target"),
-                    "weekly_lead_target": record.get("weekly_lead_target"),
-                    "monthly_lead_target": record.get("monthly_lead_target"),
-                    "sales_person": record.get("sales_person"),
+            # Move to the next year
+            current_year += 1
+
+        # Print the lists
+        for year_list in date_lists:
+            print("\n\n\n\n\n\nyear list",year_list)
+
+        for detail in date_details_list:
+            print(detail)
+
+        # Return both the merged list and the detailed list
+        return date_details_list
+    def generate_dynamic_date_lists(self):
+        # Get the list of total days excluding holidays and optionally Sundays
+        total_days_list = self.get_total_days_list()
+
+        # Convert total_days_list to date objects for processing
+        total_days_list_dates = [
+            datetime.strptime(date_str, "%Y-%m-%d").date()
+            for date_str in total_days_list
+        ]
+
+        lead_num = self.lead_target  # Assuming lead_target is defined in the object
+        if not total_days_list_dates:
+            raise ValueError(
+                "No valid dates available in the range after applying filters."
+            )
+
+        to_date = total_days_list_dates[-1]
+        from_date = total_days_list_dates[0]
+
+        # Initialize lists to store the dates for each month
+        date_lists = []
+        date_details_list = []  # List to store detailed month-wise information
+        all_dates = []
+
+        # Function to get the last day of the month
+        def end_of_month(date):
+            return date.replace(day=calendar.monthrange(date.year, date.month)[1])
+
+        # Loop through each month in the range
+        current_start_date = from_date
+        while current_start_date <= to_date:
+            # Determine the end of the current month
+            current_end_of_month = end_of_month(current_start_date)
+            # Use to_date if it's within the month
+            current_end_date = min(current_end_of_month, to_date)
+
+            # Create the list for the current month
+            month_list = []
+            for day in total_days_list_dates:
+                if current_start_date <= day <= current_end_date:
+                    month_list.append(day.strftime("%Y-%m-%d"))
+                    all_dates.append(day.strftime("%Y-%m-%d"))
+
+            month_list_length = len(month_list)
+            lead_value = month_list_length * lead_num
+
+            # Add the month list to date_lists
+            date_lists.append(month_list)
+
+            # Add to date_details_list
+            date_details_list.append(
+                {
+                    "month_start_date": month_list[0] if month_list else None,
+                    "month_end_date": month_list[-1] if month_list else None,
+                    "dates": month_list,
+                    "lead_value": lead_value,
                 }
+            )
 
-                # Append the records to the respective lists
-                Todays_Quantity_Records.append(list1_record)
-                Todays_Lead_Records.append(list2_record)
-            for data in Todays_Quantity_Records:
-                # Ensure the sales person document exists
-                try:
-                    sales_person_doc = frappe.get_doc(
-                        "Sales Person", data["sales_person"]
-                    )
+            # Move to the next month
+            next_month = current_start_date.month + 1
+            next_year = current_start_date.year
+            if next_month > 12:
+                next_month = 1
+                next_year += 1
+            current_start_date = datetime(next_year, next_month, 1).date()
 
-                    # Append new rows to the child table
-                    sales_person_doc.append(
-                        "custom_quantity_target_details",
-                        {
-                            "item_group": data["item_group"],
-                            "daily_quantity": data.get("daily_quantity_target"),
-                            "weekly_quantity_target": data.get(
-                                "weekly_quantity_target"
-                            ),
-                            "uom": data.get("uom"),
-                            "monthly_quantity_target": data.get(
-                                "monthly_quantity_target"
-                            ),
-                            "dates": str(data.get("dates")),
-                        },
-                    )
+        # Return both the merged list and the detailed list
+        return date_details_list
 
-                    # Save the document
-                    sales_person_doc.save()
-                    frappe.db.commit()
-                except Exception as e:
-                    print(f"Error processing sales person {data['sales_person']}: {e}")
-            for data in Todays_Lead_Records:
-                # Ensure the sales person document exists
-                try:
-                    sales_person_doc = frappe.get_doc(
-                        "Sales Person", data["sales_person"]
-                    )
-                    # Clear existing rows in the child table (if needed)
-                    sales_person_doc.custom_lead_target_details = []
+    def generate_quarterly_date_lists(self):
+        # Get the list of total days excluding holidays and optionally Sundays
+        total_days_list = self.get_total_days_list()
 
-                    # Append new rows to the child table
-                    sales_person_doc.append(
-                        "custom_lead_target_details",
-                        {
-                            "daily_lead_target": data["daily_lead_target"],
-                            "weekly_lead_target": data.get("weekly_lead_target"),
-                            "monthly_lead_target": data.get("monthly_lead_target"),
-                            "dates": str(data.get("dates")),
-                        },
-                    )
+        # Convert total_days_list to date objects for processing
+        total_days_list_dates = [
+            datetime.strptime(date_str, "%Y-%m-%d").date()
+            for date_str in total_days_list
+        ]
 
-                    # Save the document
-                    sales_person_doc.save()
-                    frappe.db.commit()
-                except Exception as e:
-                    print(f"Error processing sales person {data['sales_person']}: {e}")
+        lead_num = self.lead_target  # Assuming lead_target is defined in the object
+        if not total_days_list_dates:
+            raise ValueError(
+                "No valid dates available in the range after applying filters."
+            )
 
+        to_date = total_days_list_dates[-1]
+        from_date = total_days_list_dates[0]
 
-# Gives Total Days based on Sundays(Inclusive or Exclusive)
-@frappe.whitelist()
-def get_total_days(include_sundays, from_date, to_date):
-    # Parse the dates
-    start_date = datetime.strptime(from_date, "%Y-%m-%d")
-    end_date = datetime.strptime(to_date, "%Y-%m-%d")
+        # Define the start and end dates for each quarter
+        quarters = [
+            {"quarter": "Q1", "start": datetime(from_date.year, 1, 1).date(), "end": datetime(from_date.year, 3, 31).date()},
+            {"quarter": "Q2", "start": datetime(from_date.year, 4, 1).date(), "end": datetime(from_date.year, 6, 30).date()},
+            {"quarter": "Q3", "start": datetime(from_date.year, 7, 1).date(), "end": datetime(from_date.year, 9, 30).date()},
+            {"quarter": "Q4", "start": datetime(from_date.year, 10, 1).date(), "end": datetime(from_date.year, 12, 31).date()}
+        ]
 
-    # Initialize the list for all dates
-    all_dates = []
+        # Initialize lists to store the dates for each quarter
+        date_lists = []
+        date_details_list = []  # List to store detailed quarter-wise information
+        all_dates = []
 
-    # Loop through the date range
-    current_date = start_date
+        # Loop through each quarter in the range
+        for quarter in quarters:
+            current_start_date = quarter["start"]
+            current_end_date = min(quarter["end"], to_date)
 
-    # For including Sundays
-    if include_sundays == 1 or include_sundays == "1":
-        while current_date <= end_date:
-            all_dates.append(current_date.strftime("%Y-%m-%d"))
+            # Create the list for the current quarter
+            quarter_list = []
+            for day in total_days_list_dates:
+                if current_start_date <= day <= current_end_date:
+                    quarter_list.append(day.strftime("%Y-%m-%d"))
+                    all_dates.append(day.strftime("%Y-%m-%d"))
+
+            quarter_list_length = len(quarter_list)
+            lead_value = quarter_list_length * lead_num
+
+            # Add the quarter list to date_lists
+            date_lists.append(quarter_list)
+
+            # Add to date_details_list
+            date_details_list.append(
+                {
+                    "quarter": quarter["quarter"],
+                    "quarter_start_date": quarter_list[0] if quarter_list else None,
+                    "quarter_end_date": quarter_list[-1] if quarter_list else None,
+                    "dates": quarter_list,
+                    "lead_value": lead_value,  # Add the calculated lead value to the dictionary
+                }
+            )
+
+        # Return both the merged list and the detailed list
+        return date_details_list
+
+    def months_between(start_date, end_date):
+        """Calculate the number of months between two dates."""
+        start_year, start_month = start_date.year, start_date.month
+        end_year, end_month = end_date.year, end_date.month
+        return (end_year - start_year) * 12 + end_month - start_month
+
+    def end_of_month(date):
+        """Get the last day of the month for a given date."""
+        last_day = calendar.monthrange(date.year, date.month)[1]
+        return date.replace(day=last_day)
+
+    def get_holidays(self):
+        holidays_list = []
+        holiday_record = frappe.get_doc("Holiday List", self.holiday_list)
+        for holiday in holiday_record.holidays:
+            holidays_list.append(
+                datetime.strptime(str(holiday.holiday_date), "%Y-%m-%d").date()
+            )
+        return holidays_list
+
+    def get_total_days_list(self):
+        holidays_list = []
+        if self.consider_holiday_list == 1:
+            holidays_list = self.get_holidays()
+        else:
+            holidays_list = []
+        # print(holidays_list)
+        holidays_list_str = [holiday.strftime("%Y-%m-%d") for holiday in holidays_list]
+        from_date = datetime.strptime(str(self.from_date), "%Y-%m-%d")
+        to_date = datetime.strptime(str(self.to_date), "%Y-%m-%d")
+
+        total_days_list = []
+        current_date = from_date
+
+        # Iterate over the date range
+        while current_date <= to_date:
+            current_date_str = current_date.strftime("%Y-%m-%d")
+            if current_date.weekday() == 6:
+                if self.include_sundays == 1:
+                    total_days_list.append(current_date_str)
+            else:
+                if current_date_str not in holidays_list_str:
+                    total_days_list.append(current_date_str)
+
             current_date += timedelta(days=1)
-        return {"dates": all_dates}
-    # For Excluding Sundays
-    if include_sundays == "0" or include_sundays == 0:
-        while current_date <= end_date:
-            if current_date.weekday() != 6:  # Exclude Sundays
-                all_dates.append(current_date.strftime("%Y-%m-%d"))
-            current_date += timedelta(days=1)
-        return {"dates": all_dates}
+        return total_days_list
 
+    def daily_lead_targets(self):
+        total_days = self.get_total_days_list()
+        lead_target_value = self.lead_target
+        daily_lead_target_list = []
+        for day in range(0, len(total_days)):
+            daily_lead_target_list.append(
+                {"date": total_days[day], "lead_target": lead_target_value}
+            )
+        return daily_lead_target_list
 
-# Gives the Holiday_List Dates List
-@frappe.whitelist()
-def filter_holidays(list_of_holidays, from_date, end_date):
-    # Convert string dates to datetime objects
-    start_date = datetime.strptime(from_date, "%Y-%m-%d")
-    end_date = datetime.strptime(end_date, "%Y-%m-%d")
+    def get_weeks_between_dates(self, first_day_of_the_week):
+        total_days = self.get_total_days_list()
+        from_date = datetime.strptime(str(self.from_date), "%Y-%m-%d")
+        to_date = datetime.strptime(str(self.to_date), "%Y-%m-%d")
 
-    # # If passed as a JSON string, convert it back to a list
-    if isinstance(list_of_holidays, str):
-        list_of_holidays = frappe.parse_json(list_of_holidays)
-        # print(list_of_holidays)
+        week_start_day = first_day_of_the_week.lower().capitalize()
+        days_of_week = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        ]
 
-    # # Filter holidays within the date range
-    filtered_holiday_dates = [
-        holiday["holiday_date"]
-        for holiday in list_of_holidays
-        if start_date
-        <= datetime.strptime(holiday["holiday_date"], "%Y-%m-%d")
-        <= end_date
-    ]
-    return filtered_holiday_dates
+        if week_start_day not in days_of_week:
+            raise ValueError(f"Invalid start day of the week: {week_start_day}")
 
+        start_day_index = days_of_week.index(week_start_day)
 
-# Fetches the weekdays of the given in the from and to range
-@frappe.whitelist()
-def get_weeks_with_dates(dates_str, holiday_list):
-    if isinstance(holiday_list, str):
-        holiday_list = frappe.parse_json(holiday_list)
-    if isinstance(dates_str, str):
-        dates_str = frappe.parse_json(dates_str)
-    # Convert strings to datetime objects
-    dates = [datetime.strptime(date_str, "%Y-%m-%d") for date_str in dates_str]
-    holidays = [
-        datetime.strptime(holiday_str, "%Y-%m-%d") for holiday_str in holiday_list
-    ]
-    dates.sort()
+        # Adjust the from_date to match the first day of the week
+        while from_date.weekday() != start_day_index:
+            from_date -= timedelta(days=1)
 
-    weeks = []
-    current_week = {}
+        weeks_list = []
+        current_start = from_date
 
-    if dates:
-        start_date = dates[0] - timedelta(
-            days=dates[0].weekday() + 1
-        )  # Start of the first week (Monday)
-        end_date = start_date + timedelta(days=6)  # End of the first week (Sunday)
+        while current_start <= to_date:
+            current_end = current_start + timedelta(days=6)
 
-        for date in dates:
-            if date > end_date:
-                weeks.append(
+            if current_end > to_date:
+                current_end = to_date
+
+            # Get the dates for the current week
+            week_dates = [
+                (current_start + timedelta(days=i)).strftime("%Y-%m-%d")
+                for i in range((current_end - current_start).days + 1)
+            ]
+
+            # Filter week_dates based on total_days
+            filtered_week_dates = [date for date in week_dates if date in total_days]
+
+            # Only append if there are valid dates in this week
+            if filtered_week_dates:
+                weeks_list.append(
                     {
-                        "weekStart": start_date.strftime("%Y-%m-%d"),
-                        "weekEnd": end_date.strftime("%Y-%m-%d"),
-                        "dates": [
-                            (start_date + timedelta(days=i)).strftime("%Y-%m-%d")
-                            for i in range((end_date - start_date).days + 1)
-                        ],
-                        "holidays": [
-                            d.strftime("%Y-%m-%d")
-                            for d in holidays
-                            if start_date <= d <= end_date
-                        ],
+                        "weekStart": filtered_week_dates[0],
+                        "weekEnd": filtered_week_dates[-1],
+                        "dates": filtered_week_dates,
+                        "lead_target": self.lead_target * len(filtered_week_dates)
                     }
                 )
 
-                # Start a new week
-                start_date = end_date + timedelta(days=1)
-                end_date = start_date + timedelta(days=6)
+            current_start = current_end + timedelta(days=1)
+        return weeks_list
 
-            # Update the week end date
-            end_date = max(end_date, date)
+    def daily_item_targets(self):
+        total_days = self.get_total_days_list()
+        overall_daily_item_target_list = [] 
 
-        # Append the last week
-        weeks.append(
-            {
-                "weekStart": start_date.strftime("%Y-%m-%d"),
-                "weekEnd": end_date.strftime("%Y-%m-%d"),
-                "holidays": [
-                    d.strftime("%Y-%m-%d")
-                    for d in holidays
-                    if start_date <= d <= end_date
-                ],
-                "dates": [
-                    (start_date + timedelta(days=i)).strftime("%Y-%m-%d")
-                    for i in range((end_date - start_date).days + 1)
-                ],
-            }
-        )
+        for items in self.item_target_table:
+            lead_target_value = self.lead_target
+            daily_item_target_list = []
 
-    return {"weeks": weeks}
+            for day in range(len(total_days)):
+                daily_item_target_list.append({
+                    "date": total_days[day], 
+                    "uom": items.uom, 
+                    "itemGroup": items.item_group, 
+                    "target": items.quantity
+                })
+            overall_daily_item_target_list.extend(daily_item_target_list)
 
-
-@frappe.whitelist()
-def calculate_targets(
-    sales_person,
-    dates_info,
-    current_date,
-    end_date,
-    itemGroup,
-    uom,
-    daily_quantity=0,
-    lead_target=0,
-):
-    # Process dates_info
-    if isinstance(dates_info, str):
-        dates_info = json.loads(dates_info)
-
-    current_date = datetime.strptime(current_date, "%Y-%m-%d").date()
-    end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-
-    unique_months = set()
-    start = current_date
-    while start <= end_date:
-        unique_months.add((start.year, start.month))
-        start += relativedelta.relativedelta(months=1)
-
-    incomplete_months = []
-    for year, month in unique_months:
-        last_day_of_month = calendar.monthrange(year, month)[1]
-        last_day_date = date(year, month, last_day_of_month)
-        if last_day_date > end_date:
-            formatted_month = f"{year}-{month:02d}"
-            incomplete_months.append(formatted_month)
-
-    for week in dates_info:
-        week_start = datetime.strptime(week["weekStart"], "%Y-%m-%d").date()
-        week_end = datetime.strptime(week["weekEnd"], "%Y-%m-%d").date()
-
-        remaining_days = [
-            datetime.strptime(date_str, "%Y-%m-%d").date()
-            for date_str in week["dates"]
-            if current_date
-            <= datetime.strptime(date_str, "%Y-%m-%d").date()
-            <= end_date
-        ]
-
-        remaining_days = [
-            day
-            for day in remaining_days
-            if day.strftime("%Y-%m-%d") not in week["holidays"]
-        ]
-
-        weekly_lead_target = len(remaining_days) * int(lead_target)
-        weekly_quantity_target = len(remaining_days) * int(daily_quantity)
-        week["weekly_lead_target"] = weekly_lead_target
-        week["dates"] = [day.strftime("%Y-%m-%d") for day in remaining_days]
-        week["daily_lead_target"] = int(lead_target)
-        week["daily_quantity_target"] = int(daily_quantity)
-        week["weekly_quantity_target"] = int(weekly_quantity_target)
-        week["uom"] = uom
-        week["item_group"] = itemGroup
-        week["sales_person"] = sales_person
-
-    for week in dates_info:
-        week_start_date = datetime.strptime(week["weekStart"], "%Y-%m-%d").date()
-        week_end_date = datetime.strptime(week["weekEnd"], "%Y-%m-%d").date()
-
-        week_start_month = f"{week_start_date.year}-{week_start_date.month:02d}"
-        week_end_month = f"{week_end_date.year}-{week_end_date.month:02d}"
-
-        if week_start_month in incomplete_months or week_end_month in incomplete_months:
-            week["monthly_lead_target"] = None
-            week["monthly_quantity_target"] = None
-        else:
-            month_lead_target = sum(
-                week["weekly_lead_target"]
-                for week in dates_info
-                if f"{datetime.strptime(week['weekStart'], '%Y-%m-%d').year}-{datetime.strptime(week['weekStart'], '%Y-%m-%d').month:02d}"
-                not in incomplete_months
-            )
-            month_quantity_target = sum(
-                week["weekly_quantity_target"]
-                for week in dates_info
-                if f"{datetime.strptime(week['weekStart'], '%Y-%m-%d').year}-{datetime.strptime(week['weekStart'], '%Y-%m-%d').month:02d}"
-                not in incomplete_months
-            )
-            week["monthly_lead_target"] = month_lead_target
-            week["monthly_quantity_target"] = month_quantity_target
-
-    return {
-        "dates_info": dates_info,
-        "incomplete_months": incomplete_months,
-    }
+        # Return the accumulated list for all items
+        return overall_daily_item_target_list

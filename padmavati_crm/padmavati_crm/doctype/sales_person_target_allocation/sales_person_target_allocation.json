@@ -15,18 +15,16 @@
   "district_zone",
   "area",
   "sales_person",
-  "section_break_aafo",
-  "item_target_table",
-  "lead_target",
   "target_details_section",
+  "from_date",
   "include_sundays",
   "consider_holiday_list",
-  "from_date",
-  "to_date",
   "column_break_gldj",
+  "to_date",
   "holiday_list",
-  "total_holidays",
-  "first_day_of_the_week"
+  "section_break_aafo",
+  "item_target_table",
+  "lead_target"
  ],
  "fields": [
   {
@@ -72,12 +70,6 @@
    "fieldtype": "Link",
    "label": "State",
    "options": "States"
-  },
-  {
-   "fieldname": "total_holidays",
-   "fieldtype": "Data",
-   "label": "Total Holidays",
-   "read_only": 1
   },
   {
    "fieldname": "section_break_aafo",
@@ -136,13 +128,6 @@
    "options": "District Zone"
   },
   {
-   "fetch_from": "country.custom_first_day_of_the_week",
-   "fieldname": "first_day_of_the_week",
-   "fieldtype": "Data",
-   "label": "First Day Of The Week",
-   "read_only": 1
-  },
-  {
    "fieldname": "sales_person",
    "fieldtype": "Link",
    "label": "Sales Person",
@@ -151,7 +136,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-13 14:32:47.833768",
+ "modified": "2024-09-18 17:06:50.629534",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

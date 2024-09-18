@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class QuantityTarget(Document):
+class DailyLeadTarget(Document):
 	pass
