@@ -37,18 +37,25 @@ def execute(filters=None):
     sales_person = filters.get('sales_person') if filters else None
 
     # Define columns based on the date filter
-    if date_filter == "Weekly":
+    if date_filter == "This Week":
         columns = [
             {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
             {"label": "Week Start Date", "fieldname": "week_start", "fieldtype": "Date", "width": 150},
-            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150}
+            {"label": "Week End Date", "fieldname": "week_end", "fieldtype": "Date", "width": 150},
+            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+            {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150}
         ]
-        
+
         sql_query = """
             SELECT
                 sp.name AS sales_person_name,
                 wlt.week_start AS week_start,
-                wlt.target AS target
+                wlt.week_end AS week_end,
+                wlt.target AS target,
+                (SELECT COUNT(*)
+                FROM `tabLead` l
+                WHERE l.custom_sales_person = sp.name
+                AND DATE(l.creation) BETWEEN wlt.week_start AND wlt.week_end) AS target_achieved
             FROM
                 `tabSales Person` sp
             JOIN
@@ -56,22 +63,30 @@ def execute(filters=None):
             ON
                 sp.name = wlt.parent
             WHERE
-                wlt.week_start BETWEEN %s AND %s
+                wlt.week_start <= %s AND wlt.week_end >= %s
         """
-        params = (week_start, week_end)
+        params = (week_end, week_start)
+
     
-    elif date_filter == "Monthly":
+    elif date_filter == "This Month":
         columns = [
             {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
             {"label": "Month Start Date", "fieldname": "month_start", "fieldtype": "Date", "width": 150},
-            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150}
+            {"label": "Month End Date", "fieldname": "month_end", "fieldtype": "Date", "width": 150},
+            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+            {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150}
         ]
-        
+
         sql_query = """
             SELECT
                 sp.name AS sales_person_name,
                 wlt.month_start AS month_start,
-                wlt.target AS target
+                wlt.month_end AS month_end,
+                wlt.target AS target,
+                (SELECT COUNT(*)
+                FROM `tabLead` l
+                WHERE l.custom_sales_person = sp.name
+                AND DATE(l.creation) BETWEEN wlt.month_start AND wlt.month_end) AS target_achieved
             FROM
                 `tabSales Person` sp
             JOIN
@@ -79,24 +94,30 @@ def execute(filters=None):
             ON
                 sp.name = wlt.parent
             WHERE
-                wlt.month_start BETWEEN %s AND %s
+                wlt.month_start <= %s AND wlt.month_end >= %s
         """
-        params = (first_day_of_month, last_day_of_month)
+        params = (last_day_of_month, first_day_of_month)
+
     
-    elif date_filter == "Quarterly":
+    elif date_filter == "This Quarter":
         columns = [
             {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
             {"label": "Quarter Start Date", "fieldname": "quarter_start_date", "fieldtype": "Date", "width": 150},
             {"label": "Quarter End Date", "fieldname": "quarter_end_date", "fieldtype": "Date", "width": 150},
-            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150}
+            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+            {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150}
         ]
-        
+
         sql_query = """
             SELECT
                 sp.name AS sales_person_name,
                 wlt.quarter_start_date AS quarter_start_date,
                 wlt.quarter_end_date AS quarter_end_date,
-                wlt.target AS target
+                wlt.target AS target,
+                (SELECT COUNT(*)
+                FROM `tabLead` l
+                WHERE l.custom_sales_person = sp.name
+                AND DATE(l.creation) BETWEEN wlt.quarter_start_date AND wlt.quarter_end_date) AS target_achieved
             FROM
                 `tabSales Person` sp
             JOIN
@@ -104,24 +125,30 @@ def execute(filters=None):
             ON
                 sp.name = wlt.parent
             WHERE
-                wlt.quarter_start_date BETWEEN %s AND %s
+                wlt.quarter_start_date <= %s AND wlt.quarter_end_date >= %s
         """
-        params = (quarter_start, quarter_end)
+        params = (quarter_end, quarter_start)
+
     
-    elif date_filter == "Yearly":
+    elif date_filter == "This Year":
         columns = [
             {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
             {"label": "Year Start Date", "fieldname": "year_start_date", "fieldtype": "Date", "width": 150},
             {"label": "Year End Date", "fieldname": "year_end_date", "fieldtype": "Date", "width": 150},
-            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150}
+            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+            {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150}
         ]
-        
+
         sql_query = """
             SELECT
                 sp.name AS sales_person_name,
                 wlt.year_start_date AS year_start_date,
                 wlt.year_end_date AS year_end_date,
-                wlt.target AS target
+                wlt.target AS target,
+                (SELECT COUNT(*)
+                FROM `tabLead` l
+                WHERE l.custom_sales_person = sp.name
+                AND DATE(l.creation) BETWEEN wlt.year_start_date AND wlt.year_end_date) AS target_achieved
             FROM
                 `tabSales Person` sp
             JOIN
@@ -129,22 +156,29 @@ def execute(filters=None):
             ON
                 sp.name = wlt.parent
             WHERE
-                wlt.year_start_date BETWEEN %s AND %s
+                wlt.year_start_date <= %s AND wlt.year_end_date >= %s
         """
-        params = (year_start, year_end)
+        params = (year_end, year_start)
+
+
     
     else:  # Handle Daily or other filters
         columns = [
             {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
             {"label": "Date", "fieldname": "date", "fieldtype": "Date", "width": 150},
-            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150}
+            {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+            {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150}
         ]
         
         sql_query = """
             SELECT
                 sp.name AS sales_person_name,
                 cl.date AS date,
-                cl.target AS target
+                cl.target AS target,
+                (SELECT COUNT(*)
+                FROM `tabLead` l
+                WHERE l.custom_sales_person = sp.name
+                AND DATE(l.creation) = cl.date) AS target_achieved
             FROM
                 `tabSales Person` sp
             JOIN
@@ -155,11 +189,23 @@ def execute(filters=None):
                 cl.date = %s
         """
         params = (today,)
+
     
     if sales_person:
         sql_query += " AND sp.name = %s"
         params += (sales_person,)
     
     data = frappe.db.sql(sql_query, params, as_dict=True)
+
+    for row in data:
+        allocated_target = float(row.get("target", 0))
+        target_achieved = float(row.get("target_achieved", 0))
+
+        # Conditional formatting for Target Achieved with icons
+        if allocated_target <= target_achieved:
+            row["target_achieved"] = f'<p style="color: green;">{target_achieved}</p>' 
+        else:
+            row["target_achieved"] = f'<p style="color: red;">{target_achieved}</p>'
+
     
     return columns, data

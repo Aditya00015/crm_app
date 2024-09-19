@@ -1,0 +1,23 @@
+// Copyright (c) 2024, Sanskar and contributors
+// For license information, please see license.txt
+
+frappe.query_reports["Item Group Target Vs Achieved"] = {
+	"filters": [
+		{
+			"fieldname": "date",
+			"label": __("Date"),
+			"fieldtype": "Select",
+			"options": "Daily\nThis Week\nThis Month\nThis Quarter\nThis Year",
+			"default": "Daily",
+			"reqd": 1
+		},
+		{
+			"fieldname": "sales_person",
+			"label": __("Sales Person"),
+			"fieldtype": "Link",
+			"options": "Sales Person",
+			"default": "",
+			"reqd": 0
+		}
+	]
+};

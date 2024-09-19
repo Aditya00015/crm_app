@@ -7,8 +7,8 @@ frappe.query_reports["Lead Target Vs Achieved"] = {
             "fieldname": "date",
             "label": __("Date"),
             "fieldtype": "Select",
-            "options": "Daily\nWeekly\nMonthly\nQuarterly\nYearly",
-            "default": "Daily",  // Default to Weekly for this example
+            "options": "Daily\nThis Week\nThis Month\nThis Quarter\nThis Year",
+            "default": "Daily",
             "reqd": 1
         },
         {
