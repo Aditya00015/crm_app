@@ -47,6 +47,7 @@ doctype_js = {
     "Lead": "public/js/lead.js",
     "Holiday List": "public/js/holiday_list.js",
     "Sales Person": "public/js/sales_person.js",
+    "Customer": "public/js/customer.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -178,9 +179,9 @@ doctype_js = {
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "padmavati_crm.event.get_events"
-# }
+override_whitelisted_methods = {
+	"erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

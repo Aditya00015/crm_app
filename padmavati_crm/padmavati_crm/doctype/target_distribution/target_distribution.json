@@ -5,52 +5,32 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "country",
-  "district",
-  "designation",
-  "column_break_rpdh",
-  "state",
   "area",
+  "target_priority",
+  "column_break_rpdh",
   "sales_person",
+  "designation",
   "section_break_zrpo",
+  "column_break_stvq",
+  "distribution_frequency",
+  "repeat_frequency",
+  "number_of_repeats",
   "from_date",
+  "to_date",
+  "column_break_fsne",
   "include_sundays",
   "consider_holiday_list",
-  "column_break_stvq",
-  "to_date",
-  "amended_from",
   "holiday_list",
-  "section_break_srjn",
-  "item_group",
-  "lead_target",
+  "amended_from",
   "sales_persons_tab",
-  "distribution_table"
+  "item_group",
+  "distribution_table",
+  "lead_target"
  ],
  "fields": [
   {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country",
-   "read_only": 1
-  },
-  {
-   "fieldname": "district",
-   "fieldtype": "Link",
-   "label": "District",
-   "options": "Districts",
-   "read_only": 1
-  },
-  {
    "fieldname": "column_break_rpdh",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "state",
-   "fieldtype": "Link",
-   "label": "State",
-   "options": "States",
-   "read_only": 1
   },
   {
    "fieldname": "area",
@@ -81,7 +61,8 @@
    "fieldname": "holiday_list",
    "fieldtype": "Link",
    "label": "Holiday List ",
-   "options": "Holiday List"
+   "options": "Holiday List",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_zrpo",
@@ -94,28 +75,25 @@
   {
    "fieldname": "item_group",
    "fieldtype": "Table",
-   "label": "Item Group",
+   "label": "Item Group Distribution",
    "options": "Target Distribution Table"
   },
   {
    "fieldname": "designation",
-   "fieldtype": "Link",
-   "label": "Designation",
-   "options": "Designation"
+   "fieldtype": "Data",
+   "label": "Designation"
   },
   {
    "fieldname": "from_date",
    "fieldtype": "Date",
-   "label": "From"
+   "label": "From",
+   "reqd": 1
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
-   "label": "To"
-  },
-  {
-   "fieldname": "section_break_srjn",
-   "fieldtype": "Section Break"
+   "label": "To",
+   "reqd": 1
   },
   {
    "fieldname": "amended_from",
@@ -130,24 +108,58 @@
   {
    "fieldname": "sales_persons_tab",
    "fieldtype": "Tab Break",
-   "label": "Sales Persons"
+   "label": "Items and Sales Person Allocation"
   },
   {
    "fieldname": "distribution_table",
    "fieldtype": "Table",
-   "label": "Distribution",
+   "label": "Sales Person Distribution",
    "options": "Sales Person Distribution Table"
   },
   {
    "fieldname": "lead_target",
    "fieldtype": "Int",
    "label": "Lead Target"
+  },
+  {
+   "fieldname": "distribution_frequency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Distribution Frequency",
+   "options": "\nDaily\nWeekly\nMonthly",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.distribution_frequency === \"Weekly\" || doc.distribution_frequency === \"Monthly\";",
+   "fieldname": "repeat_frequency",
+   "fieldtype": "Check",
+   "label": "Repeat Frequency"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.distribution_frequency === \"Weekly\" || doc.distribution_frequency === \"Monthly\";",
+   "fieldname": "number_of_repeats",
+   "fieldtype": "Int",
+   "label": "Number of Repeats",
+   "mandatory_depends_on": "eval:doc.repeat_frequency === 1;"
+  },
+  {
+   "fieldname": "target_priority",
+   "fieldtype": "Select",
+   "label": "Target Priority",
+   "options": "\nRegular\nUrgent",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_fsne",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-18 15:34:22.472546",
+ "modified": "2024-09-26 18:36:06.357780",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",

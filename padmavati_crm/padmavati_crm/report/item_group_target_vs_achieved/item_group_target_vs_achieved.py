@@ -400,6 +400,7 @@ def execute(filters=None):
 				AND cl.year_end_date >= %s
 			GROUP BY
 				sp.name, cl.year_start_date, cl.year_end_date, cl.item_group, cl.uom
+
         """
         params = (
             year_start,  # %s for the start date of the year

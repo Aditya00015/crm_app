@@ -112,6 +112,13 @@ frappe.ui.form.on('Lead', {
 });
 
 
+// make_customer() {
+//     frappe.model.open_mapped_doc({
+//         method: "padmavati_crm.padmavati_crm.public.py.lead.make_customer",
+//         frm: cur_frm,
+//     });
+// }
+
 function handleAreaSelection(frm) {
     var custom_area = frm.doc.custom_area;
 
