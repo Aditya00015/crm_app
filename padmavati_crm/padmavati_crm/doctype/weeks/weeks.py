@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class WebsiteInquiry(Document):
+class Weeks(Document):
 	pass

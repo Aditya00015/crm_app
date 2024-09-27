@@ -6,7 +6,6 @@ from frappe.model.document import Document
 from datetime import datetime, timedelta
 import datetime
 
-
 class TargetDistribution(Document):
     @frappe.whitelist()
     def get_logged_in_details(self):
@@ -15,28 +14,91 @@ class TargetDistribution(Document):
             self.designation = "Administrator"
             return
         else:
-            employee_record = frappe.get_list("Employee", filters={"user_id" : frappe.session.user}, fields=["name"])
-            salesPersonRecord = frappe.get_list("Sales Person", filters={"employee" : employee_record[0].get("name")})
-            self.sales_person  = salesPersonRecord[0].get("name") 
+            employee_record = frappe.get_list(
+                "Employee", filters={"user_id": frappe.session.user}, fields=["name"]
+            )
+            salesPersonRecord = frappe.get_list(
+                "Sales Person",
+                filters={"employee": employee_record[0].get("name")},
+                fields=["*"],
+            )
+            self.sales_person = salesPersonRecord[0].get("name")
+            self.designation = salesPersonRecord[0].get("custom_employee_designation")
             return salesPersonRecord
+
     @frappe.whitelist()
     def get_weekend_date(self):
         from_date = datetime.datetime.strptime(self.from_date, "%Y-%m-%d")
         number_of_repeats = self.number_of_repeats
-        days_to_add = (number_of_repeats * 7)
-        seventh_date = from_date + timedelta(days=days_to_add)
+        days_to_add = number_of_repeats * 7
+        seventh_date = from_date + timedelta(days=days_to_add - 1)
         return seventh_date.strftime("%Y-%m-%d")
+
     @frappe.whitelist()
     def get_monthend_date(self):
         from_date = datetime.datetime.strptime(self.from_date, "%Y-%m-%d")
         number_of_repeats = self.number_of_repeats
-        days_to_add = (number_of_repeats * 30)
+        days_to_add = number_of_repeats * 30
         month_date = from_date + timedelta(days=days_to_add)
         return month_date.strftime("%Y-%m-%d")
+
+    @frappe.whitelist()
+    def get_the_total_days_of_distribution(self):
+        holidays_list = []
+        if self.consider_holiday_list == 1:
+            holidays_list = self.get_holidays()
+        else:
+            holidays_list = []
+        holidays_list_str = [holiday.strftime("%Y-%m-%d") for holiday in holidays_list]
+        from_date = datetime.datetime.strptime(str(self.from_date), "%Y-%m-%d")
+        to_date = datetime.datetime.strptime(str(self.to_date), "%Y-%m-%d")
+
+        total_days_list = []
+        current_date = from_date
+
+        # Iterate over the date range
+        while current_date <= to_date:
+            current_date_str = current_date.strftime("%Y-%m-%d")
+            if current_date.weekday() == 6:
+                if self.include_sundays == 1:
+                    total_days_list.append(current_date_str)
+            else:
+                if current_date_str not in holidays_list_str:
+                    total_days_list.append(current_date_str)
+
+            current_date += timedelta(days=1)
+        return total_days_list
+
+    def before_submit(self):
+        distribution_quantities = {}
+        for dist_row in self.distribution_table:
+            key = (dist_row.brand, dist_row.item_group)
+            if key in distribution_quantities:
+                distribution_quantities[key] += dist_row.quantity
+            else:
+                distribution_quantities[key] = dist_row.quantity
+        for target_row in self.item_group:
+            key = (target_row.brand, target_row.item_group)
+
+            if key not in distribution_quantities:
+                frappe.throw(
+                    f"{target_row.brand}'s {target_row.item_group} isn't distributed."
+                )
+            else:
+                total_distributed_quantity = distribution_quantities[key]
+                if total_distributed_quantity < target_row.quantity:
+                    frappe.throw(
+                        f"Total quantity for {target_row.brand} in {target_row.item_group} ({total_distributed_quantity}) is less than the required quantity ({target_row.quantity}) in the Target Distribution Table."
+                    )
+                elif total_distributed_quantity > target_row.quantity:
+                    frappe.throw(
+                        f"Total quantity for {target_row.brand} in {target_row.item_group} ({total_distributed_quantity}) is greater than the required quantity ({target_row.quantity}) in the Target Distribution Table."
+                    )
+
     # def on_submit(self):
     #     for data in self.distribution_table:
     #         existing_allocation = frappe.db.exists(
-    #             "Sales Person Target Allocation", 
+    #             "Sales Person Target Allocation",
     #             {
     #                 "sales_person": data.sales_person,
     #                 "from_date": self.from_date,
@@ -57,7 +119,7 @@ class TargetDistribution(Document):
     #                 row.item_group == items.item_group and row.uom == items.uom
     #                 for row in sales_person_target_allocation.get("item_target_table", [])
     #             )
-                
+
     #             if not exists_in_child:
     #                 sales_person_target_allocation.append(
     #                     "item_target_table",
@@ -145,4 +207,3 @@ class TargetDistribution(Document):
     #     # Display error messages if any
     #     if error_messages:
     #         frappe.throw('\n'.join(error_messages))
-

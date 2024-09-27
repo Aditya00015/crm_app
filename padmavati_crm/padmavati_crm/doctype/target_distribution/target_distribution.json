@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "state",
   "area",
   "target_priority",
   "column_break_rpdh",
@@ -15,17 +16,22 @@
   "distribution_frequency",
   "repeat_frequency",
   "number_of_repeats",
-  "from_date",
-  "to_date",
-  "column_break_fsne",
   "include_sundays",
   "consider_holiday_list",
   "holiday_list",
+  "column_break_fsne",
+  "from_date",
+  "to_date",
   "amended_from",
   "sales_persons_tab",
+  "distribution_duration_days",
+  "section_break_lbuo",
   "item_group",
   "distribution_table",
-  "lead_target"
+  "lead_and_sales_person_allocation_tab",
+  "distribution_durationdays",
+  "target",
+  "sales_person_lead_distribution"
  ],
  "fields": [
   {
@@ -36,14 +42,14 @@
    "fieldname": "area",
    "fieldtype": "Link",
    "label": "Area",
-   "options": "Area",
-   "read_only": 1
+   "options": "Area"
   },
   {
    "fieldname": "sales_person",
    "fieldtype": "Link",
    "label": "Sales Person",
-   "options": "Sales Person"
+   "options": "Sales Person",
+   "read_only": 1
   },
   {
    "default": "0",
@@ -81,7 +87,8 @@
   {
    "fieldname": "designation",
    "fieldtype": "Data",
-   "label": "Designation"
+   "label": "Designation",
+   "read_only": 1
   },
   {
    "fieldname": "from_date",
@@ -113,13 +120,8 @@
   {
    "fieldname": "distribution_table",
    "fieldtype": "Table",
-   "label": "Sales Person Distribution",
+   "label": "Item Group Distribution To Sales Person",
    "options": "Sales Person Distribution Table"
-  },
-  {
-   "fieldname": "lead_target",
-   "fieldtype": "Int",
-   "label": "Lead Target"
   },
   {
    "fieldname": "distribution_frequency",
@@ -154,12 +156,51 @@
   {
    "fieldname": "column_break_fsne",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "States"
+  },
+  {
+   "fieldname": "distribution_duration_days",
+   "fieldtype": "Data",
+   "label": "Distribution Duration (Days)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_lbuo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "lead_and_sales_person_allocation_tab",
+   "fieldtype": "Tab Break",
+   "label": "Lead and Sales Person Allocation"
+  },
+  {
+   "fieldname": "target",
+   "fieldtype": "Table",
+   "label": "Lead Target",
+   "options": "Lead Distribution"
+  },
+  {
+   "fieldname": "distribution_durationdays",
+   "fieldtype": "Data",
+   "label": "Distribution Duration(Days)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_person_lead_distribution",
+   "fieldtype": "Table",
+   "label": "Sales Person Lead Distribution",
+   "options": "Sales Person Lead Distribution"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-26 18:36:06.357780",
+ "modified": "2024-09-27 17:51:57.392107",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",

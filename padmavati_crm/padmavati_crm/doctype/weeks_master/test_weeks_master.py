@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestWebsiteInquiry(FrappeTestCase):
+class TestWeeksMaster(FrappeTestCase):
 	pass
