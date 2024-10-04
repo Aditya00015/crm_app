@@ -69,13 +69,15 @@
    "fieldname": "country",
    "fieldtype": "Link",
    "label": "Country",
-   "options": "Country"
+   "options": "Country",
+   "read_only": 1
   },
   {
    "fieldname": "state",
    "fieldtype": "Link",
    "label": "State",
-   "options": "States"
+   "options": "States",
+   "read_only": 1
   },
   {
    "fieldname": "section_break_aafo",
@@ -113,13 +115,15 @@
    "fieldname": "district",
    "fieldtype": "Link",
    "label": "District",
-   "options": "Districts"
+   "options": "Districts",
+   "read_only": 1
   },
   {
    "fieldname": "area",
    "fieldtype": "Link",
    "label": "Area",
-   "options": "Area"
+   "options": "Area",
+   "read_only": 1
   },
   {
    "fieldname": "from_date",
@@ -137,7 +141,8 @@
    "fieldname": "district_zone",
    "fieldtype": "Link",
    "label": "District Zone",
-   "options": "District Zone"
+   "options": "District Zone",
+   "read_only": 1
   },
   {
    "fieldname": "sales_person",
@@ -184,7 +189,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-04 15:51:14.727629",
+ "modified": "2024-10-04 16:09:51.729096",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

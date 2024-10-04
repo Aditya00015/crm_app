@@ -9,7 +9,7 @@ from frappe.utils import getdate
 
 
 class SalesPersonTargetAllocation(Document):
-    def validate(self):
+    def after_insert(self):
         if self.sales_person is not None and self.type == "Regular":
             frappe.enqueue(
                 method="padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.update_sales_person_for_regular",
