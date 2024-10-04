@@ -11,445 +11,39 @@ from frappe.utils import getdate
 class SalesPersonTargetAllocation(Document):
     def validate(self):
         if self.sales_person is not None and self.type == "Regular":
-            #  ******************************************************************************** #
-            #  **************************** Daily Lead Logic ********************************** #
-            sales_person = frappe.get_doc("Sales Person", self.sales_person)
-            day = int(self.total_distribution_days)
-            lead_target = int(self.get("lead_target"))
-            daily_lead_target = lead_target / day
-            existing_lead = [
-                lead
-                for lead in sales_person.custom_lead
-                if lead.date == self.get("from_date") and lead.to == self.to_date
-            ]
-            if not existing_lead:
-                sales_person.append(
-                    "custom_lead",
-                    {
-                        "date": self.get("from_date"),
-                        "to": self.to_date,
-                        "target": daily_lead_target,
-                        "including_sundays": self.get("include_sundays"),
-                        "consider_holiday_list": self.get("consider_holiday_list"),
-                    },
-                )
-
-            daily_lead = self.item_target_table
-            for data in daily_lead:
-                existing_item_group_details = [
-                    detail
-                    for detail in sales_person.custom_daily_item_group_details
-                    if detail.date == self.get("from_date")
-                    and detail.to_date == self.to_date
-                    and detail.item_group == data.get("item_group")
-                ]
-                item_quantity = int(data.get("quantity"))
-                daily_item_target = item_quantity / day
-                if not existing_item_group_details:
-                    sales_person.append(
-                        "custom_daily_item_group_details",
-                        {
-                            "brand": data.get("brand"),
-                            "date": self.get("from_date"),
-                            "to_date": self.to_date,
-                            "target": daily_item_target,
-                            "included_sundays": self.get("include_sundays"),
-                            "consider_holiday_list": self.get("consider_holiday_list"),
-                            "uom": data.get("uom"),
-                            "item_group": data.get("item_group"),
-                        },
-                    )
-            #  ******************************************************************************** #
-            #  **************************** Weekly Lead Logic ********************************* #
-            weeks_record_name = frappe.get_list(
-                "Weeks Master", filters={"country": self.country}, fields=["name"]
+            frappe.enqueue(
+                method="padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.update_sales_person_for_regular",
+                queue="long",
+                is_async=True,
+                sales_person_name=self.sales_person,
+                total_distribution_days=self.total_distribution_days,
+                lead_target=self.lead_target,
+                from_date=self.from_date,
+                to_date=self.to_date,
+                include_sundays=self.include_sundays,
+                consider_holiday_list=self.consider_holiday_list,
+                country=self.country,
+                get_total_days=self.get_the_total_days_of_distribution(),
+                item_target_table=self.item_target_table,
             )
-            week_record_data = frappe.get_doc(
-                "Weeks Master", weeks_record_name[0]["name"]
-            )
-            from_date = datetime.strptime(self.from_date, "%Y-%m-%d").date()
-            to_date = datetime.strptime(self.to_date, "%Y-%m-%d").date()
-            total_days_distribution = self.get_the_total_days_of_distribution()
-            total_days_count = len(total_days_distribution)
-            lead_filtered_weeks = []
-            itemGroup_filtered_weeks = []
-            for index, week in enumerate(week_record_data.weeks):
-                week_start = week.get("week_start")
-                week_end = week.get("week_end")
-                if (
-                    (from_date >= week_start and from_date <= week_end)
-                    or (to_date >= week_start and to_date <= week_end)
-                    or (from_date <= week_start and to_date >= week_end)
-                ):
-                    relevant_days = [
-                        date
-                        for date in total_days_distribution
-                        if week_start
-                        <= datetime.strptime(date, "%Y-%m-%d").date()
-                        <= week_end
-                    ]
-                    relevant_days_count = len(relevant_days)
-
-                    lead_filtered_weeks.append(
-                        {
-                            "week_start": week_start.strftime("%Y-%m-%d"),
-                            "week_end": week_end.strftime("%Y-%m-%d"),
-                            "target": self.lead_target
-                            / self.total_distribution_days
-                            * relevant_days_count,
-                            "daily_target": self.lead_target
-                            / self.total_distribution_days,
-                        }
-                    )
-
-                    for items in self.item_target_table:
-                        itemGroup_filtered_weeks.append(
-                            {
-                                "week_start": week_start.strftime("%Y-%m-%d"),
-                                "week_end": week_end.strftime("%Y-%m-%d"),
-                                "brand": items.get("brand"),
-                                "week_target": items.quantity
-                                / self.total_distribution_days
-                                * relevant_days_count,
-                                "uom": items.get("uom"),
-                                "item_group": items.get("item_group"),
-                                "daily_target": items.quantity
-                                / self.total_distribution_days,
-                            }
-                        )
-            for weeks in lead_filtered_weeks:
-                sales_person.append(
-                    "custom_weekly_lead_details",
-                    {
-                        "week_start": weeks.get("week_start"),
-                        "week_end": weeks.get("week_end"),
-                        "target": weeks.get("target"),
-                        "daily_target": weeks.get("daily_target"),
-                    },
-                )
-            for weeks in itemGroup_filtered_weeks:
-                sales_person.append(
-                    "custom_weekly_item_details",
-                    {
-                        "week_start": weeks.get("week_start"),
-                        "week_end": weeks.get("week_end"),
-                        "target": weeks.get("week_target"),
-                        "item_group": weeks.get("item_group"),
-                        "brand": weeks.get("brand"),
-                        "uom": weeks.get("uom"),
-                        "daily_target": weeks.get("daily_target"),
-                    },
-                )
-            sales_person.save()
-
 
         #  ********************************************************************************************************* #
         #  **************************** Will only Execute for Urgent Distribution ********************************** #
         elif self.sales_person is not None and self.type == "Urgent":
-            #  ******************************************************************************** #
-            #  **************************** Daily Lead Logic ********************************** #
-            def str_to_date(date_str):
-                return datetime.strptime(date_str, "%Y-%m-%d")
-
-            modified_entry = frappe.get_doc("Sales Person", self.sales_person)
-            sales_person_details = frappe.get_doc("Sales Person", self.sales_person)
-            lead_regular_date_range = []
-            lead_urgent_date_range = []
-            lead_final_date_range = []
-            itemGroup_regular_date_range = []
-            itemGroup_urgent_date_range = []
-            itemGroup_final_date_range = []
-            if self.lead_target:
-                for data in sales_person_details.get("custom_lead"):
-                    lead_regular_date_range.append(
-                        {
-                            "from_date": data.get("date").strftime("%Y-%m-%d"),
-                            "to_date": data.get("to").strftime("%Y-%m-%d"),
-                            "target": data.get("target"),
-                        }
-                    )
-                #  ***************************************************************************************************************************** #
-                #  **************************** After fetching the child table data, clearing the child table ********************************** #
-                modified_entry.custom_lead.clear()
-                lead_urgent_date_range.append(
-                    {
-                        "from_date": self.from_date,
-                        "to_date": self.to_date,
-                        "target": self.lead_target / self.total_distribution_days,
-                    }
-                )
-                lead_urgent = lead_urgent_date_range[0]
-                lead_final_date_range.append(lead_urgent)
-
-                for regular in lead_regular_date_range:
-                    regular_from = str_to_date(regular["from_date"])
-                    urgent_to = str_to_date(lead_urgent["to_date"])
-
-                    if urgent_to < regular_from:
-                        lead_final_date_range.append(regular)
-                    else:
-                        new_regular = {
-                            "from_date": (urgent_to + timedelta(days=1)).strftime(
-                                "%Y-%m-%d"
-                            ),
-                            "to_date": regular["to_date"],
-                            "target": regular["target"],
-                        }
-                        lead_final_date_range.append(new_regular)
-                #  ******************************************************************************** #
-                #  **************************** Weekly Lead Logic ********************************* #
-                lead_filtered_weeks = []
-                fetch_sales_person_week_details = frappe.get_doc(
-                    "Sales Person", self.sales_person
-                )
-
-                if fetch_sales_person_week_details.custom_weekly_lead_details:
-                    for (
-                        weeks
-                    ) in fetch_sales_person_week_details.custom_weekly_lead_details:
-                        lead_filtered_weeks.append(
-                            {
-                                "week_start": weeks.get("week_start"),
-                                "week_end": weeks.get("week_end"),
-                                "target": weeks.get("target"),
-                                "daily_target": weeks.get("daily_target"),
-                            }
-                        )
-                #  ***************************************************************************************************************************** #
-                #  **************************** After fetching the child table data, clearing the child table ********************************** #
-                modified_entry.custom_weekly_lead_details.clear()
-                updated_weeks = []
-                total_days_distribution = self.get_the_total_days_of_distribution()
-                for week in lead_filtered_weeks:
-                    week_start = week["week_start"]
-                    week_end = week["week_end"]
-
-                    relevant_days = [
-                        date
-                        for date in total_days_distribution
-                        if week_start
-                        <= datetime.strptime(date, "%Y-%m-%d").date()
-                        <= week_end
-                    ]
-                    relevant_days_count = len(relevant_days)
-                    week_target = (
-                        (relevant_days_count / len(total_days_distribution))
-                        * self.lead_target
-                        if len(total_days_distribution) > 0
-                        else 0
-                    )
-                    updated_weeks.append(
-                        {
-                            "week_start": week_start,
-                            "week_end": week_end,
-                            "target": week_target,
-                            "length": relevant_days_count,
-                        }
-                    )
-                for filtered_week in lead_filtered_weeks:
-                    for updated_week in updated_weeks:
-                        if (
-                            filtered_week["week_start"] == updated_week["week_start"]
-                            and filtered_week["week_end"] == updated_week["week_end"]
-                            and updated_week["length"] > 0
-                        ):
-
-                            filtered_week["target"] = (
-                                (
-                                    updated_week["target"] / updated_week["length"]
-                                    - filtered_week["daily_target"]
-                                )
-                                * updated_week["length"]
-                            ) + filtered_week["target"]
-
-                #  ************************************************************************************************* #
-                #  **************************** Appending the data in child table ********************************** #
-                for dates in lead_final_date_range:
-                    modified_entry.append(
-                        "custom_lead",
-                        {
-                            "date": dates.get("from_date"),
-                            "to": dates.get("to_date"),
-                            "target": dates.get("target"),
-                            "including_sundays": self.get("include_sundays"),
-                            "consider_holiday_list": self.get("consider_holiday_list"),
-                        },
-                    )
-                for weeks in lead_filtered_weeks:
-                    modified_entry.append(
-                        "custom_weekly_lead_details",
-                        {
-                            "week_start": weeks["week_start"].strftime("%Y-%m-%d"),
-                            "week_end": weeks["week_end"].strftime("%Y-%m-%d"),
-                            "target": weeks["target"],
-                        },
-                    )
-                modified_entry.save()
-            #  ************************************************************************************** #
-            #  **************************** Daily Item Group Logic ********************************** #
-            if self.item_target_table:
-                for data in sales_person_details.get("custom_daily_item_group_details"):
-                    itemGroup_regular_date_range.append(
-                        {
-                            "from_date": data.get("date").strftime("%Y-%m-%d"),
-                            "to_date": data.get("to_date").strftime("%Y-%m-%d"),
-                            "target": data.get("target"),
-                            "brand": data.get("brand"),
-                            "item_group": data.get("item_group"),
-                            "uom": data.get("uom"),
-                        }
-                    )
-                modified_entry.custom_daily_item_group_details.clear()
-                for data in self.item_target_table:
-                    itemGroup_urgent_date_range.append(
-                        {
-                            "from_date": self.from_date,
-                            "to_date": self.to_date,
-                            "target": data.quantity / self.total_distribution_days,
-                            "brand": data.brand,
-                            "item_group": data.item_group,
-                            "uom": data.uom,
-                        }
-                    )
-                for urgent in itemGroup_urgent_date_range:
-                    itemGroup_final_date_range.append(urgent)
-
-                    for regular in itemGroup_regular_date_range:
-                        if (
-                            urgent["brand"] == regular["brand"]
-                            and urgent["item_group"] == regular["item_group"]
-                        ):
-                            urgent_to = str_to_date(urgent["to_date"])
-                            regular_from = str_to_date(regular["from_date"])
-
-                            if urgent_to < regular_from:
-                                itemGroup_final_date_range.append(regular)
-                            else:
-                                new_regular = {
-                                    "from_date": (
-                                        urgent_to + timedelta(days=1)
-                                    ).strftime("%Y-%m-%d"),
-                                    "to_date": regular["to_date"],
-                                    "target": regular["target"],
-                                    "brand": regular["brand"],
-                                    "item_group": regular["item_group"],
-                                    "uom": regular["uom"],
-                                }
-                                itemGroup_final_date_range.append(new_regular)
-                #  ************************************************************************************** #
-                #  **************************** Weekly Item Group Logic ********************************** #
-                itemGroup_urgent_filtered_weeks = []
-                itemGroup_urgent_target = []
-                for items in self.item_target_table:
-                    itemGroup_urgent_target.append(
-                        {
-                            "item_group": items.item_group,
-                            "item_target": items.quantity
-                            / self.total_distribution_days,
-                        }
-                    )
-                fetch_sales_person_week_details = frappe.get_doc(
-                    "Sales Person", self.sales_person
-                )
-
-                if fetch_sales_person_week_details.custom_weekly_item_details:
-                    for (
-                        weeks
-                    ) in fetch_sales_person_week_details.custom_weekly_item_details:
-                        itemGroup_urgent_filtered_weeks.append(
-                            {
-                                "week_start": weeks.get("week_start"),
-                                "week_end": weeks.get("week_end"),
-                                "target": weeks.get("target"),
-                                "daily_target": weeks.get("daily_target"),
-                                "item_group": weeks.get("item_group"),
-                                "uom": weeks.get("uom"),
-                                "brand": weeks.get("brand"),
-                            }
-                        )
-                modified_entry.custom_weekly_item_details.clear()
-                updated_itemGroup_weeks = []
-                total_days_distribution = self.get_the_total_days_of_distribution()
-
-                for week in itemGroup_urgent_filtered_weeks:
-                    week_start = week["week_start"]
-                    week_end = week["week_end"]
-                    relevant_days = [
-                        date
-                        for date in total_days_distribution
-                        if week_start
-                        <= datetime.strptime(date, "%Y-%m-%d").date()
-                        <= week_end
-                    ]
-                    relevant_days_count = len(relevant_days)
-                    corresponding_item_target = None
-                    for item_target in itemGroup_urgent_target:
-                        if item_target["item_group"] == week["item_group"]:
-                            corresponding_item_target = item_target["item_target"]
-                            break
-                    if corresponding_item_target is not None:
-                        total_target = relevant_days_count * corresponding_item_target
-                    else:
-                        total_target = 0
-                    updated_itemGroup_weeks.append(
-                        {
-                            "week_start": week_start,
-                            "week_end": week_end,
-                            "item_group": week.get("item_group"),
-                            "uom": week.get("uom"),
-                            "brand": week.get("brand"),
-                            "target": total_target,
-                            "length": relevant_days_count,
-                        }
-                    )
-                for filtered_week in itemGroup_urgent_filtered_weeks:
-                    for updated_week in updated_itemGroup_weeks:
-                        if (
-                            filtered_week["week_start"] == updated_week["week_start"]
-                            and filtered_week["week_end"] == updated_week["week_end"]
-                            and updated_week["length"] > 0
-                            and filtered_week["item_group"]
-                            == updated_week["item_group"]
-                        ):
-
-                            filtered_week["target"] = (
-                                (
-                                    updated_week["target"] / updated_week["length"]
-                                    - filtered_week["daily_target"]
-                                )
-                                * updated_week["length"]
-                            ) + filtered_week["target"]
-                #  ************************************************************************************** #
-                #  **************************** Appending Data in Child Tabke *************************** #
-                for item_group_data in itemGroup_final_date_range:
-                    modified_entry.append(
-                        "custom_daily_item_group_details",
-                        {
-                            "brand": item_group_data.get("brand"),
-                            "date": item_group_data.get("from_date"),
-                            "to_date": item_group_data.get("to_date"),
-                            "target": item_group_data.get("target"),
-                            "included_sundays": self.get("include_sundays"),
-                            "considered_holiday_list": self.get(
-                                "considered_holiday_list"
-                            ),
-                            "uom": item_group_data.get("uom"),
-                            "item_group": item_group_data.get("item_group"),
-                        },
-                    )
-                for item_group_data in itemGroup_urgent_filtered_weeks:
-                    modified_entry.append(
-                        "custom_weekly_item_details",
-                        {
-                            "brand": item_group_data.get("brand"),
-                            "item_group": item_group_data.get("item_group"),
-                            "uom": item_group_data.get("uom"),
-                            "week_start": item_group_data.get("week_start"),
-                            "week_end": item_group_data.get("week_end"),
-                            "target": item_group_data.get("target"),
-                        },
-                    )
-            modified_entry.save()
+            frappe.enqueue(
+                method="padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.update_sales_person_for_urgent",
+                queue="long",
+                is_async=True,
+                sales_person_name=self.sales_person,
+                lead_target=self.lead_target,
+                from_date=self.from_date,
+                to_date=self.to_date,
+                include_sundays=self.include_sundays,
+                consider_holiday_list=self.consider_holiday_list,
+                total_distribution_days=self.total_distribution_days,
+                get_total_days=self.get_the_total_days_of_distribution(),
+                item_target_table=self.item_target_table,
+            )
 
     #  ******************************************************************************* #
     #  ******************************************************************************* #
@@ -489,7 +83,7 @@ class SalesPersonTargetAllocation(Document):
         return total_days_list
 
 
-#  ******************************************************************************** #
+#  ******************************************************************************* #
 #  **************************** Mapped Doc Logic ********************************* #
 @frappe.whitelist()
 def create_mapped_doc(source_name):
@@ -542,3 +136,437 @@ def create_mapped_doc(source_name):
     else:
         pass
     return target_doc
+
+
+#  *************************************************************************************** #
+#  **************************** Whitelist Function for Regular Enqueue ******************* #
+@frappe.whitelist()
+def update_sales_person_for_regular(
+    sales_person_name,
+    total_distribution_days,
+    lead_target,
+    from_date,
+    to_date,
+    country,
+    include_sundays,
+    consider_holiday_list,
+    item_target_table,
+    get_total_days,
+):
+    #  ******************************************************************************** #
+    #  **************************** Daily Lead Logic ********************************** #
+    sales_person = frappe.get_doc("Sales Person", sales_person_name)
+    day = int(total_distribution_days)
+    lead_target = int(lead_target)
+    daily_lead_target = lead_target / day
+    existing_lead = [
+        lead
+        for lead in sales_person.custom_lead
+        if lead.date == from_date and lead.to == to_date
+    ]
+    if not existing_lead:
+        sales_person.append(
+            "custom_lead",
+            {
+                "date": from_date,
+                "to": to_date,
+                "target": daily_lead_target,
+                "including_sundays": include_sundays,
+                "consider_holiday_list": consider_holiday_list,
+            },
+        )
+
+    daily_lead = item_target_table
+    for data in daily_lead:
+        existing_item_group_details = [
+            detail
+            for detail in sales_person.custom_daily_item_group_details
+            if detail.date == from_date
+            and detail.to_date == to_date
+            and detail.item_group == data.get("item_group")
+        ]
+        item_quantity = int(data.get("quantity"))
+        daily_item_target = item_quantity / day
+        if not existing_item_group_details:
+            sales_person.append(
+                "custom_daily_item_group_details",
+                {
+                    "brand": data.get("brand"),
+                    "date": from_date,
+                    "to_date": to_date,
+                    "target": daily_item_target,
+                    "included_sundays": include_sundays,
+                    "consider_holiday_list": consider_holiday_list,
+                    "uom": data.get("uom"),
+                    "item_group": data.get("item_group"),
+                },
+            )
+    #  ******************************************************************************** #
+    #  **************************** Weekly Lead Logic ********************************* #
+    weeks_record_name = frappe.get_list(
+        "Weeks Master", filters={"country": country}, fields=["name"]
+    )
+    week_record_data = frappe.get_doc("Weeks Master", weeks_record_name[0]["name"])
+    from_date = datetime.strptime(from_date, "%Y-%m-%d").date()
+    to_date = datetime.strptime(to_date, "%Y-%m-%d").date()
+    total_days_distribution = get_total_days
+    lead_filtered_weeks = []
+    itemGroup_filtered_weeks = []
+    for index, week in enumerate(week_record_data.weeks):
+        week_start = week.get("week_start")
+        week_end = week.get("week_end")
+        if (
+            (from_date >= week_start and from_date <= week_end)
+            or (to_date >= week_start and to_date <= week_end)
+            or (from_date <= week_start and to_date >= week_end)
+        ):
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if week_start <= datetime.strptime(date, "%Y-%m-%d").date() <= week_end
+            ]
+            relevant_days_count = len(relevant_days)
+
+            lead_filtered_weeks.append(
+                {
+                    "week_start": week_start.strftime("%Y-%m-%d"),
+                    "week_end": week_end.strftime("%Y-%m-%d"),
+                    "target": int(lead_target)
+                    / int(total_distribution_days)
+                    * relevant_days_count,
+                    "daily_target": int(lead_target) / int(total_distribution_days),
+                }
+            )
+
+            for items in item_target_table:
+                itemGroup_filtered_weeks.append(
+                    {
+                        "week_start": week_start.strftime("%Y-%m-%d"),
+                        "week_end": week_end.strftime("%Y-%m-%d"),
+                        "brand": items.get("brand"),
+                        "week_target": items.quantity
+                        / int(total_distribution_days)
+                        * relevant_days_count,
+                        "uom": items.get("uom"),
+                        "item_group": items.get("item_group"),
+                        "daily_target": items.quantity / int(total_distribution_days),
+                    }
+                )
+    for weeks in lead_filtered_weeks:
+        sales_person.append(
+            "custom_weekly_lead_details",
+            {
+                "week_start": weeks.get("week_start"),
+                "week_end": weeks.get("week_end"),
+                "target": weeks.get("target"),
+                "daily_target": weeks.get("daily_target"),
+            },
+        )
+    for weeks in itemGroup_filtered_weeks:
+        sales_person.append(
+            "custom_weekly_item_details",
+            {
+                "week_start": weeks.get("week_start"),
+                "week_end": weeks.get("week_end"),
+                "target": weeks.get("week_target"),
+                "item_group": weeks.get("item_group"),
+                "brand": weeks.get("brand"),
+                "uom": weeks.get("uom"),
+                "daily_target": weeks.get("daily_target"),
+            },
+        )
+    sales_person.save()
+
+
+#  *************************************************************************************** #
+#  **************************** Whitelist Function for Urgent Enqueue ******************* #
+def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_date,include_sundays,consider_holiday_list,total_distribution_days,get_total_days,item_target_table):
+    #  ******************************************************************************** #
+    #  **************************** Daily Lead Logic ********************************** #
+    def str_to_date(date_str):
+        return datetime.strptime(date_str, "%Y-%m-%d")
+
+    modified_entry = frappe.get_doc("Sales Person", sales_person_name)
+    sales_person_details = frappe.get_doc("Sales Person", sales_person_name)
+    lead_regular_date_range = []
+    lead_urgent_date_range = []
+    lead_final_date_range = []
+    itemGroup_regular_date_range = []
+    itemGroup_urgent_date_range = []
+    itemGroup_final_date_range = []
+    if lead_target:
+        for data in sales_person_details.get("custom_lead"):
+            lead_regular_date_range.append(
+                {
+                    "from_date": data.get("date").strftime("%Y-%m-%d"),
+                    "to_date": data.get("to").strftime("%Y-%m-%d"),
+                    "target": data.get("target"),
+                }
+            )
+        #  ***************************************************************************************************************************** #
+        #  **************************** After fetching the child table data, clearing the child table ********************************** #
+        modified_entry.custom_lead.clear()
+        lead_urgent_date_range.append(
+            {
+                "from_date": from_date,
+                "to_date": to_date,
+                "target": int(lead_target) / int(total_distribution_days),
+            }
+        )
+        lead_urgent = lead_urgent_date_range[0]
+        lead_final_date_range.append(lead_urgent)
+
+        for regular in lead_regular_date_range:
+            regular_from = str_to_date(regular["from_date"])
+            urgent_to = str_to_date(lead_urgent["to_date"])
+
+            if urgent_to < regular_from:
+                lead_final_date_range.append(regular)
+            else:
+                new_regular = {
+                    "from_date": (urgent_to + timedelta(days=1)).strftime("%Y-%m-%d"),
+                    "to_date": regular["to_date"],
+                    "target": regular["target"],
+                }
+                lead_final_date_range.append(new_regular)
+        #  ******************************************************************************** #
+        #  **************************** Weekly Lead Logic ********************************* #
+        lead_filtered_weeks = []
+        fetch_sales_person_week_details = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+
+        if fetch_sales_person_week_details.custom_weekly_lead_details:
+            for weeks in fetch_sales_person_week_details.custom_weekly_lead_details:
+                lead_filtered_weeks.append(
+                    {
+                        "week_start": weeks.get("week_start"),
+                        "week_end": weeks.get("week_end"),
+                        "target": weeks.get("target"),
+                        "daily_target": weeks.get("daily_target"),
+                    }
+                )
+        #  ***************************************************************************************************************************** #
+        #  **************************** After fetching the child table data, clearing the child table ********************************** #
+        modified_entry.custom_weekly_lead_details.clear()
+        updated_weeks = []
+        total_days_distribution = get_total_days
+        for week in lead_filtered_weeks:
+            week_start = week["week_start"]
+            week_end = week["week_end"]
+
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if week_start <= datetime.strptime(date, "%Y-%m-%d").date() <= week_end
+            ]
+            relevant_days_count = len(relevant_days)
+            week_target = (
+                (relevant_days_count / len(total_days_distribution)) * int(lead_target)
+                if len(total_days_distribution) > 0
+                else 0
+            )
+            updated_weeks.append(
+                {
+                    "week_start": week_start,
+                    "week_end": week_end,
+                    "target": week_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_week in lead_filtered_weeks:
+            for updated_week in updated_weeks:
+                if (
+                    filtered_week["week_start"] == updated_week["week_start"]
+                    and filtered_week["week_end"] == updated_week["week_end"]
+                    and updated_week["length"] > 0
+                ):
+
+                    filtered_week["target"] = (
+                        (
+                            updated_week["target"] / updated_week["length"]
+                            - filtered_week["daily_target"]
+                        )
+                        * updated_week["length"]
+                    ) + filtered_week["target"]
+
+        #  ************************************************************************************************* #
+        #  **************************** Appending the data in child table ********************************** #
+        for dates in lead_final_date_range:
+            modified_entry.append(
+                "custom_lead",
+                {
+                    "date": dates.get("from_date"),
+                    "to": dates.get("to_date"),
+                    "target": dates.get("target"),
+                    "including_sundays": include_sundays,
+                    "consider_holiday_list": consider_holiday_list,
+                },
+            )
+        for weeks in lead_filtered_weeks:
+            modified_entry.append(
+                "custom_weekly_lead_details",
+                {
+                    "week_start": weeks["week_start"].strftime("%Y-%m-%d"),
+                    "week_end": weeks["week_end"].strftime("%Y-%m-%d"),
+                    "target": weeks["target"],
+                },
+            )
+        modified_entry.save()
+    #  ************************************************************************************** #
+    #  **************************** Daily Item Group Logic ********************************** #
+    if item_target_table:
+        for data in sales_person_details.get("custom_daily_item_group_details"):
+            itemGroup_regular_date_range.append(
+                {
+                    "from_date": data.get("date").strftime("%Y-%m-%d"),
+                    "to_date": data.get("to_date").strftime("%Y-%m-%d"),
+                    "target": data.get("target"),
+                    "brand": data.get("brand"),
+                    "item_group": data.get("item_group"),
+                    "uom": data.get("uom"),
+                }
+            )
+        modified_entry.custom_daily_item_group_details.clear()
+        for data in item_target_table:
+            itemGroup_urgent_date_range.append(
+                {
+                    "from_date": from_date,
+                    "to_date": to_date,
+                    "target": data.quantity / int(total_distribution_days),
+                    "brand": data.brand,
+                    "item_group": data.item_group,
+                    "uom": data.uom,
+                }
+            )
+        for urgent in itemGroup_urgent_date_range:
+            itemGroup_final_date_range.append(urgent)
+
+            for regular in itemGroup_regular_date_range:
+                if (
+                    urgent["brand"] == regular["brand"]
+                    and urgent["item_group"] == regular["item_group"]
+                ):
+                    urgent_to = str_to_date(urgent["to_date"])
+                    regular_from = str_to_date(regular["from_date"])
+
+                    if urgent_to < regular_from:
+                        itemGroup_final_date_range.append(regular)
+                    else:
+                        new_regular = {
+                            "from_date": (urgent_to + timedelta(days=1)).strftime(
+                                "%Y-%m-%d"
+                            ),
+                            "to_date": regular["to_date"],
+                            "target": regular["target"],
+                            "brand": regular["brand"],
+                            "item_group": regular["item_group"],
+                            "uom": regular["uom"],
+                        }
+                        itemGroup_final_date_range.append(new_regular)
+        #  ************************************************************************************** #
+        #  **************************** Weekly Item Group Logic ********************************** #
+        itemGroup_urgent_filtered_weeks = []
+        itemGroup_urgent_target = []
+        for items in item_target_table:
+            itemGroup_urgent_target.append(
+                {
+                    "item_group": items.item_group,
+                    "item_target": items.quantity / int(total_distribution_days),
+                }
+            )
+        fetch_sales_person_week_details = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+
+        if fetch_sales_person_week_details.custom_weekly_item_details:
+            for weeks in fetch_sales_person_week_details.custom_weekly_item_details:
+                itemGroup_urgent_filtered_weeks.append(
+                    {
+                        "week_start": weeks.get("week_start"),
+                        "week_end": weeks.get("week_end"),
+                        "target": weeks.get("target"),
+                        "daily_target": weeks.get("daily_target"),
+                        "item_group": weeks.get("item_group"),
+                        "uom": weeks.get("uom"),
+                        "brand": weeks.get("brand"),
+                    }
+                )
+        modified_entry.custom_weekly_item_details.clear()
+        updated_itemGroup_weeks = []
+        total_days_distribution = get_total_days
+
+        for week in itemGroup_urgent_filtered_weeks:
+            week_start = week["week_start"]
+            week_end = week["week_end"]
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if week_start <= datetime.strptime(date, "%Y-%m-%d").date() <= week_end
+            ]
+            relevant_days_count = len(relevant_days)
+            corresponding_item_target = None
+            for item_target in itemGroup_urgent_target:
+                if item_target["item_group"] == week["item_group"]:
+                    corresponding_item_target = item_target["item_target"]
+                    break
+            if corresponding_item_target is not None:
+                total_target = relevant_days_count * corresponding_item_target
+            else:
+                total_target = 0
+            updated_itemGroup_weeks.append(
+                {
+                    "week_start": week_start,
+                    "week_end": week_end,
+                    "item_group": week.get("item_group"),
+                    "uom": week.get("uom"),
+                    "brand": week.get("brand"),
+                    "target": total_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_week in itemGroup_urgent_filtered_weeks:
+            for updated_week in updated_itemGroup_weeks:
+                if (
+                    filtered_week["week_start"] == updated_week["week_start"]
+                    and filtered_week["week_end"] == updated_week["week_end"]
+                    and updated_week["length"] > 0
+                    and filtered_week["item_group"] == updated_week["item_group"]
+                ):
+
+                    filtered_week["target"] = (
+                        (
+                            updated_week["target"] / updated_week["length"]
+                            - filtered_week["daily_target"]
+                        )
+                        * updated_week["length"]
+                    ) + filtered_week["target"]
+        #  ************************************************************************************** #
+        #  **************************** Appending Data in Child Tabke *************************** #
+        for item_group_data in itemGroup_final_date_range:
+            modified_entry.append(
+                "custom_daily_item_group_details",
+                {
+                    "brand": item_group_data.get("brand"),
+                    "date": item_group_data.get("from_date"),
+                    "to_date": item_group_data.get("to_date"),
+                    "target": item_group_data.get("target"),
+                    "included_sundays": include_sundays,
+                    "consider_holiday_list": consider_holiday_list,
+                    "uom": item_group_data.get("uom"),
+                    "item_group": item_group_data.get("item_group"),
+                },
+            )
+        for item_group_data in itemGroup_urgent_filtered_weeks:
+            modified_entry.append(
+                "custom_weekly_item_details",
+                {
+                    "brand": item_group_data.get("brand"),
+                    "item_group": item_group_data.get("item_group"),
+                    "uom": item_group_data.get("uom"),
+                    "week_start": item_group_data.get("week_start"),
+                    "week_end": item_group_data.get("week_end"),
+                    "target": item_group_data.get("target"),
+                },
+            )
+    modified_entry.save()
