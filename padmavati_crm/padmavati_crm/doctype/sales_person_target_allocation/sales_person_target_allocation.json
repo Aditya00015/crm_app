@@ -40,8 +40,7 @@
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
-   "options": "Designation",
-   "read_only": 1
+   "options": "Designation"
   },
   {
    "fieldname": "area_details_section",
@@ -62,8 +61,7 @@
    "fieldname": "holiday_list",
    "fieldtype": "Link",
    "label": "Holiday List",
-   "options": "Holiday List",
-   "read_only": 1
+   "options": "Holiday List"
   },
   {
    "fieldname": "country",
@@ -76,8 +74,7 @@
    "fieldname": "state",
    "fieldtype": "Link",
    "label": "State",
-   "options": "States",
-   "read_only": 1
+   "options": "States"
   },
   {
    "fieldname": "section_break_aafo",
@@ -88,28 +85,24 @@
    "fieldname": "item_target_table",
    "fieldtype": "Table",
    "label": "Item Target",
-   "options": "Item Group Target",
-   "read_only": 1
+   "options": "Item Group Target"
   },
   {
    "default": "0",
    "fieldname": "include_sundays",
    "fieldtype": "Check",
-   "label": "Include Sundays",
-   "read_only": 1
+   "label": "Include Sundays"
   },
   {
    "default": "0",
    "fieldname": "consider_holiday_list",
    "fieldtype": "Check",
-   "label": "Consider Holiday List",
-   "read_only": 1
+   "label": "Consider Holiday List"
   },
   {
    "fieldname": "lead_target",
    "fieldtype": "Int",
-   "label": "Lead Target",
-   "read_only": 1
+   "label": "Lead Target"
   },
   {
    "fieldname": "district",
@@ -128,14 +121,12 @@
   {
    "fieldname": "from_date",
    "fieldtype": "Date",
-   "label": "From",
-   "read_only": 1
+   "label": "From"
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
-   "label": "To",
-   "read_only": 1
+   "label": "To"
   },
   {
    "fieldname": "district_zone",
@@ -148,8 +139,7 @@
    "fieldname": "sales_person",
    "fieldtype": "Link",
    "label": "Sales Person",
-   "options": "Sales Person",
-   "read_only": 1
+   "options": "Sales Person"
   },
   {
    "fieldname": "status",
@@ -161,35 +151,27 @@
   {
    "fieldname": "total_distribution_days",
    "fieldtype": "Int",
-   "hidden": 1,
-   "label": "Total Distribution Days",
-   "read_only": 1
+   "label": "Total Distribution Days"
   },
   {
    "fieldname": "distribution_frequency",
    "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Distribution Frequency ",
-   "read_only": 1
+   "label": "Distribution Frequency "
   },
   {
    "fieldname": "type",
    "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Type",
-   "read_only": 1
+   "label": "Type"
   },
   {
    "fieldname": "number_of_repeats",
    "fieldtype": "Data",
-   "hidden": 1,
-   "label": "Number of repeats",
-   "read_only": 1
+   "label": "Number of repeats"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-04 16:09:51.729096",
+ "modified": "2024-10-04 17:05:12.365083",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

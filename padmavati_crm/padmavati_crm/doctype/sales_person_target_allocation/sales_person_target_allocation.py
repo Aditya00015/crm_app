@@ -5,7 +5,7 @@ import frappe
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.document import Document
 from datetime import datetime, timedelta
-from frappe.utils import getdate
+import calendar
 
 
 class SalesPersonTargetAllocation(Document):
@@ -44,6 +44,11 @@ class SalesPersonTargetAllocation(Document):
                 get_total_days=self.get_the_total_days_of_distribution(),
                 item_target_table=self.item_target_table,
             )
+    def validate(self):
+        month_range_start = datetime.strptime(self.from_date, "%Y-%m-%d").month
+        month_range_end = datetime.strptime(self.to_date, "%Y-%m-%d").month
+        months_in_range = months_in_range = [calendar.month_name[month] for month in range(month_range_start, month_range_end + 1)]
+        print("\n\n\n\n\n\n\n\n\n", months_in_range)
 
     #  ******************************************************************************* #
     #  ******************************************************************************* #
