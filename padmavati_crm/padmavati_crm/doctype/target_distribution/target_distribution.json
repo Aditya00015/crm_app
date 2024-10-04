@@ -11,6 +11,7 @@
   "column_break_rpdh",
   "sales_person",
   "designation",
+  "allocation_record",
   "section_break_zrpo",
   "column_break_stvq",
   "distribution_frequency",
@@ -25,12 +26,15 @@
   "amended_from",
   "sales_persons_tab",
   "distribution_duration_days",
+  "column_break_qmtu",
   "section_break_lbuo",
   "item_group",
+  "fetch_sales_person",
   "distribution_table",
   "lead_and_sales_person_allocation_tab",
   "distribution_durationdays",
   "target",
+  "lead_fetch_sales_person",
   "sales_person_lead_distribution"
  ],
  "fields": [
@@ -195,12 +199,35 @@
    "fieldtype": "Table",
    "label": "Sales Person Lead Distribution",
    "options": "Sales Person Lead Distribution"
+  },
+  {
+   "fieldname": "column_break_qmtu",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allocation_record",
+   "fieldtype": "Link",
+   "label": "Allocation Record",
+   "options": "Sales Person Target Allocation",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval: doc.target_priority === \"Regular\";",
+   "fieldname": "fetch_sales_person",
+   "fieldtype": "Button",
+   "label": "Fetch Sales Person"
+  },
+  {
+   "depends_on": "eval: doc.target_priority === \"Regular\";",
+   "fieldname": "lead_fetch_sales_person",
+   "fieldtype": "Button",
+   "label": "Fetch Sales Person"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-09-27 17:51:57.392107",
+ "modified": "2024-10-03 11:30:42.785146",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",

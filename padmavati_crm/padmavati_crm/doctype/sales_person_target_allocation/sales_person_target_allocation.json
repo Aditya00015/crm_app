@@ -10,6 +10,7 @@
   "country",
   "district",
   "designation",
+  "status",
   "column_break_lfbk",
   "state",
   "district_zone",
@@ -19,9 +20,13 @@
   "from_date",
   "include_sundays",
   "consider_holiday_list",
+  "type",
+  "total_distribution_days",
   "column_break_gldj",
   "to_date",
   "holiday_list",
+  "distribution_frequency",
+  "number_of_repeats",
   "section_break_aafo",
   "item_target_table",
   "lead_target"
@@ -132,11 +137,42 @@
    "fieldtype": "Link",
    "label": "Sales Person",
    "options": "Sales Person"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nFor Distribution\nSelf Distributed\nAllocated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_distribution_days",
+   "fieldtype": "Int",
+   "label": "Total Distribution Days"
+  },
+  {
+   "fieldname": "distribution_frequency",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Distribution Frequency ",
+   "read_only": 1
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "label": "Type"
+  },
+  {
+   "fieldname": "number_of_repeats",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Number of repeats",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-18 17:06:50.629534",
+ "modified": "2024-10-03 16:33:55.481668",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

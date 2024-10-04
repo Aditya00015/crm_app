@@ -10,6 +10,7 @@
   "sales_person",
   "brand",
   "item_group",
+  "uom",
   "quantity"
  ],
  "fields": [
@@ -51,12 +52,19 @@
    "in_list_view": 1,
    "label": "Designation",
    "options": "Designation"
+  },
+  {
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-27 17:02:52.566729",
+ "modified": "2024-10-01 16:47:45.193700",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Distribution Table",

@@ -27,4 +27,14 @@ frappe.ui.form.on('Sales Person Target Allocation', {
             frm.refresh_field("holiday_list");
         }
     },
+    refresh(frm) {
+        if (frm.doc.status === "For Distribution" && frm.doc.type === "Urgent") {
+			frm.add_custom_button(__("Distribute"), function () {
+				frappe.model.open_mapped_doc({
+                    method : "padmavati_crm.padmavati_crm.doctype.sales_person_target_allocation.sales_person_target_allocation.create_mapped_doc",
+                    source_name : frm.doc.name,
+                })
+			});
+		}
+    }
 });

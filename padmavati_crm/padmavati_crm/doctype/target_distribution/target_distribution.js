@@ -1,6 +1,8 @@
 // Copyright (c) 2024, Sanskar and contributors
 // For license information, please see license.txt
 
+
+let debounceTimeout;
 frappe.ui.form.on("Target Distribution", {
 	onload: function (frm) {
 		if (frm.is_new()) {
@@ -9,7 +11,23 @@ frappe.ui.form.on("Target Distribution", {
 				frm.refresh_field("designation")
 			})
 		}
-		frm.set_df_property("distribution_duration_days", "description", "Excluding Sundays")
+		if (frm.doc.allocation_record) {
+			if (debounceTimeout) {
+				clearTimeout(debounceTimeout);
+			}
+			debounceTimeout = setTimeout(() => {
+				frm.fields_dict.from_date.datepicker.update({
+					minDate: new Date(frm.doc.from_date),
+				});
+				frm.fields_dict.to_date.datepicker.update({
+					maxDate: new Date(frm.doc.to_date),
+				});
+				frm.set_df_property("target_priority", "read_only", 1);
+				frm.set_df_property("item_group", "read_only", 1);
+				frm.set_df_property("target", "read_only", 1);
+			}, 300)
+		}
+		update_description_property(frm)
 	},
 	refresh(frm) {
 		frm.fields_dict.from_date.datepicker.update({
@@ -54,11 +72,7 @@ frappe.ui.form.on("Target Distribution", {
 				frm.refresh_field("distribution_durationdays")
 			})
 		}
-		if (frm.doc.include_sundays === 1) {
-			frm.set_df_property("distribution_duration_days", "description", "Including Sundays")
-		} else {
-			frm.set_df_property("distribution_duration_days", "description", "Excluding Sundays")
-		}
+		update_description_property(frm)
 	},
 	consider_holiday_list(frm) {
 		if (frm.doc.state.length > 0 && frm.doc.consider_holiday_list === 1) {
@@ -74,13 +88,32 @@ frappe.ui.form.on("Target Distribution", {
 				callback: (r) => {
 					let response = r.message[0].name;
 					frm.set_value("holiday_list", response);
-					frm.refresh_field("holiday_list")
+					frm.refresh_field("holiday_list");
+					if (debounceTimeout) {
+						clearTimeout(debounceTimeout);
+					}
+
+					debounceTimeout = setTimeout(() => {
+						frm.call("get_the_total_days_of_distribution").then((r) => {
+							frm.set_value("distribution_duration_days", r.message.length);
+							frm.set_value("distribution_durationdays", r.message.length)
+							frm.refresh_field("distribution_duration_days")
+							frm.refresh_field("distribution_durationdays")
+						})
+					}, 300);
 				}
-			})
+			});
 		} else {
 			frm.set_value("holiday_list", '');
 			frm.refresh_field("holiday_list");
+			frm.call("get_the_total_days_of_distribution").then((r) => {
+				frm.set_value("distribution_duration_days", r.message.length);
+				frm.set_value("distribution_durationdays", r.message.length)
+				frm.refresh_field("distribution_duration_days")
+				frm.refresh_field("distribution_durationdays")
+			})
 		}
+		update_description_property(frm)
 	},
 	from_date(frm) {
 		if (frm.doc.distribution_frequency === "Weekly") {
@@ -121,6 +154,10 @@ frappe.ui.form.on("Target Distribution", {
 		if (frm.doc.distribution_frequency === "Daily" && frm.doc.from_date.length > 0) {
 			frm.set_value("to_date", "")
 			frm.refresh_field("to_date")
+			frm.set_value("distribution_duration_days", 0)
+			frm.set_value("distribution_durationdays", 0)
+			frm.refresh_field("distribution_duration_days")
+			frm.refresh_field("distribution_durationdays")
 		}
 	},
 	to_date(frm) {
@@ -132,23 +169,106 @@ frappe.ui.form.on("Target Distribution", {
 				frm.refresh_field("distribution_durationdays")
 			})
 		}
-		if (frm.doc.include_sundays === 1) {
-			frm.set_df_property("distribution_duration_days", "description", "Including Sundays")
-		} else {
-			frm.set_df_property("distribution_duration_days", "description", "Excluding Sundays")
+		if (frm.doc.include_sundays === 1 && frm.doc.consider_holiday_list === 1) {
+			frm.set_df_property("distribution_duration_days", "description", "Including Sundays and considered Holidays")
+			frm.set_df_property("distribution_durationdays", "description", "Including Sundays and considered Holidays")
+			frm.refresh_field("distribution_duration_days")
+			frm.refresh_field("distribution_durationdays")
+		} else if (frm.doc.include_sundays === 1 && frm.doc.consider_holiday_list === 0) {
+			frm.set_df_property("distribution_duration_days", "description", "Including Sundays, and didn`t consider Holidays")
+			frm.set_df_property("distribution_durationdays", "description", "Including Sundays, and didn`t consider Holidays")
+			frm.refresh_field("distribution_duration_days")
+			frm.refresh_field("distribution_durationdays")
+		} else if (frm.doc.consider_holiday_list === 1 && frm.doc.include_sundays === 0) {
+			frm.set_df_property("distribution_duration_days", "description", "Considered Holidays and excluded Sundays")
+			frm.set_df_property("distribution_durationdays", "description", "Considered Holidays and excluded Sundays")
+			frm.refresh_field("distribution_duration_days")
+			frm.refresh_field("distribution_durationdays")
 		}
+	},
+	fetch_sales_person(frm) {
+		fetch_sales_person_common(
+			frm,
+			"padmavati_crm.padmavati_crm.doctype.target_distribution.target_distribution.get_sales_person_details",
+			"itemGroupDetails",
+			"distribution_table",
+			"itemData",
+			"item_group"
+		);
+	},
+	lead_fetch_sales_person(frm) {
+		fetch_sales_person_common(
+			frm,
+			"padmavati_crm.padmavati_crm.doctype.target_distribution.target_distribution.get_lead_sales_person_details",
+			"leadDetails",
+			"sales_person_lead_distribution",
+			"leadData",
+			"target"
+		);
 	}
 });
 
+//  ***************************************************************************************************************************** //
+// *****************************************************MultiSelect Dialog Function************************************************ //
+function fetch_sales_person_common(frm, method, detailsKey, tableName, childDataKey, targetField) {
+	let dialog = new frappe.ui.form.MultiSelectDialog({
+		doctype: "Sales Person",
+		target: frm,
+		setters: {
+			custom_employee_designation: frm.doc.designation_for_distribution,
+		},
+		primary_action_label: "Set Sales Persons",
+		action(selections) {
+			let selected_sales_persons = selections.map(selection => selection);
+
+			frappe.call({
+				method: method,
+				args: {
+					sales_person: selected_sales_persons,
+					[detailsKey]: JSON.stringify(frm.doc[targetField])
+				},
+				callback: (r) => {
+					if (r.message) {
+						const salesPersons = r.message;
+						const firstDesignation = salesPersons[0].designation;
+						const differentDesignation = salesPersons.some(data => data.designation !== firstDesignation);
+
+						if (differentDesignation) {
+							frappe.throw(__('All selected sales persons must have the same designation.'));
+						} else {
+							salesPersons.forEach(data => {
+								data[childDataKey].forEach(item => {
+									frm.add_child(tableName, {
+										designation: data.designation,
+										sales_person: data.name,
+										target: item.target || undefined,
+										brand: item.brand || undefined,
+										item_group: item.item_group || undefined,
+										uom: item.uom || undefined,
+										quantity: item.quantity || undefined
+									});
+								});
+							});
+							frm.refresh_field(tableName);
+						}
+					} else {
+						frappe.warn("No response received");
+					}
+				},
+			});
+
+			dialog.dialog.hide();
+		}
+	});
+}
 
 
-
-
-
-// Child Table Filters Logic
+//  ***************************************************************************************************************************** //
+// *****************************************************Child Table Filters Logic************************************************ //
 frappe.ui.form.on("Target Distribution Table", {
 	item_group_add: function (frm, cdt, cdn) {
 		let row = locals[cdt][cdn];
+		// console.log(row);
 		frm.fields_dict['item_group'].grid.get_field('item_group').get_query = function () {
 			return {
 				filters: [
@@ -163,12 +283,18 @@ frappe.ui.form.on("Target Distribution Table", {
 				]
 			};
 		};
+	},
+	quantity_per_day: function (frm, cdt, cdn) {
+		let row = locals[cdt][cdn];
+		row.quantity = frm.doc.distribution_duration_days * row.quantity_per_day;
+		frm.refresh_field("item_group");
 	}
 });
 frappe.ui.form.on("Sales Person Distribution Table", {
 	distribution_table_add: function (frm, cdt, cdn) {
 		let row = locals[cdt][cdn];
 		let brands = frm.doc.item_group.map(target_row => target_row.brand);
+		let uom = frm.doc.item_group.map(target_row => target_row.uom);
 		frm.fields_dict['distribution_table'].grid.get_field('sales_person').get_query = function () {
 			return {
 				filters: [
@@ -183,6 +309,13 @@ frappe.ui.form.on("Sales Person Distribution Table", {
 				]
 			};
 		};
+		frm.fields_dict['distribution_table'].grid.get_field('uom').get_query = function () {
+			return {
+				filters: [
+					["UOM", "name", "in", uom]
+				]
+			};
+		};
 		frm.fields_dict['distribution_table'].grid.get_field('item_group').get_query = function () {
 			return {
 				filters: [
@@ -192,6 +325,13 @@ frappe.ui.form.on("Sales Person Distribution Table", {
 		};
 	}
 });
+frappe.ui.form.on("Lead Distribution", {
+	per_day_target: function (frm, cdt, cdn) {
+		let row = locals[cdt][cdn];
+		row.target = frm.doc.distribution_duration_days * row.per_day_target;
+		frm.refresh_field("target");
+	}
+})
 frappe.ui.form.on("Sales Person Lead Distribution", {
 	sales_person_lead_distribution_add: function (frm, cdt, cdn) {
 		let row = locals[cdt][cdn];
@@ -207,4 +347,28 @@ frappe.ui.form.on("Sales Person Lead Distribution", {
 });
 
 
-
+//  ***************************************************************************************************************************** //
+// *****************************************************Helper Functions************************************************ //
+function update_description_property(frm) {
+	if (frm.doc.include_sundays === 1 && frm.doc.consider_holiday_list === 0) {
+		frm.set_df_property("distribution_duration_days", "description", "Including Sundays, didn`t consider Holidays")
+		frm.set_df_property("distribution_durationdays", "description", "Including Sundays, didn`t consider Holidays")
+		frm.refresh_field("distribution_duration_days")
+		frm.refresh_field("distribution_durationdays")
+	} else if (frm.doc.include_sundays === 1 && frm.doc.consider_holiday_list === 1) {
+		frm.set_df_property("distribution_duration_days", "description", "Including Sundays and considered Holidays")
+		frm.set_df_property("distribution_durationdays", "description", "Including Sundays and considered Holidays")
+		frm.refresh_field("distribution_duration_days")
+		frm.refresh_field("distribution_durationdays")
+	} else if (frm.doc.include_sundays === 0 && frm.doc.consider_holiday_list === 1) {
+		frm.set_df_property("distribution_duration_days", "description", "Excluding Sundays, considered Holidays")
+		frm.set_df_property("distribution_durationdays", "description", "Excluding Sundays, considered Holidays")
+		frm.refresh_field("distribution_duration_days")
+		frm.refresh_field("distribution_durationdays")
+	} else if (frm.doc.include_sundays === 0 && frm.doc.consider_holiday_list === 0) {
+		frm.set_df_property("distribution_duration_days", "description", "Excluding Sundays, Holidays aren`t considered.")
+		frm.set_df_property("distribution_durationdays", "description", "Excluding Sundays, Holidays aren`t considered.")
+		frm.refresh_field("distribution_duration_days")
+		frm.refresh_field("distribution_durationdays")
+	}
+}
