@@ -1,6 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:TD-{###}",
  "creation": "2024-09-12 15:21:06.749815",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -227,10 +228,11 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-10-03 11:30:42.785146",
+ "modified": "2024-10-04 15:53:24.389174",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {

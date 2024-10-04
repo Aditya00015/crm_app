@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "hash",
+ "autoname": "format:SPTA-{###}",
  "creation": "2024-09-03 11:59:28.110114",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -40,7 +40,8 @@
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
-   "options": "Designation"
+   "options": "Designation",
+   "read_only": 1
   },
   {
    "fieldname": "area_details_section",
@@ -85,24 +86,28 @@
    "fieldname": "item_target_table",
    "fieldtype": "Table",
    "label": "Item Target",
-   "options": "Item Group Target"
+   "options": "Item Group Target",
+   "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "include_sundays",
    "fieldtype": "Check",
-   "label": "Include Sundays"
+   "label": "Include Sundays",
+   "read_only": 1
   },
   {
    "default": "0",
    "fieldname": "consider_holiday_list",
    "fieldtype": "Check",
-   "label": "Consider Holiday List"
+   "label": "Consider Holiday List",
+   "read_only": 1
   },
   {
    "fieldname": "lead_target",
    "fieldtype": "Int",
-   "label": "Lead Target"
+   "label": "Lead Target",
+   "read_only": 1
   },
   {
    "fieldname": "district",
@@ -119,12 +124,14 @@
   {
    "fieldname": "from_date",
    "fieldtype": "Date",
-   "label": "From"
+   "label": "From",
+   "read_only": 1
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
-   "label": "To"
+   "label": "To",
+   "read_only": 1
   },
   {
    "fieldname": "district_zone",
@@ -136,7 +143,8 @@
    "fieldname": "sales_person",
    "fieldtype": "Link",
    "label": "Sales Person",
-   "options": "Sales Person"
+   "options": "Sales Person",
+   "read_only": 1
   },
   {
    "fieldname": "status",
@@ -148,7 +156,9 @@
   {
    "fieldname": "total_distribution_days",
    "fieldtype": "Int",
-   "label": "Total Distribution Days"
+   "hidden": 1,
+   "label": "Total Distribution Days",
+   "read_only": 1
   },
   {
    "fieldname": "distribution_frequency",
@@ -160,7 +170,9 @@
   {
    "fieldname": "type",
    "fieldtype": "Data",
-   "label": "Type"
+   "hidden": 1,
+   "label": "Type",
+   "read_only": 1
   },
   {
    "fieldname": "number_of_repeats",
@@ -172,11 +184,11 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-03 16:33:55.481668",
+ "modified": "2024-10-04 15:51:14.727629",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",
- "naming_rule": "Random",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
