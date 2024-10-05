@@ -6,12 +6,13 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "brand",
   "item_group",
   "uom",
   "month_start_date",
   "month_end_date",
   "target",
-  "date_range"
+  "daily_target"
  ],
  "fields": [
   {
@@ -47,16 +48,23 @@
    "label": "Target"
   },
   {
-   "fieldname": "date_range",
-   "fieldtype": "Long Text",
-   "label": "Date Range",
+   "fieldname": "daily_target",
+   "fieldtype": "Int",
+   "label": "Daily Target",
    "read_only": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Brand",
+   "options": "Brand"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-19 10:36:02.561573",
+ "modified": "2024-10-05 23:01:38.666251",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Monthly Item Target Table",

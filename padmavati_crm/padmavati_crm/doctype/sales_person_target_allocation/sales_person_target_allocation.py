@@ -6,6 +6,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.model.document import Document
 from datetime import datetime, timedelta
 import calendar
+from collections import defaultdict
 
 
 class SalesPersonTargetAllocation(Document):
@@ -44,11 +45,9 @@ class SalesPersonTargetAllocation(Document):
                 get_total_days=self.get_the_total_days_of_distribution(),
                 item_target_table=self.item_target_table,
             )
+
     def validate(self):
-        month_range_start = datetime.strptime(self.from_date, "%Y-%m-%d").month
-        month_range_end = datetime.strptime(self.to_date, "%Y-%m-%d").month
-        months_in_range = months_in_range = [calendar.month_name[month] for month in range(month_range_start, month_range_end + 1)]
-        print("\n\n\n\n\n\n\n\n\n", months_in_range)
+        pass
 
     #  ******************************************************************************* #
     #  ******************************************************************************* #
@@ -57,9 +56,15 @@ class SalesPersonTargetAllocation(Document):
         holidays_list = []
         holiday_record = frappe.get_doc("Holiday List", self.holiday_list)
         for holiday in holiday_record.holidays:
-            holidays_list.append(
-                datetime.strptime(str(holiday.holiday_date), "%Y-%m-%d").date()
-            )
+            if self.include_sundays == 1:
+                if not holiday.weekly_off == 1:
+                    holidays_list.append(
+                        datetime.strptime(str(holiday.holiday_date), "%Y-%m-%d").date()
+                    )
+            else:
+                holidays_list.append(
+                    datetime.strptime(str(holiday.holiday_date), "%Y-%m-%d").date()
+                )
         return holidays_list
 
     def get_the_total_days_of_distribution(self):
@@ -281,11 +286,92 @@ def update_sales_person_for_regular(
             },
         )
     sales_person.save()
+    #  ******************************************************************************** #
+    #  **************************** Monthly Lead Logic ********************************* #
+    month_range_start = datetime.strptime(
+        datetime.strftime(from_date, "%Y-%m-%d"), "%Y-%m-%d"
+    ).month
+    month_range_end = datetime.strptime(
+        datetime.strftime(to_date, "%Y-%m-%d"), "%Y-%m-%d"
+    ).month
+    total_dates = get_total_days
+    daily_target = lead_target / len(total_dates)
+    month_days_count = defaultdict(int)
+    months_in_range = [
+        calendar.month_name[month]
+        for month in range(month_range_start, month_range_end + 1)
+    ]
+    for date_str in total_dates:
+        date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+        month_name = date_obj.strftime("%B")  # Get the full month name
+
+        if month_name in months_in_range:
+            month_days_count[month_name] += 1
+    month_days_list = [
+        {"Month": month, "Days": count, "target": daily_target * count}
+        for month, count in month_days_count.items()
+    ]
+    monthly_item_list = []
+    for data in month_days_list:
+        month_record = frappe.get_doc("Months Master", data.get("Month"))
+        data["month_start"] = datetime.strftime(month_record.month_start, "%Y-%m-%d")
+        data["month_end"] = datetime.strftime(month_record.month_end, "%Y-%m-%d")
+        data["daily_target"] = daily_target
+    for items in item_target_table:
+        for data in month_days_list:
+            monthly_item_list.append(
+                {
+                    "month_start": data.get("month_start"),
+                    "month_end": data.get("month_end"),
+                    "item_group": items.get("item_group"),
+                    "brand": items.get("brand"),
+                    "uom": items.get("uom"),
+                    "target": (items.get("quantity") / len(total_days_distribution))
+                    * data.get("Days"),
+                    "daily_target": items.get("quantity")
+                    / len(total_days_distribution),
+                }
+            )
+    for data in month_days_list:
+        sales_person.append(
+            "custom_monthly_lead_details",
+            {
+                "month_start": data.get("month_start"),
+                "month_end": data.get("month_end"),
+                "target": data.get("target"),
+                "daily_target": data.get("daily_target"),
+            },
+        )
+    for data in monthly_item_list:
+        sales_person.append(
+            "custom_monthly_item_details",
+            {
+                "item_group": data.get("item_group"),
+                "brand": data.get("brand"),
+                "uom": data.get("uom"),
+                "month_start_date": data.get("month_start"),
+                "month_end_date": data.get("month_end"),
+                "target": data.get("target"),
+                "daily_target": data.get("daily_target"),
+            },
+        )
+    sales_person.save()
 
 
 #  *************************************************************************************** #
-#  **************************** Whitelist Function for Urgent Enqueue ******************* #
-def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_date,include_sundays,consider_holiday_list,total_distribution_days,get_total_days,item_target_table):
+#  **************************** Whitelist Function for Urgent Enqueue ******************** #
+@frappe.whitelist()
+def update_sales_person_for_urgent(
+    sales_person_name,
+    lead_target,
+    from_date,
+    to_date,
+    include_sundays,
+    consider_holiday_list,
+    total_distribution_days,
+    get_total_days,
+    item_target_table,
+):
     #  ******************************************************************************** #
     #  **************************** Daily Lead Logic ********************************** #
     def str_to_date(date_str):
@@ -351,8 +437,8 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                         "daily_target": weeks.get("daily_target"),
                     }
                 )
-        #  ***************************************************************************************************************************** #
-        #  **************************** After fetching the child table data, clearing the child table ********************************** #
+        #  ******************************************************************************************** #
+        #  ************* After fetching the child table data, clearing the child table **************** #
         modified_entry.custom_weekly_lead_details.clear()
         updated_weeks = []
         total_days_distribution = get_total_days
@@ -394,7 +480,67 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                         )
                         * updated_week["length"]
                     ) + filtered_week["target"]
+        #  ******************************************************************************** #
+        #  **************************** Monthly Lead Logic ******************************** #
+        fetch_sales_person_month_details = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+        if fetch_sales_person_month_details.custom_monthly_lead_details:
+            lead_filtered_months = []
+            for data in fetch_sales_person_month_details.custom_monthly_lead_details:
+                lead_filtered_months.append(
+                    {
+                        "month_start": data.get("month_start"),
+                        "month_end": data.get("month_end"),
+                        "target": data.get("target"),
+                        "daily_target": data.get("daily_target"),
+                    }
+                )
+        #  ******************************************************************************************** #
+        #  ************* After fetching the child table data, clearing the child table **************** #
+        updated_months = []
+        modified_entry.custom_monthly_lead_details.clear()
+        total_days_distribution = get_total_days
+        for month in lead_filtered_months:
+            month_start = month["month_start"]
+            month_end = month["month_end"]
 
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if month_start
+                <= datetime.strptime(date, "%Y-%m-%d").date()
+                <= month_end
+            ]
+            relevant_days_count = len(relevant_days)
+            month_target = (
+                (relevant_days_count / len(total_days_distribution)) * int(lead_target)
+                if len(total_days_distribution) > 0
+                else 0
+            )
+            updated_months.append(
+                {
+                    "month_start": month_start,
+                    "month_end": month_end,
+                    "target": month_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_month in lead_filtered_months:
+            for updated_month in updated_months:
+                if (
+                    filtered_month["month_start"] == updated_month["month_start"]
+                    and filtered_month["month_end"] == updated_month["month_end"]
+                    and updated_month["length"] > 0
+                ):
+
+                    filtered_month["target"] = (
+                        (
+                            updated_month["target"] / updated_month["length"]
+                            - filtered_month["daily_target"]
+                        )
+                        * updated_month["length"]
+                    ) + filtered_month["target"]
         #  ************************************************************************************************* #
         #  **************************** Appending the data in child table ********************************** #
         for dates in lead_final_date_range:
@@ -415,6 +561,15 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                     "week_start": weeks["week_start"].strftime("%Y-%m-%d"),
                     "week_end": weeks["week_end"].strftime("%Y-%m-%d"),
                     "target": weeks["target"],
+                },
+            )
+        for months in lead_filtered_months:
+            modified_entry.append(
+                "custom_monthly_lead_details",
+                {
+                    "month_start": months["month_start"].strftime("%Y-%m-%d"),
+                    "month_end": months["month_end"].strftime("%Y-%m-%d"),
+                    "target": months["target"],
                 },
             )
         modified_entry.save()
@@ -470,7 +625,7 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                         }
                         itemGroup_final_date_range.append(new_regular)
         #  ************************************************************************************** #
-        #  **************************** Weekly Item Group Logic ********************************** #
+        #  **************************** Weekly Item Group Logic ********************************* #
         itemGroup_urgent_filtered_weeks = []
         itemGroup_urgent_target = []
         for items in item_target_table:
@@ -547,6 +702,84 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                         * updated_week["length"]
                     ) + filtered_week["target"]
         #  ************************************************************************************** #
+        #  **************************** MOnthly Item Group Logic ********************************* #
+        itemGroup_urgent_filtered_months = []
+        itemGroup_urgent_target_months = []
+        for items in item_target_table:
+            itemGroup_urgent_target_months.append(
+                {
+                    "item_group": items.item_group,
+                    "item_target": items.quantity / int(total_distribution_days),
+                }
+            )
+        fetch_sales_person_months_details = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+
+        if fetch_sales_person_months_details.custom_monthly_item_details:
+            for months in fetch_sales_person_months_details.custom_monthly_item_details:
+                itemGroup_urgent_filtered_months.append(
+                    {
+                        "month_start": months.get("month_start_date"),
+                        "month_end": months.get("month_end_date"),
+                        "target": months.get("target"),
+                        "daily_target": months.get("daily_target"),
+                        "item_group": months.get("item_group"),
+                        "uom": months.get("uom"),
+                        "brand": months.get("brand"),
+                    }
+                )
+        modified_entry.custom_monthly_item_details.clear()
+        updated_itemGroup_months = []
+        total_days_distribution = get_total_days
+        for month in itemGroup_urgent_filtered_months:
+            month_start = month["month_start"]
+            month_end = month["month_end"]
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if month_start
+                <= datetime.strptime(date, "%Y-%m-%d").date()
+                <= month_end
+            ]
+            relevant_days_count = len(relevant_days)
+            corresponding_item_target = None
+            for item_target in itemGroup_urgent_target_months:
+                if item_target["item_group"] == month["item_group"]:
+                    corresponding_item_target = item_target["item_target"]
+                    break
+            if corresponding_item_target is not None:
+                total_target = relevant_days_count * corresponding_item_target
+            else:
+                total_target = 0
+            updated_itemGroup_months.append(
+                {
+                    "month_start": month_start,
+                    "month_end": month_end,
+                    "item_group": month.get("item_group"),
+                    "uom": month.get("uom"),
+                    "brand": month.get("brand"),
+                    "target": total_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_month in itemGroup_urgent_filtered_months:
+            for updated_month in updated_itemGroup_months:
+                if (
+                    filtered_month["month_start"] == updated_month["month_start"]
+                    and filtered_month["month_end"] == updated_month["month_end"]
+                    and updated_month["length"] > 0
+                    and filtered_month["item_group"] == updated_month["item_group"]
+                ):
+
+                    filtered_month["target"] = (
+                        (
+                            updated_month["target"] / updated_month["length"]
+                            - filtered_month["daily_target"]
+                        )
+                        * updated_month["length"]
+                    ) + filtered_month["target"]
+        #  ************************************************************************************** #
         #  **************************** Appending Data in Child Tabke *************************** #
         for item_group_data in itemGroup_final_date_range:
             modified_entry.append(
@@ -571,6 +804,18 @@ def update_sales_person_for_urgent(sales_person_name,lead_target,from_date,to_da
                     "uom": item_group_data.get("uom"),
                     "week_start": item_group_data.get("week_start"),
                     "week_end": item_group_data.get("week_end"),
+                    "target": item_group_data.get("target"),
+                },
+            )
+        for item_group_data in itemGroup_urgent_filtered_months:
+            modified_entry.append(
+                "custom_monthly_item_details",
+                {
+                    "brand": item_group_data.get("brand"),
+                    "item_group": item_group_data.get("item_group"),
+                    "uom": item_group_data.get("uom"),
+                    "month_start_date": item_group_data.get("month_start"),
+                    "month_end_date": item_group_data.get("month_end"),
                     "target": item_group_data.get("target"),
                 },
             )

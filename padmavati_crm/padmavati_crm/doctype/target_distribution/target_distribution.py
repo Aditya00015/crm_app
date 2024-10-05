@@ -48,10 +48,21 @@ class TargetDistribution(Document):
     def get_holidays(self):
         holidays_list = []
         holiday_record = frappe.get_doc("Holiday List", self.holiday_list)
+
         for holiday in holiday_record.holidays:
-            holidays_list.append(
-                datetime.datetime.strptime(str(holiday.holiday_date), "%Y-%m-%d").date()
-            )
+            if self.include_sundays == 1:
+                if not holiday.weekly_off == 1:
+                    holidays_list.append(
+                        datetime.datetime.strptime(
+                            str(holiday.holiday_date), "%Y-%m-%d"
+                        ).date()
+                    )
+            else:
+                holidays_list.append(
+                    datetime.datetime.strptime(
+                        str(holiday.holiday_date), "%Y-%m-%d"
+                    ).date()
+                )
         return holidays_list
 
     @frappe.whitelist()
@@ -186,7 +197,7 @@ def create_sales_person_target_allocation(
     distribution_frequency,
     priority,
     repeats,
-    holiday_list
+    holiday_list,
 ):
     for records in final_dict:
         if (
@@ -212,7 +223,7 @@ def create_sales_person_target_allocation(
                 "total_distribution_days": distribution_duration_days,
                 "type": priority,
                 "number_of_repeats": repeats,
-                "holiday_list": holiday_list
+                "holiday_list": holiday_list,
             },
         )
         for data in records["item_data"]:
@@ -234,10 +245,10 @@ def create_sales_person_target_allocation(
 def get_sales_person_details(itemGroupDetails, sales_person=None):
     return get_sales_person_data(itemGroupDetails, sales_person, "itemData")
 
+
 @frappe.whitelist()
 def get_lead_sales_person_details(leadDetails, sales_person=None):
     return get_sales_person_data(leadDetails, sales_person, "leadData")
-
 
 
 @frappe.whitelist()
