@@ -6,12 +6,12 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "brand",
   "item_group",
   "uom",
   "quarter_start_date",
   "quarter_end_date",
-  "target",
-  "date_range"
+  "target"
  ],
  "fields": [
   {
@@ -47,16 +47,17 @@
    "label": "Target"
   },
   {
-   "fieldname": "date_range",
-   "fieldtype": "Long Text",
-   "label": "Date Range",
-   "read_only": 1
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Brand",
+   "options": "Brand"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-09-19 10:38:35.437139",
+ "modified": "2024-10-06 23:46:53.809868",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Quarterly Item Target Table",

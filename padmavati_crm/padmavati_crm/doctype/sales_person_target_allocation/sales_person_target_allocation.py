@@ -356,6 +356,117 @@ def update_sales_person_for_regular(
             },
         )
     sales_person.save()
+    #  ******************************************************************************** #
+    #  **************************** Quarterly Lead Logic ****************************** #
+    quarter_dict = [
+        {"Q1": ["April", "May", "June"]},
+        {"Q2": ["July", "August", "September"]},
+        {"Q3": ["October", "November", "December"]},
+        {"Q4": ["January", "February", "March"]},
+    ]
+    month_range_start = datetime.strptime(
+        datetime.strftime(from_date, "%Y-%m-%d"), "%Y-%m-%d"
+    ).month
+    month_range_end = datetime.strptime(
+        datetime.strftime(to_date, "%Y-%m-%d"), "%Y-%m-%d"
+    ).month
+    total_dates = get_total_days
+    daily_target = lead_target / len(total_dates)
+    month_days_count = defaultdict(int)
+    months_in_range = [
+        calendar.month_name[month]
+        for month in range(month_range_start, month_range_end + 1)
+    ]
+    for date_str in total_dates:
+        date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+        month_name = date_obj.strftime("%B")  # Get the full month name
+
+        if month_name in months_in_range:
+            month_days_count[month_name] += 1
+    month_days_list = [
+        {"Month": month, "Days": count, "target": daily_target * count}
+        for month, count in month_days_count.items()
+    ]
+    for data in month_days_list:
+        month_record = frappe.get_doc("Months Master", data.get("Month"))
+        data["month_start"] = datetime.strftime(month_record.month_start, "%Y-%m-%d")
+        data["month_end"] = datetime.strftime(month_record.month_end, "%Y-%m-%d")
+        data["daily_target"] = daily_target
+    matched_quarters = []
+    quarter_months = []
+    quarter_itemGroup_list = []
+    for quarter in quarter_dict:
+        for q, months in quarter.items():
+            total_target = 0
+            days_count = 0
+            matching_months = []
+            for month in months:
+                for data in month_days_list:
+                    if data["Month"] == month:
+                        matching_months.append(quarter.get(q))
+                        total_target += data["target"]
+                        days_count += data["Days"]
+            if matching_months:
+                matched_quarters.append({
+                    q: matching_months,
+                    "target": total_target,
+                    "quarter_days_count": days_count,
+                })
+    for quarter_data in matched_quarters:
+        for q, months in quarter_data.items():
+            if isinstance(months, list) and months:
+                first_month = months[0][0]
+                last_month = months[0][-1]
+                quarter_months.append(
+                    {
+                        "Quarter": q,
+                        "First_Month": frappe.get_doc(
+                            "Months Master", first_month
+                        ).month_start,
+                        "Last_Month": frappe.get_doc(
+                            "Months Master", last_month
+                        ).month_end,
+                        "Target": quarter_data.get("target"),
+                        "Quarter_Days": quarter_data.get("quarter_days_count"),
+                    }
+                )
+    for items in item_target_table:
+        for data in quarter_months:
+            quarter_itemGroup_list.append(
+                {
+                    "item_group": items.get("item_group"),
+                    "uom": items.get("uom"),
+                    "brand": items.get("brand"),
+                    "First_Month": data.get("First_Month"),
+                    "Last_Month": data.get("Last_Month"),
+                    "item_quarter_target": (
+                        items.get("quantity") / int(total_distribution_days)
+                    )
+                    * data.get("Quarter_Days"),
+                }
+            )
+    for data in quarter_months:
+        sales_person.append(
+            "custom_quarterly_lead_details",
+            {
+                "quarter_start_date": data.get("First_Month"),
+                "quarter_end_date": data.get("Last_Month"),
+                "target": data.get("Target"),
+            },
+        )
+    for data in quarter_itemGroup_list:
+        sales_person.append(
+            "custom_quarterly_item_details",
+            {
+                "brand": data.get("brand"),
+                "item_group": data.get("item_group"),
+                "uom": data.get("uom"),
+                "quarter_start_date": data.get("First_Month"),
+                "quarter_end_date": data.get("Last_Month"),
+                "target": data.get("item_quarter_target"),
+            },
+        )
+    sales_person.save()
 
 
 #  *************************************************************************************** #
