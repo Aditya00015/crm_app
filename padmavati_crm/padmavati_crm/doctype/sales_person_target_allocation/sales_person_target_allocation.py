@@ -379,7 +379,7 @@ def update_sales_person_for_regular(
     ]
     for date_str in total_dates:
         date_obj = datetime.strptime(date_str, "%Y-%m-%d")
-        month_name = date_obj.strftime("%B")  # Get the full month name
+        month_name = date_obj.strftime("%B")
 
         if month_name in months_in_range:
             month_days_count[month_name] += 1
@@ -407,11 +407,13 @@ def update_sales_person_for_regular(
                         total_target += data["target"]
                         days_count += data["Days"]
             if matching_months:
-                matched_quarters.append({
-                    q: matching_months,
-                    "target": total_target,
-                    "quarter_days_count": days_count,
-                })
+                matched_quarters.append(
+                    {
+                        q: matching_months,
+                        "target": total_target,
+                        "quarter_days_count": days_count,
+                    }
+                )
     for quarter_data in matched_quarters:
         for q, months in quarter_data.items():
             if isinstance(months, list) and months:
@@ -652,6 +654,127 @@ def update_sales_person_for_urgent(
                         )
                         * updated_month["length"]
                     ) + filtered_month["target"]
+        #  ******************************************************************************** #
+        #  **************************** Quarterly Lead Logic ****************************** #
+        updated_months_for_quarter = []
+        quarter_uregnt_lead_target = []
+        fetch_sales_person_month_details_for_quarter = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+        if fetch_sales_person_month_details_for_quarter.custom_monthly_lead_details:
+            lead_filtered_months = []
+            for (
+                data
+            ) in (
+                fetch_sales_person_month_details_for_quarter.custom_monthly_lead_details
+            ):
+                lead_filtered_months.append(
+                    {
+                        "month_start": data.get("month_start"),
+                        "month_end": data.get("month_end"),
+                        "target": data.get("target"),
+                        "daily_target": data.get("daily_target"),
+                    }
+                )
+            #  ******************************************************************************************** #
+            #  ************* After fetching the child table data, clearing the child table **************** #
+            modified_entry.custom_quarterly_lead_details.clear()
+            total_days_distribution = get_total_days
+            for month in lead_filtered_months:
+                month_start = month["month_start"]
+                month_end = month["month_end"]
+
+                relevant_days = [
+                    date
+                    for date in total_days_distribution
+                    if month_start
+                    <= datetime.strptime(date, "%Y-%m-%d").date()
+                    <= month_end
+                ]
+                relevant_days_count = len(relevant_days)
+                month_target = (
+                    (relevant_days_count / len(total_days_distribution))
+                    * int(lead_target)
+                    if len(total_days_distribution) > 0
+                    else 0
+                )
+                updated_months_for_quarter.append(
+                    {
+                        "month_start": month_start,
+                        "month_end": month_end,
+                        "target": month_target,
+                        "length": relevant_days_count,
+                    }
+                )
+            for filtered_month in lead_filtered_months:
+                for updated_month in updated_months_for_quarter:
+                    if (
+                        filtered_month["month_start"] == updated_month["month_start"]
+                        and filtered_month["month_end"] == updated_month["month_end"]
+                        and updated_month["length"] > 0
+                    ):
+
+                        filtered_month["target"] = (
+                            (
+                                updated_month["target"] / updated_month["length"]
+                                - filtered_month["daily_target"]
+                            )
+                            * updated_month["length"]
+                        ) + filtered_month["target"]
+            quarter_dict = [
+                {"Q1": ["April", "May", "June"]},
+                {"Q2": ["July", "August", "September"]},
+                {"Q3": ["October", "November", "December"]},
+                {"Q4": ["January", "February", "March"]},
+            ]
+            grouped_quarter_dict = []
+            for dates in lead_filtered_months:
+                grouped_quarter_dict.append(
+                    {
+                        "month": calendar.month_name[
+                            datetime.strptime(
+                                datetime.strftime(dates.get("month_start"), "%Y-%m-%d"),
+                                "%Y-%m-%d",
+                            ).month
+                        ],
+                        "target": dates.get("target"),
+                    }
+                )
+            matched_urgent_quarters = []
+            for quarter in quarter_dict:
+                for q, months in quarter.items():
+                    total_target = 0
+                    found_match = False
+                    for month in months:
+                        for data in grouped_quarter_dict:
+                            if data["month"] == month:
+                                total_target += data["target"]
+                                found_match = True
+                    if found_match:
+                        matched_urgent_quarters.append(
+                            {
+                                q: months,
+                                "target": total_target,
+                            }
+                        )
+            final_quarter_months = []
+            for quarter_data in matched_urgent_quarters:
+                for q, months in quarter_data.items():
+                    if isinstance(months, list) and months:
+                        first_month = months[0]
+                        last_month = months[-1]
+                        final_quarter_months.append(
+                            {
+                                "Quarter": q,
+                                "First_Month": frappe.get_doc(
+                                    "Months Master", first_month
+                                ).month_start,
+                                "Last_Month": frappe.get_doc(
+                                    "Months Master", last_month
+                                ).month_end,
+                                "Total_Target": quarter_data["target"],
+                            }
+                        )
         #  ************************************************************************************************* #
         #  **************************** Appending the data in child table ********************************** #
         for dates in lead_final_date_range:
@@ -683,7 +806,16 @@ def update_sales_person_for_urgent(
                     "target": months["target"],
                 },
             )
-        modified_entry.save()
+        for data in final_quarter_months:
+            modified_entry.append(
+                "custom_quarterly_lead_details",
+                {
+                    "quarter_start_date": data.get("First_Month"),
+                    "quarter_end_date": data.get("Last_Month"),
+                    "target": data.get("Total_Target"),
+                },
+            )
+    modified_entry.save()
     #  ************************************************************************************** #
     #  **************************** Daily Item Group Logic ********************************** #
     if item_target_table:
