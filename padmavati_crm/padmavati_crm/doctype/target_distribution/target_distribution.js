@@ -30,6 +30,43 @@ frappe.ui.form.on("Target Distribution", {
 		update_description_property(frm)
 	},
 	refresh(frm) {
+
+		frm.call("get_area_allocated_for_sales_person").then((response) => {
+            const areaData = response.message;
+            console.log(areaData);
+
+            function setFieldQueryAndVisibility(fieldName, dataArray) {
+                if (dataArray && dataArray.length > 0) {
+					console.log("object");
+                    frm.set_query(fieldName, function () {
+                        return {
+                            filters: {
+                                'name': ['in', dataArray]  
+                            }
+                        };
+                    });
+                    frm.set_df_property(fieldName, 'hidden', false);  
+                } else {
+                    // frm.set_df_property(fieldName, 'hidden', true);  
+                }
+            }
+
+            setFieldQueryAndVisibility('country', areaData.country);
+            setFieldQueryAndVisibility('country_zone', areaData.country_zone);
+            setFieldQueryAndVisibility('state', areaData.state);
+            setFieldQueryAndVisibility('state_zone', areaData.state_zone);
+            setFieldQueryAndVisibility('district', areaData.district);
+            setFieldQueryAndVisibility('district_zone', areaData.district_zone);
+            setFieldQueryAndVisibility('area', areaData.area);
+            setFieldQueryAndVisibility('area_zone', areaData.area_zone);
+            setFieldQueryAndVisibility('society', areaData.society);
+            setFieldQueryAndVisibility('sub_society', areaData.sub_society);
+            setFieldQueryAndVisibility('street', areaData.street);
+
+        }).catch((error) => {
+            console.error("Error fetching area allocations:", error);
+        });
+
 		frm.fields_dict.from_date.datepicker.update({
 			minDate: new Date(frappe.datetime.get_today()),
 		});
