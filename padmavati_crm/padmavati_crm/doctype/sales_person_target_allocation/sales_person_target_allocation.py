@@ -46,8 +46,6 @@ class SalesPersonTargetAllocation(Document):
                 item_target_table=self.item_target_table,
             )
 
-    def validate(self):
-        pass
 
     #  ******************************************************************************* #
     #  ******************************************************************************* #
@@ -945,7 +943,7 @@ def update_sales_person_for_urgent(
                         * updated_week["length"]
                     ) + filtered_week["target"]
         #  ************************************************************************************** #
-        #  **************************** MOnthly Item Group Logic ********************************* #
+        #  **************************** Monthly Item Group Logic ******************************** #
         itemGroup_urgent_filtered_months = []
         itemGroup_urgent_target_months = []
         for items in item_target_table:
@@ -958,7 +956,6 @@ def update_sales_person_for_urgent(
         fetch_sales_person_months_details = frappe.get_doc(
             "Sales Person", sales_person_name
         )
-
         if fetch_sales_person_months_details.custom_monthly_item_details:
             for months in fetch_sales_person_months_details.custom_monthly_item_details:
                 itemGroup_urgent_filtered_months.append(
@@ -1022,6 +1019,251 @@ def update_sales_person_for_urgent(
                         )
                         * updated_month["length"]
                     ) + filtered_month["target"]
+        
+        #  ************************************************************************************** #
+        #  **************************** Quarterly Item Group Logic ******************************** #
+        itemGroup_urgent_filtered_months_for_quarter = []
+        itemGroup_urgent_target_months_for_quarter = []
+        for items in item_target_table:
+            itemGroup_urgent_target_months_for_quarter.append(
+                {
+                    "item_group": items.item_group,
+                    "item_target": items.quantity / len(total_days_distribution),
+                }
+            )
+        fetch_sales_person_months_details_for_quarter = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+        if fetch_sales_person_months_details_for_quarter.custom_monthly_item_details:
+            for (
+                months
+            ) in (
+                fetch_sales_person_months_details_for_quarter.custom_monthly_item_details
+            ):
+                itemGroup_urgent_filtered_months_for_quarter.append(
+                    {
+                        "month_start": months.get("month_start_date"),
+                        "month_end": months.get("month_end_date"),
+                        "target": months.get("target"),
+                        "daily_target": 100,
+                        "item_group": months.get("item_group"),
+                        "uom": months.get("uom"),
+                        "brand": months.get("brand"),
+                    }
+                )
+        modified_entry.custom_quarterly_item_details.clear()
+        updated_itemGroup_months_for_quarter = []
+        total_days_distribution = get_total_days
+        for month in itemGroup_urgent_filtered_months_for_quarter:
+            month_start = month["month_start"]
+            month_end = month["month_end"]
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if month_start
+                <= datetime.strptime(date, "%Y-%m-%d").date()
+                <= month_end
+            ]
+            relevant_days_count = len(relevant_days)
+            corresponding_item_target = None
+            for item_target in itemGroup_urgent_target_months_for_quarter:
+                if item_target["item_group"] == month["item_group"]:
+                    corresponding_item_target = item_target["item_target"]
+                    break
+            if corresponding_item_target is not None:
+                total_target = relevant_days_count * corresponding_item_target
+            else:
+                total_target = 0
+            updated_itemGroup_months_for_quarter.append(
+                {
+                    "month_start": month_start,
+                    "month_end": month_end,
+                    "item_group": month.get("item_group"),
+                    "uom": month.get("uom"),
+                    "brand": month.get("brand"),
+                    "target": total_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_month in itemGroup_urgent_filtered_months_for_quarter:
+            for updated_month in updated_itemGroup_months_for_quarter:
+                if (
+                    filtered_month["month_start"] == updated_month["month_start"]
+                    and filtered_month["month_end"] == updated_month["month_end"]
+                    and updated_month["length"] > 0
+                    and filtered_month["item_group"] == updated_month["item_group"]
+                ):
+
+                    filtered_month["target"] = (
+                        (
+                            updated_month["target"] / updated_month["length"]
+                            - filtered_month["daily_target"]
+                        )
+                        * updated_month["length"]
+                    ) + filtered_month["target"]
+        quarter_dict = [
+            {"Q1": ["April", "May", "June"]},
+            {"Q2": ["July", "August", "September"]},
+            {"Q3": ["October", "November", "December"]},
+            {"Q4": ["January", "February", "March"]},
+        ]
+        grouped_quarter_dict = []
+        for dates in itemGroup_urgent_filtered_months_for_quarter:
+            grouped_quarter_dict.append(
+                {
+                    "month": calendar.month_name[
+                        datetime.strptime(
+                            datetime.strftime(dates.get("month_start"), "%Y-%m-%d"),
+                            "%Y-%m-%d",
+                        ).month
+                    ],
+                    "target": dates.get("target"),
+                    "brand": dates.get("brand"),
+                    "item_group": dates.get("item_group"),
+                    "uom": dates.get("uom")
+                }
+            )
+        result_dict = defaultdict(lambda: {"months": [], "target": 0})
+        for data in grouped_quarter_dict:
+            key = (data['brand'], data['item_group'], data['uom'])
+            result_dict[key]['months'].append(data['month'])
+            result_dict[key]['target'] += data['target']
+        result = []
+        for key, value in result_dict.items():
+            result.append({
+                "month": value['months'],
+                "target": value['target'],
+                "brand": key[0],
+                "item_group": key[1],
+                "uom": key[2]
+            })
+        itemGroup_urgent_filtered_months_for_quarter = []
+        itemGroup_urgent_target_months_for_quarter = []
+        for items in item_target_table:
+            itemGroup_urgent_target_months_for_quarter.append(
+                {
+                    "item_group": items.item_group,
+                    "item_target": items.quantity / int(total_distribution_days),
+                }
+            )
+        fetch_sales_person_months_details_for_quarter = frappe.get_doc(
+            "Sales Person", sales_person_name
+        )
+        if fetch_sales_person_months_details_for_quarter.custom_monthly_item_details:
+            for (
+                months
+            ) in (
+                fetch_sales_person_months_details_for_quarter.custom_monthly_item_details
+            ):
+                itemGroup_urgent_filtered_months_for_quarter.append(
+                    {
+                        "month_start": months.get("month_start_date"),
+                        "month_end": months.get("month_end_date"),
+                        "target": months.get("target"),
+                        "daily_target": 100,
+                        "item_group": months.get("item_group"),
+                        "uom": months.get("uom"),
+                        "brand": months.get("brand"),
+                    }
+                )
+        # modified_entry.custom_monthly_item_details.clear()
+        updated_itemGroup_months_for_quarter = []
+        total_days_distribution = get_total_days
+        for month in itemGroup_urgent_filtered_months_for_quarter:
+            month_start = month["month_start"]
+            month_end = month["month_end"]
+            relevant_days = [
+                date
+                for date in total_days_distribution
+                if month_start
+                <= datetime.strptime(date, "%Y-%m-%d").date()
+                <= month_end
+            ]
+            relevant_days_count = len(relevant_days)
+            corresponding_item_target = None
+            for item_target in itemGroup_urgent_target_months_for_quarter:
+                if item_target["item_group"] == month["item_group"]:
+                    corresponding_item_target = item_target["item_target"]
+                    break
+            if corresponding_item_target is not None:
+                total_target = relevant_days_count * corresponding_item_target
+            else:
+                total_target = 0
+            updated_itemGroup_months_for_quarter.append(
+                {
+                    "month_start": month_start,
+                    "month_end": month_end,
+                    "item_group": month.get("item_group"),
+                    "uom": month.get("uom"),
+                    "brand": month.get("brand"),
+                    "target": total_target,
+                    "length": relevant_days_count,
+                }
+            )
+        for filtered_month in itemGroup_urgent_filtered_months_for_quarter:
+            for updated_month in updated_itemGroup_months_for_quarter:
+                if (
+                    filtered_month["month_start"] == updated_month["month_start"]
+                    and filtered_month["month_end"] == updated_month["month_end"]
+                    and updated_month["length"] > 0
+                    and filtered_month["item_group"] == updated_month["item_group"]
+                ):
+
+                    filtered_month["target"] = (
+                        (
+                            updated_month["target"] / updated_month["length"]
+                            - filtered_month["daily_target"]
+                        )
+                        * updated_month["length"]
+                    ) + filtered_month["target"]
+        quarter_dict = [
+            {"Q1": ["April", "May", "June"]},
+            {"Q2": ["July", "August", "September"]},
+            {"Q3": ["October", "November", "December"]},
+            {"Q4": ["January", "February", "March"]},
+        ]
+        grouped_quarter_dict = []
+        for dates in itemGroup_urgent_filtered_months_for_quarter:
+            month_name = calendar.month_name[datetime.strptime(
+                datetime.strftime(dates.get("month_start"), "%Y-%m-%d"),
+                "%Y-%m-%d"
+            ).month]
+            quarter_name = None
+            for quarter in quarter_dict:
+                for q, months in quarter.items():
+                    if month_name in months:
+                        quarter_name = quarter.get(q)
+                        break
+                if quarter_name:
+                    break
+
+            grouped_quarter_dict.append(
+                {
+                    "month": month_name,
+                    "quarter": quarter_name, 
+                    "target": dates.get("target"),
+                    "brand": dates.get("brand"),
+                    "item_group": dates.get("item_group"),
+                    "uom": dates.get("uom")
+                }
+            )
+
+        result_dict = defaultdict(lambda: {"months": [], "target": 0, "quarter": None})
+        for data in grouped_quarter_dict:
+            key = (data['brand'], data['item_group'], data['uom'])
+            result_dict[key]['months'].append(data['month'])
+            result_dict[key]['target'] += data['target']
+            result_dict[key]['quarter'] = data['quarter']
+        result = []
+        for key, value in result_dict.items():
+            result.append({
+                "first_month": frappe.get_doc("Months Master", value['quarter'][0]).month_start,
+                "last_month": frappe.get_doc("Months Master", value['quarter'][-1]).month_end,
+                "target": value['target'],
+                "brand": key[0],
+                "item_group": key[1],
+                "uom": key[2]
+            })
         #  ************************************************************************************** #
         #  **************************** Appending Data in Child Tabke *************************** #
         for item_group_data in itemGroup_final_date_range:
@@ -1060,6 +1302,18 @@ def update_sales_person_for_urgent(
                     "month_start_date": item_group_data.get("month_start"),
                     "month_end_date": item_group_data.get("month_end"),
                     "target": item_group_data.get("target"),
+                },
+            )
+        for data in result:
+            modified_entry.append(
+                "custom_quarterly_item_details",
+                {
+                    "brand": data.get("brand"),
+                    "item_group": data.get("item_group"),
+                    "uom": data.get("uom"),
+                    "quarter_start_date": data.get("first_month"),
+                    "quarter_end_date": data.get("last_month"),
+                    "target": data.get("target"),
                 },
             )
     modified_entry.save()
