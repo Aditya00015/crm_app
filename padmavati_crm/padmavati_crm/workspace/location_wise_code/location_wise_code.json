@@ -1,7 +1,7 @@
 {
  "charts": [],
  "content": "[{\"id\":\"EMRas_3sj1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">Location wise Code</span>\",\"col\":12}},{\"id\":\"nHW_Jibers\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Location</span>\",\"col\":12}},{\"id\":\"NZasrFEEn3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country\",\"col\":3}},{\"id\":\"reKxjDZfbz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Zone\",\"col\":3}},{\"id\":\"X91gr7X84l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"States\",\"col\":3}},{\"id\":\"QWyXXWdCP2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"State Zone\",\"col\":3}},{\"id\":\"s99-DGOhUw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Districts\",\"col\":3}},{\"id\":\"RadM9FI4K2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"District Zone\",\"col\":3}},{\"id\":\"LGhgr0LEV3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area\",\"col\":3}},{\"id\":\"QmI323Kj-S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Zone\",\"col\":3}},{\"id\":\"1QbhY6UEdR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Society\",\"col\":3}},{\"id\":\"pfypmwUzpZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sub Society\",\"col\":3}},{\"id\":\"ExChqL9W0W\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Street\",\"col\":3}}]",
- "creation": "2024-09-13 09:34:48.293243",
+ "creation": "2024-10-07 15:34:35.749550",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "label": "Location wise Code",
  "links": [],
- "modified": "2024-09-16 15:17:09.290008",
+ "modified": "2024-10-08 19:00:00.048047",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Location wise Code",

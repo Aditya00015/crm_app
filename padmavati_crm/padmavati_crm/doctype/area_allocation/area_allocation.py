@@ -11,24 +11,25 @@ from frappe.model.document import Document
 
 
 class AreaAllocation(Document):
-    def after_insert(self):
-        # Only create area allocation documents after insertion
-        self.create_area_allocation_documents()
+    # def after_insert(self):
+    #     # Only create area allocation documents after insertion
+    #     self.create_area_allocation_documents()
 
-    def before_save(self):
-        # Add a custom check to identify if it's an update scenario
-        if not self.is_new():
-            self.flag_for_update = True
-        else:
-            self.flag_for_update = False
+    # def before_save(self):
+    #     # Add a custom check to identify if it's an update scenario
+    #     if not self.is_new():
+    #         self.flag_for_update = True
+    #     else:
+    #         self.flag_for_update = False
 
-    def on_update(self):
-        # Only call this method when updating an existing document and if the flag indicates it is an update
-        if self.flag_for_update:
-            self.create_area_allocation_documents()
-    def validate(self):
+    # def on_update(self):
+    #     # Only call this method when updating an existing document and if the flag indicates it is an update
+    #     if self.flag_for_update:
+    #         self.create_area_allocation_documents()
+
+    def on_submit(self):
+
         if self.location_list:
-            # Map fieldnames to their corresponding doctypes
             fieldname_doctype_map = {
                 "country_zone": "Country Zone",
                 "state": "States",
@@ -38,49 +39,113 @@ class AreaAllocation(Document):
                 "area": "Area",
                 "area_zone": "Area Zone",
                 "society": "Society",
-                "sub_society": "Sub Society"
+                "sub_society": "Sub Society",
             }
 
             for row in self.location_list:
-                # Get the corresponding doctype from the map
                 doctype = fieldname_doctype_map.get(row.fieldname)
                 if doctype:
-                    doc = frappe.get_doc(doctype, row.location_id)
-                    doc.sales_person = row.sales_person
-                    doc.save()
+                    existing_doc = frappe.db.exists(
+                        {
+                            "doctype": doctype,
+                            "name": row.location_id,
+                        }
+                    )
 
+                    if existing_doc:
+                        doc = frappe.get_doc(doctype, row.location_id)
+                        if doc.sales_person != row.sales_person:
+                            doc.sales_person = row.sales_person
+                            doc.save()
+                            frappe.msgprint(
+                                f"Sales Person changed for {row.location_name}."
+                            )
+                        else:
+                            frappe.throw(
+                                "Sales Person is already assigned to this location."
+                            )
+                    else:
+                        new_doc = frappe.get_doc(
+                            {
+                                "doctype": doctype,
+                                "name": row.location_id,
+                                "sales_person": row.sales_person,
+                            }
+                        )
+                        new_doc.insert()
+                        frappe.msgprint(
+                            f"Sales Person assigned for new location: {row.location_name}."
+                        )
 
+                    sales_doctype = frappe.get_doc("Sales Person", row.sales_person)
+
+                    if not sales_doctype.custom_location_list:
+                        sales_doctype.custom_location_list = []
+
+                    location_exists = any(
+                        loc.location_name == row.location_name
+                        and loc.location_type
+                        == fieldname_doctype_map.get(row.fieldname)
+                        for loc in sales_doctype.custom_location_list
+                    )
+
+                    if not location_exists:
+                        sales_doctype.append(
+                            "custom_location_list",
+                            {
+                                "location_name": row.location_name,
+                                "location_type": fieldname_doctype_map.get(
+                                    row.fieldname
+                                ),
+                            },
+                        )
+
+                    sales_doctype.save()
+
+            self.create_area_allocation_documents()
 
     def create_area_allocation_documents(self):
         # Iterate through each child row in 'location_list'
         for child in self.location_list:
             if child.sales_person:
                 country_to_use = (
-                    child.location_id if child.fieldname == "country_zone" else self.country_zone
+                    child.location_id
+                    if child.fieldname == "country_zone"
+                    else self.country_zone
                 )
                 state_to_use = (
                     child.location_id if child.fieldname == "state" else self.state
                 )
                 state_zone_to_use = (
-                    child.location_id if child.fieldname == "state_zone" else self.state_zone
+                    child.location_id
+                    if child.fieldname == "state_zone"
+                    else self.state_zone
                 )
                 district_to_use = (
-                    child.location_id if child.fieldname == "district" else self.district
+                    child.location_id
+                    if child.fieldname == "district"
+                    else self.district
                 )
                 district_zone_to_use = (
-                    child.location_id if child.fieldname == "district_zone" else self.district_zone
+                    child.location_id
+                    if child.fieldname == "district_zone"
+                    else self.district_zone
                 )
                 area_to_use = (
                     child.location_id if child.fieldname == "area" else self.area
                 )
                 area_zone_to_use = (
-                    child.location_id if child.fieldname == "area_zone" else self.area_zone
+                    child.location_id
+                    if child.fieldname == "area_zone"
+                    else self.area_zone
                 )
                 society_to_use = (
                     child.location_id if child.fieldname == "society" else self.society
                 )
                 sub_society_to_use = (
-                    child.location_id if child.fieldname == "sub_society" else self.sub_society 
+                    child.location_id
+                    if child.fieldname == "sub_society"
+                    else self.sub_society
                 )
                 # Create a new Area Allocation document
                 new_area_allocation = frappe.get_doc(
@@ -110,7 +175,8 @@ class AreaAllocation(Document):
                     )
                 except Exception as e:
                     frappe.log_error(
-                        message=str(e), title="Error Creating Area Allocation Document"
+                        message=str(e),
+                        title="Error Creating Area Allocation Document",
                     )
                     frappe.msgprint(
                         f"Error creating Area Allocation document: {str(e)}"
@@ -335,19 +401,17 @@ class AreaAllocation(Document):
 @frappe.whitelist()
 def fetch_CountryZone(name):
     docdata = frappe.get_doc("Country", name)  # Get the current document
-    child_table= docdata.custom_country_zone_list
-    update_countyry=[]
+    child_table = docdata.custom_country_zone_list
+    update_countyry = []
     for child in child_table:
-        item_dict={
-            "zone_code":child.country_zone,
-            "country_zone_name":child.country_zone_name,
-            "country":"country_zone"
+        item_dict = {
+            "zone_code": child.country_zone,
+            "country_zone_name": child.country_zone_name,
+            "country": "country_zone",
         }
         update_countyry.append(item_dict)
 
-    return {
-        "custom_country_zone_list": update_countyry  # Returning the list
-    }
+    return {"custom_country_zone_list": update_countyry}  # Returning the list
 
 
 @frappe.whitelist()
@@ -375,7 +439,7 @@ def fetch_states(name, doctype, state):
 
 
 @frappe.whitelist()
-def fetch_state_zone(name, doctype,state_zone):
+def fetch_state_zone(name, doctype, state_zone):
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     docdata = frappe.get_doc("States", doctype)  # Get the current document
@@ -394,14 +458,14 @@ def fetch_state_zone(name, doctype,state_zone):
 
 
 @frappe.whitelist()
-def fetch_district(name, doctype,district):
+def fetch_district(name, doctype, district):
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     docdata = frappe.get_doc("State Zone", doctype)
     if child_table[3].select == "Empty":
         return {}
-    else: 
-        updated_district_list = [] 
+    else:
+        updated_district_list = []
         for item in docdata.district_list:
             item_dict = {
                 "district_name": item.district_name,  # Assuming 'name' is a field in StatesTable
@@ -413,14 +477,14 @@ def fetch_district(name, doctype,district):
 
 
 @frappe.whitelist()
-def fetch_district_zone(name, doctype,district_zone):
+def fetch_district_zone(name, doctype, district_zone):
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     docdata = frappe.get_doc("Districts", doctype)  # Get the current document
     if child_table[4].select == "Empty":
         return {}
     else:
-        updated_district_zone_list = [] 
+        updated_district_zone_list = []
         for item in docdata.district_zone_list:
             item_dict = {
                 "district_zone_name": item.district_zone_name,  # Assuming 'name' is a field in StatesTable
@@ -432,14 +496,14 @@ def fetch_district_zone(name, doctype,district_zone):
 
 
 @frappe.whitelist()
-def fetch_Area(name, doctype,area):
+def fetch_Area(name, doctype, area):
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     docdata = frappe.get_doc("District Zone", doctype)
     if child_table[5].select == "Empty":
         return {}  # Get the current document
     else:
-        updated_area_list = [] 
+        updated_area_list = []
         for item in docdata.area_list:
             item_dict = {
                 "area_name": item.area_name,  # Assuming 'name' is a field in StatesTable
@@ -451,14 +515,14 @@ def fetch_Area(name, doctype,area):
 
 
 @frappe.whitelist()
-def fetch_AreaZone(name, doctype,area_zone):
+def fetch_AreaZone(name, doctype, area_zone):
     docdata = frappe.get_doc("Area", doctype)
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     if child_table[6].select == "Empty":
         return {}
     else:
-        updated_area_zone_list = [] 
+        updated_area_zone_list = []
         for item in docdata.area_zone_list:
             item_dict = {
                 "area_zone_name": item.area_zone_name,  # Assuming 'name' is a field in StatesTable
@@ -470,14 +534,14 @@ def fetch_AreaZone(name, doctype,area_zone):
 
 
 @frappe.whitelist()
-def fetch_society(name, doctype,society):
+def fetch_society(name, doctype, society):
     docdata = frappe.get_doc("Area Zone", doctype)
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     if child_table[7].select == "Empty":
         return {}
     else:
-        updated_society_list = [] 
+        updated_society_list = []
         for item in docdata.society_list:
             item_dict = {
                 "society_name": item.society_name,  # Assuming 'name' is a field in StatesTable
@@ -489,14 +553,14 @@ def fetch_society(name, doctype,society):
 
 
 @frappe.whitelist()
-def fetch_sub_society(name, doctype,sub_society):
+def fetch_sub_society(name, doctype, sub_society):
     docdata = frappe.get_doc("Society", doctype)
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     if child_table[8].select == "Empty":
         return {}
     else:
-        updated_sub_society_list = [] 
+        updated_sub_society_list = []
         for item in docdata.sub_society_list:
             item_dict = {
                 "sub_society_name": item.sub_society_name,  # Assuming 'name' is a field in StatesTable
@@ -508,14 +572,14 @@ def fetch_sub_society(name, doctype,sub_society):
 
 
 @frappe.whitelist()
-def fetch_street(name, doctype,street):
+def fetch_street(name, doctype, street):
     docdata = frappe.get_doc("Sub Society", doctype)
     doc = frappe.get_doc("Country Code Logic", name)
     child_table = doc.country_code_logic_table
     if child_table[9].select == "Empty":
         return {}
     else:
-        updated_street_list = [] 
+        updated_street_list = []
         for item in docdata.street_list:
             item_dict = {
                 "street_name": item.street_name,  # Assuming 'name' is a field in StatesTable

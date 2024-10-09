@@ -1,6 +1,3 @@
-// Copyright (c) 2024, Sanskar and contributors
-// For license information, please see license.txt
-
 frappe.query_reports["Lead Target Vs Achieved"] = {
     "filters": [
         {
@@ -19,5 +16,36 @@ frappe.query_reports["Lead Target Vs Achieved"] = {
             "default": "",
             "reqd": 0
         }
-    ]
+    ],
+    // onload: function(report) {
+    //     let user_email = frappe.session.user;
+
+    //     // Step 1: Get the employee associated with the user
+    //     frappe.db.get_value('Employee', { 'user_id': user_email }, ['name'])
+    //         .then(response => {
+    //             let employee = response.message;
+
+    //             if (!employee) {    
+    //                 frappe.throw("No employee found for the logged-in user.");
+    //                 return;
+    //             }
+
+    //             // Step 2: Get the sales person associated with the employee
+    //             return frappe.db.get_value('Sales Person', { 'employee': employee.name }, 'sales_person_name');
+    //         })
+    //         .then(response => {
+    //             let sales_person = response.message;
+
+    //             if (!sales_person) {
+    //                 frappe.throw("No sales person found for the employee.");
+    //                 return;
+    //             }
+
+    //             // Step 3: Set the default value for the sales_person filter
+    //             report.set_filter_value("sales_person", sales_person.sales_person_name);
+    //         })
+    //         .catch(err => {
+    //             console.error(err);
+    //         });
+    // }
 };

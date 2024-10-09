@@ -7,20 +7,9 @@
  "engine": "InnoDB",
  "field_order": [
   "sales_person",
-  "country",
-  "state",
-  "district",
-  "area",
-  "society",
-  "street",
   "target_priority",
   "column_break_rpdh",
   "designation",
-  "country_zone",
-  "state_zone",
-  "district_zone",
-  "area_zone",
-  "sub_society",
   "allocation_record",
   "section_break_zrpo",
   "column_break_stvq",
@@ -32,6 +21,7 @@
   "column_break_fsne",
   "include_sundays",
   "consider_holiday_list",
+  "state",
   "holiday_list",
   "amended_from",
   "sales_persons_tab",
@@ -51,12 +41,6 @@
   {
    "fieldname": "column_break_rpdh",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "area",
-   "fieldtype": "Link",
-   "label": "Area",
-   "options": "Area"
   },
   {
    "fieldname": "sales_person",
@@ -172,6 +156,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "depends_on": "eval:doc.consider_holiday_list == 1;",
    "fieldname": "state",
    "fieldtype": "Link",
    "label": "State",
@@ -232,66 +217,12 @@
    "fieldname": "lead_fetch_sales_person",
    "fieldtype": "Button",
    "label": "Fetch Sales Person"
-  },
-  {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "district",
-   "fieldtype": "Link",
-   "label": "District",
-   "options": "Districts"
-  },
-  {
-   "fieldname": "society",
-   "fieldtype": "Link",
-   "label": "Society",
-   "options": "Society"
-  },
-  {
-   "fieldname": "street",
-   "fieldtype": "Link",
-   "label": "Street",
-   "options": "Street"
-  },
-  {
-   "fieldname": "country_zone",
-   "fieldtype": "Link",
-   "label": "Country Zone",
-   "options": "Country Zone"
-  },
-  {
-   "fieldname": "state_zone",
-   "fieldtype": "Link",
-   "label": "State Zone",
-   "options": "State Zone"
-  },
-  {
-   "fieldname": "district_zone",
-   "fieldtype": "Link",
-   "label": "District Zone",
-   "options": "District Zone"
-  },
-  {
-   "fieldname": "area_zone",
-   "fieldtype": "Link",
-   "label": "Area Zone",
-   "options": "Area Zone"
-  },
-  {
-   "fieldname": "sub_society",
-   "fieldtype": "Link",
-   "label": "Sub Society",
-   "options": "Sub Society"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-10-07 15:55:09.187600",
+ "modified": "2024-10-08 17:19:39.108335",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution",

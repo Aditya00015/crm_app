@@ -23,7 +23,8 @@
   "area_zone",
   "sub_society",
   "section_break_lpxh",
-  "location_list"
+  "location_list",
+  "amended_from"
  ],
  "fields": [
   {
@@ -126,11 +127,22 @@
    "fieldtype": "Table",
    "label": "Location List",
    "options": "Location List"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Area Allocation",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2024-10-07 16:57:31.129279",
+ "modified": "2024-10-08 11:58:28.815771",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Area Allocation",

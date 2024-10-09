@@ -30,43 +30,6 @@ frappe.ui.form.on("Target Distribution", {
 		update_description_property(frm)
 	},
 	refresh(frm) {
-
-		frm.call("get_area_allocated_for_sales_person").then((response) => {
-            const areaData = response.message;
-            console.log(areaData);
-
-            function setFieldQueryAndVisibility(fieldName, dataArray) {
-                if (dataArray && dataArray.length > 0) {
-					console.log("object");
-                    frm.set_query(fieldName, function () {
-                        return {
-                            filters: {
-                                'name': ['in', dataArray]  
-                            }
-                        };
-                    });
-                    frm.set_df_property(fieldName, 'hidden', false);  
-                } else {
-                    // frm.set_df_property(fieldName, 'hidden', true);  
-                }
-            }
-
-            setFieldQueryAndVisibility('country', areaData.country);
-            setFieldQueryAndVisibility('country_zone', areaData.country_zone);
-            setFieldQueryAndVisibility('state', areaData.state);
-            setFieldQueryAndVisibility('state_zone', areaData.state_zone);
-            setFieldQueryAndVisibility('district', areaData.district);
-            setFieldQueryAndVisibility('district_zone', areaData.district_zone);
-            setFieldQueryAndVisibility('area', areaData.area);
-            setFieldQueryAndVisibility('area_zone', areaData.area_zone);
-            setFieldQueryAndVisibility('society', areaData.society);
-            setFieldQueryAndVisibility('sub_society', areaData.sub_society);
-            setFieldQueryAndVisibility('street', areaData.street);
-
-        }).catch((error) => {
-            console.error("Error fetching area allocations:", error);
-        });
-
 		frm.fields_dict.from_date.datepicker.update({
 			minDate: new Date(frappe.datetime.get_today()),
 		});
@@ -111,7 +74,7 @@ frappe.ui.form.on("Target Distribution", {
 		}
 		update_description_property(frm)
 	},
-	consider_holiday_list(frm) {
+	state(frm) {
 		if (frm.doc.state.length > 0 && frm.doc.consider_holiday_list === 1) {
 			frappe.call({
 				method: "frappe.client.get_list",
@@ -124,6 +87,7 @@ frappe.ui.form.on("Target Distribution", {
 				},
 				callback: (r) => {
 					let response = r.message[0].name;
+					console.log(response);
 					frm.set_value("holiday_list", response);
 					frm.refresh_field("holiday_list");
 					if (debounceTimeout) {
@@ -251,11 +215,15 @@ function fetch_sales_person_common(frm, method, detailsKey, tableName, childData
 	let dialog = new frappe.ui.form.MultiSelectDialog({
 		doctype: "Sales Person",
 		target: frm,
+		allow_child_item_selection: 1,
+		child_fieldname: "custom_location_list",
+		child_columns: ["location_type","location_name"],
 		setters: {
 			custom_employee_designation: frm.doc.designation_for_distribution,
 		},
 		primary_action_label: "Set Sales Persons",
 		action(selections) {
+			console.log(selections);
 			let selected_sales_persons = selections.map(selection => selection);
 
 			frappe.call({

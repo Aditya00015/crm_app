@@ -10,43 +10,16 @@ import json
 
 class TargetDistribution(Document):
 
-    @frappe.whitelist()
-    def get_area_allocated_for_sales_person(self):
-        sales_person_name = self.get_logged_in_details()[0]["name"]
-        area_allocation_record = frappe.get_list(
-            "Area Allocation",
-            filters={"sales_person": sales_person_name},
-            fields=["*"],
-        )
-        fields_to_extract = [
-            "country",
-            "country_zone",
-            "state",
-            "state_zone",
-            "district",
-            "district_zone",
-            "area",
-            "area_zone",
-            "society",
-            "sub_society",
-            "street",
-        ]
-        output = {}
-        for field in fields_to_extract:
-            unique_values = list(
-                {record[field] for record in area_allocation_record if record[field]}
-            )
-            if unique_values:
-                output[field] = unique_values
-        print("output", output)
-        return output
+   
 
     @frappe.whitelist()
     def get_logged_in_details(self):
         if frappe.session.user == "Administrator":
+            name_list = []
+            name_list.append({"name": "Administrator"})
             self.sales_person = "Sales Team"
             self.designation = "Administrator"
-            return
+            return name_list
         else:
             employee_record = frappe.get_list(
                 "Employee", filters={"user_id": frappe.session.user}, fields=["name"]

@@ -28,7 +28,6 @@
   {
    "fieldname": "location_id",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Location Id",
    "read_only": 1
   },
@@ -36,15 +35,13 @@
    "fieldname": "fieldname",
    "fieldtype": "Data",
    "hidden": 1,
-   "in_list_view": 1,
-   "label": "fieldname",
-   "read_only": 1
+   "label": "fieldname"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-10-04 16:52:33.433591",
+ "modified": "2024-10-08 16:23:51.687042",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Location List",
