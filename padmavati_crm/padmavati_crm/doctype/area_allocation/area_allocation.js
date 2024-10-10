@@ -182,9 +182,26 @@ frappe.ui.form.on("Area Allocation", {
 
         
     },
-    
+    country: function (frm) {
+        frm.set_query("country_zone", function () {
+        //   console.log("asdkasdm;");
+          return {
+            filters: {
+              country: frm.doc.country,
+            },
+          };
+        });
+      },
     
     country_zone(frm) {
+        frm.set_query("state", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                country_zone: frm.doc.country_zone,
+              },
+            };
+          });
         if (frm.doc.country_zone) {
             fetchRelatedData(frm, "country_zone", frm.doc.country_zone, "state", "get_related_data", "state_id")
                 .then(state => {
@@ -217,6 +234,14 @@ frappe.ui.form.on("Area Allocation", {
 
     state(frm) {
         if (frm.doc.state) {
+            frm.set_query("state_zone", function () {
+                // console.log("asdkasdm;");
+                return {
+                  filters: {
+                    state: frm.doc.state,
+                  },
+                };
+              });
             fetchRelatedData(frm, "state", frm.doc.state, "state_zone", "state_doc", "state_zone_id")
                 .then(stateZone => {
                     //console.log("Fetched State Zone:", stateZone);
@@ -273,6 +298,14 @@ frappe.ui.form.on("Area Allocation", {
     },
 
     state_zone: async function(frm) {
+        frm.set_query("district", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                state_zone: frm.doc.state_zone,
+              },
+            };
+          });
         if (frm.doc.state_zone && !bypassStateLogic && !skipStateLogic) {
             try {
                 const district = await fetchRelatedData(frm, "state_zone", frm.doc.state_zone, "district", "state_zone_doc", "district_id");
@@ -315,48 +348,15 @@ frappe.ui.form.on("Area Allocation", {
         }
     },
     district: async function(frm) {
-        if (frm.doc.district && !bypassStateLogic && !skipStateLogic) {
-            try {
-                const district_zone = await fetchRelatedData(frm, "district", frm.doc.district, "district_zone", "dist", "district_zone_id");
-                //console.log("Fetched District:", district_zone);
 
-                if (district_zone) {
-                    
-                    //console.log("Fetched District Zone:", district_zone);
-
-                    if (district_zone) {
-                        const area = await fetchRelatedData(frm, "district_zone", district_zone.district_zone_id, "area", "dist_zone", "area_id");
-                        //console.log("Fetched Area:", area);
-
-                        if (area) {
-                            const areaZone = await fetchRelatedData(frm, "area", area.area_id, "area_zone", "area_area", "area_zone_id");
-                            //console.log("Fetched Area Zone:", areaZone);
-
-                            if (areaZone) {
-                                const society = await fetchRelatedData(frm, "area_zone", areaZone.area_zone_id, "society", "area_area_zone", "society_id");
-                                //console.log("Fetched Society:", society);
-
-                                if (society) {
-                                    const societyZone = await fetchRelatedData(frm, "society", society.society_id, "sub_society", "society_so", "sub_society_id");
-                                    //console.log("Fetched Society Zone:", societyZone);
-                                    if (societyZone) {
-                                        const street = await fetchRelatedData(frm, "sub_society", societyZone.sub_society_id, "street", "sub_society_so", "street_id");
-                                        //console.log("Fetched Street:", street);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error("Error fetching state data:", err);
-                // frappe.msgprint(__('There was an error fetching the related state data.'));
-            }
-        } else {
-            bypassStateLogic = false;
-        }
-    },
-     district: async function(frm) {
+        frm.set_query("district_zone", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                district: frm.doc.district,
+              },
+            };
+          });
         if (frm.doc.district && !bypassStateLogic && !skipStateLogic) {
             try {
                 const district_zone = await fetchRelatedData(frm, "district", frm.doc.district, "district_zone", "dist", "district_zone_id");
@@ -399,6 +399,15 @@ frappe.ui.form.on("Area Allocation", {
         }
     },
     district_zone: async function(frm) {
+
+        frm.set_query("area", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                district_zone: frm.doc.district_zone,
+              },
+            };
+          });
         if (frm.doc.district_zone && !bypassStateLogic && !skipStateLogic) {
             try {
                 const area = await fetchRelatedData(frm, "district_zone", frm.doc.district_zone, "area", "dist_zone", "area_id");
@@ -436,6 +445,15 @@ frappe.ui.form.on("Area Allocation", {
         }
     },
     area: async function(frm) {
+        frm.set_query("area_zone", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                area: frm.doc.area,
+              },
+            };
+          });
+
         if (frm.doc.area && !bypassStateLogic && !skipStateLogic) {
             try {
                 const areaZone = await fetchRelatedData(frm, "area", frm.doc.area, "area_zone", "area_area", "area_zone_id");
@@ -469,6 +487,14 @@ frappe.ui.form.on("Area Allocation", {
         }
     },
     area_zone: async function(frm) {
+        frm.set_query("society", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                area_zone: frm.doc.area_zone,
+              },
+            };
+          });
         if (frm.doc.area_zone && !bypassStateLogic && !skipStateLogic) {
             try {
                 const society = await fetchRelatedData(frm, "area_zone", frm.doc.area_zone, "society", "area_area_zone", "society_id");
@@ -503,6 +529,14 @@ frappe.ui.form.on("Area Allocation", {
     },
 
     society: async function(frm) {
+        frm.set_query("society", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                society: frm.doc.society,
+              },
+            };
+          });
         if (frm.doc.society && !bypassStateLogic && !skipStateLogic) {
             try {
                 const sub_society = await fetchRelatedData(frm, "society", frm.doc.society, "sub_society", "society_so", "sub_society_id");
@@ -526,6 +560,14 @@ frappe.ui.form.on("Area Allocation", {
         }
     },
     sub_society: async function(frm) {
+        frm.set_query("street", function () {
+            // console.log("asdkasdm;");
+            return {
+              filters: {
+                sub_society: frm.doc.sub_society,
+              },
+            };
+          });
         if (frm.doc.sub_society && !bypassStateLogic && !skipStateLogic) {
             try {
                 const sub_society = await fetchRelatedData(frm, "sub_society", frm.doc.sub_society, "street", "sub_society_so", "street_id");

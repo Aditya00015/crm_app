@@ -1,5 +1,5 @@
 import frappe
-from frappe.utils import getdate, add_to_date, get_first_day, get_last_day
+from frappe.utils import getdate, get_first_day, get_last_day, add_to_date
 from datetime import timedelta
 
 
@@ -17,7 +17,7 @@ def get_quarter_dates(date):
     elif month in [7, 8, 9]:
         quarter_start = f"{year}-07-01"
         quarter_end = f"{year}-09-30"
-    else:  # month in [10, 11, 12]
+    else:
         quarter_start = f"{year}-10-01"
         quarter_end = f"{year}-12-31"
 
@@ -25,7 +25,9 @@ def get_quarter_dates(date):
 
 
 def execute(filters=None):
+    # Get current date and week/month/quarter/year information
     today = getdate()
+    today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
     week_start = today - timedelta(days=today.weekday())  # Start of this week
@@ -35,17 +37,21 @@ def execute(filters=None):
     year_end = f"{today.year}-12-31"
 
     date_filter = filters.get("date") if filters else "Daily"
-    sales_person = filters.get("sales_person") if filters else None
+    selected_sales_person = filters.get("sales_person") if filters else None
 
-    # Define columns based on the date filter
+    total_lead_target = 0
+    total_target_archieved = 0
+
+    sales_persons = frappe.get_list("Sales Person", fields=["name", "is_group"])
+    sales_person_data = {person["name"]: person["is_group"] for person in sales_persons}
+
     if date_filter == "This Week":
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Sales Person",
             },
             {
                 "label": "Week Start Date",
@@ -62,79 +68,99 @@ def execute(filters=None):
             {
                 "label": "Item Group",
                 "fieldname": "item_group",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Item Group",
+            },
+            {
+                "label": "Brand",
+                "fieldname": "brand",
+                "fieldtype": "Data",
+                "width": 150,
             },
             {
                 "label": "UOM",
                 "fieldname": "uom",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "UOM",
             },
             {
-                "label": "Target",
+                "label": "Lead Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Target Achieved",
+                "label": "Lead Target Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
             },
         ]
 
-        sql_query = """
-            SELECT
-                sp.name AS sales_person_name,
-                cl.week_start AS week_start,
-                cl.week_end AS week_end,
-                cl.item_group AS item_group,
-                cl.uom AS uom,
-                cl.target AS target,
-                IFNULL(SUM(
-                    CASE 
-                        WHEN so_item.uom = cl.uom THEN so_item.qty
-                        ELSE so_item.qty / COALESCE((
-                            SELECT conversion_factor 
-                            FROM `tabUOM Conversion Detail`
-                            WHERE parent = so_item.item_code AND uom = cl.uom
-                        ), 1)
-                    END
-                ), 0) AS target_achieved
-            FROM
-                `tabSales Person` sp
-            JOIN
-                `tabWeekly Item Target Table` cl ON sp.name = cl.parent
-            LEFT JOIN
-                `tabSales Order` so ON DATE(so.creation) BETWEEN %s AND %s
-            LEFT JOIN
-                `tabSales Order Item` so_item ON so.name = so_item.parent
-            LEFT JOIN
-                `tabSales Team` st ON so.name = st.parent
-            LEFT JOIN
-                `tabItem` item ON so_item.item_code = item.name
-            WHERE
-                st.sales_person = sp.name
-                AND cl.item_group = item.item_group
-                AND cl.week_start BETWEEN %s AND %s
-                AND cl.week_end BETWEEN %s AND %s
-            GROUP BY
-                sp.name, cl.week_start, cl.week_end, cl.item_group, cl.uom
-        """
-        params = (week_start, week_end, week_start, week_end, week_start, week_end)
+        if selected_sales_person:
+            if sales_person_data.get(selected_sales_person):
+                sales_person_names = [
+                    selected_sales_person
+                ] + get_all_child_sales_persons(selected_sales_person)
+            else:
+
+                sales_person_names = [selected_sales_person]
+        else:
+
+            sales_person_names = list(sales_person_data.keys())
+
+        data = frappe.get_all(
+            "Weekly Item Target Table",
+            filters={
+                "week_start": ["<=", week_end],
+                "week_end": [">=", week_start],
+                "parent": ["in", sales_person_names],  # Filter by sales person name
+            },
+            fields=[
+                "parent as sales_person_name",
+                "week_start",
+                "week_end",
+                "target",
+                "item_group",
+                "brand",
+                "uom",
+            ],
+        )
+
+        for row in data:
+            row["target_achieved"] = frappe.db.count(
+                "Lead",
+                {
+                    "custom_sales_person": row["sales_person_name"],
+                    "creation": [
+                        "between",
+                        [row["week_start"], row["week_end"]],
+                    ],
+                },
+            )
+
+            total_lead_target += row.get("target", 0)
+            total_target_archieved += row.get("target_achieved", 0)
+
+        if len(data) > 1:
+            total_row = {
+                "sales_person_name": "<b>Total Lead Target</b>",
+                "quarter_start_date": "",
+                "quarter_end_date": "",
+                "target": f"{total_lead_target}",
+                "target_achieved": f"{total_target_archieved}",
+            }
+
+            # Append the total row to the data
+            data.append(total_row)
 
     elif date_filter == "This Month":
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Sales Person",
             },
             {
                 "label": "Month Start Date",
@@ -151,84 +177,96 @@ def execute(filters=None):
             {
                 "label": "Item Group",
                 "fieldname": "item_group",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Item Group",
+            },
+            {
+                "label": "Brand",
+                "fieldname": "brand",
+                "fieldtype": "Data",
+                "width": 150,
             },
             {
                 "label": "UOM",
                 "fieldname": "uom",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "UOM",
             },
             {
-                "label": "Target",
+                "label": "Lead Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Target Achieved",
+                "label": "Lead Target Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
             },
         ]
 
-        sql_query = """
-					SELECT
-			sp.name AS sales_person_name,
-			cl.month_start_date AS month_start,
-			cl.month_end_date AS month_end,
-			cl.item_group AS item_group,
-			cl.uom AS uom,
-			cl.target AS target,
-			IFNULL(SUM(
-				CASE 
-					WHEN so_item.uom = cl.uom THEN so_item.qty
-					ELSE so_item.qty / COALESCE((
-						SELECT conversion_factor 
-						FROM `tabUOM Conversion Detail`
-						WHERE parent = so_item.item_code AND uom = cl.uom
-					), 1)
-				END
-			), 0) AS target_achieved
-		FROM
-			`tabSales Person` sp
-		JOIN
-			`tabMonthly Item Target Table` cl ON sp.name = cl.parent
-		LEFT JOIN
-			`tabSales Order` so ON DATE(so.creation) BETWEEN %s AND %s
-		LEFT JOIN
-			`tabSales Order Item` so_item ON so.name = so_item.parent
-		LEFT JOIN
-			`tabSales Team` st ON so.name = st.parent
-		LEFT JOIN
-			`tabItem` item ON so_item.item_code = item.name
-		WHERE
-			st.sales_person = sp.name
-			AND cl.item_group = item.item_group
-			AND cl.month_start_date <= %s
-			AND cl.month_end_date >= %s
-		GROUP BY
-			sp.name, cl.month_start_date, cl.month_end_date, cl.item_group, cl.uom
-        """
-        params = (
-            first_day_of_month,
-            last_day_of_month,
-            last_day_of_month,
-            first_day_of_month,
+        if selected_sales_person:
+            if sales_person_data.get(selected_sales_person):
+                sales_person_names = [
+                    selected_sales_person
+                ] + get_all_child_sales_persons(selected_sales_person)
+            else:
+
+                sales_person_names = [selected_sales_person]
+        else:
+
+            sales_person_names = list(sales_person_data.keys())
+
+        data = frappe.get_all(
+            "Monthly Item Target Table",
+            filters={
+                "month_start": ["<=", last_day_of_month],
+                "month_end": [">=", first_day_of_month],
+                "parent": ["in", sales_person_names],
+            },
+            fields=[
+                "parent as sales_person_name",
+                "month_start",
+                "month_end",
+                "target",
+                "item_group",
+                "brand",
+                "uom",
+            ],
         )
+
+        for row in data:
+            row["target_achieved"] = frappe.db.count(
+                "Lead",
+                {
+                    "custom_sales_person": row["sales_person_name"],
+                    "creation": ["between", [row["month_start"], row["month_end"]]],
+                },
+            )
+
+            total_lead_target += row.get("target", 0)
+            total_target_archieved += row.get("target_achieved", 0)
+
+        if len(data) > 1:
+            total_row = {
+                "sales_person_name": "<b>Total Lead Target</b>",
+                "quarter_start_date": "",
+                "quarter_end_date": "",
+                "target": f"{total_lead_target}",
+                "target_achieved": f"{total_target_archieved}",
+            }
+
+            # Append the total row to the data
+            data.append(total_row)
 
     elif date_filter == "This Quarter":
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Sales Person",
             },
             {
                 "label": "Quarter Start Date",
@@ -245,262 +283,345 @@ def execute(filters=None):
             {
                 "label": "Item Group",
                 "fieldname": "item_group",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Item Group",
+            },
+            {
+                "label": "Brand",
+                "fieldname": "brand",
+                "fieldtype": "Data",
+                "width": 150,
             },
             {
                 "label": "UOM",
                 "fieldname": "uom",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "UOM",
             },
             {
-                "label": "Target",
+                "label": "Lead Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Target Achieved",
+                "label": "Lead Target Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
             },
         ]
 
-        sql_query = """
-           SELECT
-				sp.name AS sales_person_name,
-				cl.quarter_start_date AS quarter_start_date,
-				cl.quarter_end_date AS quarter_end_date,
-				cl.uom AS uom,
-				cl.target AS target,
-				IFNULL(SUM(
-					CASE 
-						WHEN so_item.uom = cl.uom THEN so_item.qty
-						ELSE so_item.qty / COALESCE((
-							SELECT conversion_factor 
-							FROM `tabUOM Conversion Detail`
-							WHERE parent = so_item.item_code AND uom = cl.uom
-						), 1)
-					END
-				), 0) AS target_achieved
-			FROM
-				`tabSales Person` sp
-			JOIN
-				`tabQuarterly Item Target Table` cl ON sp.name = cl.parent
-			LEFT JOIN
-				`tabSales Order` so ON DATE(so.creation) BETWEEN %s AND %s
-			LEFT JOIN
-				`tabSales Order Item` so_item ON so.name = so_item.parent
-			LEFT JOIN
-				`tabSales Team` st ON so.name = st.parent
-			LEFT JOIN
-				`tabItem` item ON so_item.item_code = item.name
-			WHERE
-				st.sales_person = sp.name
-				AND cl.item_group = item.item_group
-				AND cl.quarter_start_date <= %s
-				AND cl.quarter_end_date >= %s
-			GROUP BY
-				sp.name, cl.quarter_start_date, cl.quarter_end_date, cl.item_group, cl.uom
-        """
-        params = (
-            quarter_start,  # %s for the start date of the quarter
-            quarter_end,  # %s for the end date of the quarter
-            quarter_end,  # %s for the comparison with quarter_end_date
-            quarter_start,  # %s for the comparison with quarter_start_date
+        if selected_sales_person:
+            if sales_person_data.get(selected_sales_person):
+                sales_person_names = [
+                    selected_sales_person
+                ] + get_all_child_sales_persons(selected_sales_person)
+            else:
+
+                sales_person_names = [selected_sales_person]
+        else:
+
+            sales_person_names = list(sales_person_data.keys())
+
+        data = frappe.get_all(
+            "Quarterly Item Target Table",
+            filters={
+                "quarter_start_date": ["<=", quarter_end],
+                "quarter_end_date": [">=", quarter_start],
+                "parent": ["in", sales_person_names],
+            },
+            fields=[
+                "parent as sales_person_name",
+                "quarter_start_date",
+                "quarter_end_date",
+                "target",
+                "item_group",
+                "brand",
+                "uom",
+            ],
         )
+
+        for row in data:
+            row["target_achieved"] = frappe.db.count(
+                "Lead",
+                {
+                    "custom_sales_person": row["sales_person_name"],
+                    "creation": [
+                        "between",
+                        [row["quarter_start_date"], row["quarter_end_date"]],
+                    ],
+                },
+            )
+
+            total_lead_target += row.get("target", 0)
+            total_target_archieved += row.get("target_achieved", 0)
+
+        if len(data) > 1:
+            total_row = {
+                "sales_person_name": "<b>Total Lead Target</b>",
+                "quarter_start_date": "",
+                "quarter_end_date": "",
+                "target": f"{total_lead_target}",
+                "target_achieved": f"{total_target_archieved}",
+            }
+
+            # Append the total row to the data
+            data.append(total_row)
 
     elif date_filter == "This Year":
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Sales Person",
             },
             {
-                "label": "Year Start Date",
-                "fieldname": "year_start_date",
+                "label": "Quarter Start Date",
+                "fieldname": "quarter_start_date",
                 "fieldtype": "Date",
                 "width": 150,
             },
             {
-                "label": "Year End Date",
-                "fieldname": "year_end_date",
+                "label": "Quarter End Date",
+                "fieldname": "quarter_end_date",
                 "fieldtype": "Date",
                 "width": 150,
             },
             {
                 "label": "Item Group",
                 "fieldname": "item_group",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Item Group",
+            },
+            {
+                "label": "Brand",
+                "fieldname": "brand",
+                "fieldtype": "Data",
+                "width": 150,
             },
             {
                 "label": "UOM",
                 "fieldname": "uom",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "UOM",
             },
             {
-                "label": "Target",
+                "label": "Lead Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Target Achieved",
+                "label": "Lead Target Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
             },
         ]
 
-        sql_query = """
-            SELECT
-				sp.name AS sales_person_name,
-				cl.year_start_date AS year_start_date,
-				cl.year_end_date AS year_end_date,
-				cl.item_group AS item_group,
-				cl.uom AS uom,
-				cl.target AS target,
-				IFNULL(SUM(
-					CASE 
-						WHEN so_item.uom = cl.uom THEN so_item.qty
-						ELSE so_item.qty / COALESCE((
-							SELECT conversion_factor 
-							FROM `tabUOM Conversion Detail`
-							WHERE parent = so_item.item_code AND uom = cl.uom
-						), 1)
-					END
-				), 0) AS target_achieved
-			FROM
-				`tabSales Person` sp
-			JOIN
-				`tabYearly Item Target Table` cl ON sp.name = cl.parent
-			LEFT JOIN
-				`tabSales Order` so ON DATE(so.creation) BETWEEN %s AND %s
-			LEFT JOIN
-				`tabSales Order Item` so_item ON so.name = so_item.parent
-			LEFT JOIN
-				`tabSales Team` st ON so.name = st.parent
-			LEFT JOIN
-				`tabItem` item ON so_item.item_code = item.name
-			WHERE
-				st.sales_person = sp.name
-				AND cl.item_group = item.item_group
-				AND cl.year_start_date <= %s
-				AND cl.year_end_date >= %s
-			GROUP BY
-				sp.name, cl.year_start_date, cl.year_end_date, cl.item_group, cl.uom
+        if selected_sales_person:
+            if sales_person_data.get(selected_sales_person):
+                sales_person_names = [
+                    selected_sales_person
+                ] + get_all_child_sales_persons(selected_sales_person)
+            else:
 
-        """
-        params = (
-            year_start,  # %s for the start date of the year
-            year_end,  # %s for the end date of the year
-            year_start,  # %s for the comparison with year_start_date
-            year_end,  # %s for the comparison with year_end_date
+                sales_person_names = [selected_sales_person]
+        else:
+
+            sales_person_names = list(sales_person_data.keys())
+
+        print("Filtered Sales Person Names:", sales_person_names)
+
+        data = frappe.get_all(
+            "Quarterly Item Target Table",
+            filters={
+                "quarter_start_date": ["<=", year_end],
+                "quarter_end_date": [">=", year_start],
+                "parent": ["in", sales_person_names],
+            },
+            fields=[
+                "parent as sales_person_name",
+                "quarter_start_date",
+                "quarter_end_date",
+                "target",
+                 "item_group",
+                "brand",
+                "uom",
+            ],
         )
 
-    else:  # Handle Daily or other filters
+        total_lead_target = 0
+        total_target_archieved = 0
+
+        for row in data:
+            row["target_achieved"] = frappe.db.count(
+                "Lead",
+                {
+                    "custom_sales_person": row["sales_person_name"],
+                    "creation": [
+                        "between",
+                        [row["quarter_start_date"], row["quarter_end_date"]],
+                    ],
+                },
+            )
+            # Sum the lead targets
+            total_lead_target += row.get("target", 0)
+            total_target_archieved += row.get("target_achieved", 0)
+
+        # Add a final row for the total lead target
+        total_row = {
+            "sales_person_name": "<b>Total Lead Target</b>",
+            "quarter_start_date": "",
+            "quarter_end_date": "",
+            "target": f"{total_lead_target}",
+            "target_achieved": f"{total_target_archieved}",
+        }
+
+        # Append the total row to the data
+        data.append(total_row)
+
+    else:
+
+        start_of_day = f"{today_str} 00:00:00"
+        end_of_day = f"{today_str} 23:59:59"
+
+        print("start_of_day", start_of_day)
+        print("end_of_day", end_of_day)
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Sales Person",
             },
             {"label": "Date", "fieldname": "date", "fieldtype": "Date", "width": 150},
             {
                 "label": "Item Group",
                 "fieldname": "item_group",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "Item Group",
+            },
+            {
+                "label": "Brand",
+                "fieldname": "brand",
+                "fieldtype": "Data",
+                "width": 150,
             },
             {
                 "label": "UOM",
                 "fieldname": "uom",
-                "fieldtype": "Link",
+                "fieldtype": "Data",
                 "width": 150,
-                "options": "UOM",
             },
             {
-                "label": "Target",
+                "label": "Lead Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Target Achieved",
+                "label": "Lead Target Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
             },
         ]
 
-        sql_query = """
-            SELECT
-                sp.name AS sales_person_name,
-                cl.date AS date,
-                cl.item_group AS item_group,
-                cl.uom AS uom,
-                cl.target AS target,
-                IFNULL(SUM(
-                    CASE 
-                        WHEN so_item.uom = cl.uom THEN so_item.qty
-                        ELSE so_item.qty / COALESCE((
-                            SELECT conversion_factor 
-                            FROM `tabUOM Conversion Detail`
-                            WHERE parent = so_item.item_code AND uom = cl.uom
-                        ), 1)
-                    END
-                ), 0) AS target_achieved
-            FROM
-                `tabSales Person` sp
-            JOIN
-                `tabDaily Item Group Target` cl ON sp.name = cl.parent
-            LEFT JOIN
-                `tabSales Order` so ON DATE(so.creation) = %s
-            LEFT JOIN
-                `tabSales Order Item` so_item ON so.name = so_item.parent
-            LEFT JOIN
-                `tabSales Team` st ON so.name = st.parent
-            LEFT JOIN
-                `tabItem` item ON so_item.item_code = item.name
-            WHERE
-                st.sales_person = sp.name
-                AND cl.item_group = item.item_group
-                AND cl.date = %s
-            GROUP BY
-                sp.name, cl.date, cl.item_group, cl.uom
-        """
-        params = (today, today)
+        if selected_sales_person:
+            if sales_person_data.get(selected_sales_person):
+                sales_person_names = [
+                    selected_sales_person
+                ] + get_all_child_sales_persons(selected_sales_person)
+            else:
 
-    if sales_person:
-        sql_query += " AND sp.name = %s"
-        params += (sales_person,)
+                sales_person_names = [selected_sales_person]
+        else:
 
-    data = frappe.db.sql(sql_query, params, as_dict=True)
+            sales_person_names = list(sales_person_data.keys())
 
+        print("Filtered Sales Person Names:", sales_person_names)
+
+        data = frappe.get_all(
+            "Daily Item Group Target",
+            filters={
+                "parent": ["in", sales_person_names],
+                "date": ["<=", today_str],  # 'from' date should be on or before today
+                "to_date": [">=", today_str],  # 'to' date should be on or after today
+            },
+            fields=[
+                "parent as sales_person_name",
+                "date",
+                "to_date",
+                "target",
+                "item_group",
+                "brand",
+                "uom",
+            ],
+        )
+
+        print("data", data)
+
+        for row in data:
+            row["target_achieved"] = frappe.db.count(
+                "Lead",
+                {
+                    "custom_sales_person": row["sales_person_name"],
+                    "creation": [
+                        "between",
+                        [start_of_day, end_of_day],
+                    ],
+                },
+            )
+            row["date"] = today_str
+            print("TAGET \n\n\n\n\n\n\n", row.get("target", 0))
+
+            total_lead_target += row.get("target", 0)
+            total_target_archieved += row.get("target_achieved", 0)
+
+        if len(data) > 1:
+            total_row = {
+                "sales_person_name": "<b>Total Lead Target</b>",
+                "quarter_start_date": "",
+                "quarter_end_date": "",
+                "target": f"{total_lead_target}",
+                "target_achieved": f"{total_target_archieved}",
+            }
+
+            # Append the total row to the data
+            data.append(total_row)
+
+    # Apply formatting for target achieved
     for row in data:
         allocated_target = float(row.get("target", 0))
         target_achieved = float(row.get("target_achieved", 0))
 
-        # Conditional formatting for Target Achieved with HTML
         if allocated_target <= target_achieved:
-            row["target_achieved"] = (
-                f'<p style="color: green;">{target_achieved:.2f}</p>'
-            )
+            row["target_achieved"] = f'<p style="color: green;">{target_achieved}</p>'
         else:
-            row["target_achieved"] = f'<p style="color: red;">{target_achieved:.2f}</p>'
+            row["target_achieved"] = f'<p style="color: red;">{target_achieved}</p>'
 
     return columns, data
+
+
+def get_all_child_sales_persons(parent_name):
+    """Recursive function to get all child sales persons for a given parent."""
+    # Fetch direct children of the parent
+    child_sales_persons = frappe.get_list(
+        "Sales Person",
+        filters={
+            "parent_sales_person": parent_name
+        },  # Assuming 'parent_sales_person' links to the parent
+        fields=["name"],
+    )
+
+    # Initialize a list with the direct children
+    all_children = [child["name"] for child in child_sales_persons]
+
+    # Recursively get children of each child
+    for child in child_sales_persons:
+        all_children.extend(get_all_child_sales_persons(child["name"]))
+
+    return all_children
