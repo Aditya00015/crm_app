@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-09-19 13:16:31.004418",
+ "modified": "2024-10-10 17:15:52.272973",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Item Group Target Vs Achieved",
@@ -27,6 +27,9 @@
   },
   {
    "role": "Sales Master Manager"
+  },
+  {
+   "role": "Area Sales Manager"
   }
  ]
 }

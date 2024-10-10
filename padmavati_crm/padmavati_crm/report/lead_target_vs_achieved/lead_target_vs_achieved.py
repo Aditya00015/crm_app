@@ -25,13 +25,12 @@ def get_quarter_dates(date):
 
 
 def execute(filters=None):
-    # Get current date and week/month/quarter/year information
     today = getdate()
     today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
-    week_start = today - timedelta(days=today.weekday())  # Start of this week
-    week_end = week_start + timedelta(days=6)  # End of this week
+    # week_start = today - timedelta(days=today.weekday())  
+    # week_end = week_start + timedelta(days=6)  
     quarter_start, quarter_end = get_quarter_dates(today)
     year_start = f"{today.year}-01-01"
     year_end = f"{today.year}-12-31"
@@ -47,6 +46,8 @@ def execute(filters=None):
         person["name"]: person["is_group"] for person in sales_persons
     }
 
+    # print("week_end",week_end)
+    # print("week_start",week_start)
     if date_filter == "This Week":
         columns = [
             {
@@ -81,8 +82,8 @@ def execute(filters=None):
             },
         ]
 
-        print("week_end",week_end)
-        print("week_start",week_start)
+        today_str = frappe.utils.today()
+
 
         if selected_sales_person:
             if sales_person_data.get(
@@ -101,8 +102,8 @@ def execute(filters=None):
         data = frappe.get_all(
             "Weekly Lead Target",
             filters={
-                "week_start": ["<=", week_end],
-                "week_end": [">=", week_start],
+                "week_start": ["<=", today_str],
+                "week_end": [">=", today_str],
                 "parent": ["in",sales_person_names],  # Filter by sales person name
             },
             fields=["parent as sales_person_name", "week_start", "week_end", "target"],
@@ -182,12 +183,13 @@ def execute(filters=None):
         else:
             
             sales_person_names = list(sales_person_data.keys())
+            
 
         data = frappe.get_all(
             "Monthly Lead Target",
             filters={
-                "month_start": ["<=", last_day_of_month],
-                "month_end": [">=", first_day_of_month],
+                "month_start": ["=", first_day_of_month ],
+                "month_end": ["=", last_day_of_month],
                 "parent": ["in",sales_person_names],
             },
             fields=[
@@ -273,8 +275,8 @@ def execute(filters=None):
         data = frappe.get_all(
             "Quarterly Lead Target",
             filters={
-                "quarter_start_date": ["<=", quarter_end],
-                "quarter_end_date": [">=", quarter_start],
+                "quarter_start_date": ["=", quarter_start],
+                "quarter_end_date": ["=", quarter_end ],
                 "parent": ["in" , sales_person_names],
             },
             fields=[
