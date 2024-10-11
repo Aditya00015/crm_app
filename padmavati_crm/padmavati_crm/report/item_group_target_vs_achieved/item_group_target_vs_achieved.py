@@ -25,13 +25,12 @@ def get_quarter_dates(date):
 
 
 def execute(filters=None):
-    # Get current date and week/month/quarter/year information
     today = getdate()
     today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
-    week_start = today - timedelta(days=today.weekday())  # Start of this week
-    week_end = week_start + timedelta(days=6)  # End of this week
+    week_start = today - timedelta(days=today.weekday())
+    week_end = week_start + timedelta(days=6)
     quarter_start, quarter_end = get_quarter_dates(today)
     year_start = f"{today.year}-01-01"
     year_end = f"{today.year}-12-31"
@@ -42,7 +41,9 @@ def execute(filters=None):
     total_lead_target = 0
     total_target_archieved = 0
 
-    sales_persons = frappe.get_list("Sales Person",filters={"enabled": 1}, fields=["name", "is_group"])
+    sales_persons = frappe.get_list(
+        "Sales Person", filters={"enabled": 1}, fields=["name", "is_group"]
+    )
     sales_person_data = {person["name"]: person["is_group"] for person in sales_persons}
 
     if date_filter == "This Week":
@@ -381,70 +382,28 @@ def execute(filters=None):
 
     elif date_filter == "This Year":
         columns = [
-            {
-                "label": "Sales Person Name",
-                "fieldname": "sales_person_name",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Quarter Start Date",
-                "fieldname": "quarter_start_date",
-                "fieldtype": "Date",
-                "width": 150,
-            },
-            {
-                "label": "Quarter End Date",
-                "fieldname": "quarter_end_date",
-                "fieldtype": "Date",
-                "width": 150,
-            },
-            {
-                "label": "Item Group",
-                "fieldname": "item_group",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Brand",
-                "fieldname": "brand",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "UOM",
-                "fieldname": "uom",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Lead Target",
-                "fieldname": "target",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Lead Target Achieved",
-                "fieldname": "target_achieved",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-        ]
+                {"label": "Sales Person Name", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
+                {"label": "Quarter Start Date", "fieldname": "quarter_start_date", "fieldtype": "Date", "width": 150},
+                {"label": "Quarter End Date", "fieldname": "quarter_end_date", "fieldtype": "Date", "width": 150},
+                {"label": "Item Group", "fieldname": "item_group", "fieldtype": "Data", "width": 150},
+                {"label": "Brand", "fieldname": "brand", "fieldtype": "Data", "width": 150},
+                {"label": "UOM", "fieldname": "uom", "fieldtype": "Data", "width": 150},
+                {"label": "Lead Target", "fieldname": "target", "fieldtype": "Data", "width": 150},
+                {"label": "Lead Target Achieved", "fieldname": "target_achieved", "fieldtype": "Data", "width": 150},
+            ]
 
+            # Determine the sales persons to include
         if selected_sales_person:
             if sales_person_data.get(selected_sales_person):
-                sales_person_names = [
-                    selected_sales_person
-                ] + get_all_child_sales_persons(selected_sales_person)
+                sales_person_names = [selected_sales_person] + get_all_child_sales_persons(selected_sales_person)
             else:
-
                 sales_person_names = [selected_sales_person]
         else:
-
             sales_person_names = list(sales_person_data.keys())
 
         print("Filtered Sales Person Names:", sales_person_names)
 
+        # Fetch target data for sales persons
         data = frappe.get_all(
             "Quarterly Item Target Table",
             filters={
@@ -463,35 +422,130 @@ def execute(filters=None):
             ],
         )
 
+        # Fetch sales orders created in the specified year
+        sales_orders = frappe.get_all(
+            "Sales Order",
+            filters={
+                "creation": ["between", [year_start, year_end]],
+            },
+            fields=["name", "owner", "creation"],
+        )
+
+        print("Sales Orders:", sales_orders)
+
+        result_data = []
         total_lead_target = 0
-        total_target_archieved = 0
+        total_target_achieved = 0
 
-        for row in data:
-            row["target_achieved"] = frappe.db.count(
-                "Lead",
-                {
-                    "custom_sales_person": row["sales_person_name"],
-                    "creation": [
-                        "between",
-                        [row["quarter_start_date"], row["quarter_end_date"]],
-                    ],
-                },
-            )
-            # Sum the lead targets
-            total_lead_target += row.get("target", 0)
-            total_target_archieved += row.get("target_achieved", 0)
+        # Process each sales person
+        for sales_person_name in sales_person_names:
+            person_data = [d for d in data if d["sales_person_name"] == sales_person_name]
 
-        # Add a final row for the total lead target
-        total_row = {
-            "sales_person_name": "<b>Total Lead Target</b>",
-            "quarter_start_date": "",
-            "quarter_end_date": "",
-            "target": f"{total_lead_target}",
-            "target_achieved": f"{total_target_archieved}",
-        }
+            if not person_data:
+                row = {
+                    "sales_person_name": sales_person_name,
+                    "target": 0,
+                    "target_achieved": 0,
+                    "item_group": "",
+                    "brand": "",
+                    "uom": ""
+                }
+                result_data.append(row)
+            else:
+                for person in person_data:
+                    row = {
+                        "sales_person_name": person["sales_person_name"],
+                        "quarter_start_date": person["quarter_start_date"],
+                        "quarter_end_date": person["quarter_end_date"],
+                        "target": person["target"],
+                        "target_achieved": 0,
+                        "item_group": person["item_group"],
+                        "brand": person["brand"],
+                        "uom": person["uom"],
+                    }
 
-        # Append the total row to the data
-        data.append(total_row)
+                    # Calculate target achieved from sales orders
+                    for order in sales_orders:
+                        sales_team_entries = frappe.get_all(
+                            "Sales Team",
+                            filters={"parent": order["name"]},  
+                            fields=["sales_person"] 
+                        )
+
+                        for sales_team_entry in sales_team_entries:
+                            if sales_team_entry["sales_person"] == sales_person_name:
+                                has_sales_order = True  # Mark that this salesperson has sales orders
+                                
+                                # Fetch all items in the sales order that match the salesperson
+                                sales_order_items = frappe.get_all(
+                                    "Sales Order Item",
+                                    filters={"parent": order["name"]},
+                                    fields=["qty", "uom", "brand", "item_group", "item_code","stock_qty"]
+                                )
+
+                                for item in sales_order_items:
+                                    if (item["item_group"] == person["item_group"] and
+                                        item["brand"] == person["brand"]):
+                                        
+                                        # Check UOMs
+                                        if item["uom"] == person["uom"]:
+                                            # If UOMs match, use the quantity directly
+                                            total_qty = item["qty"]
+                                        else:
+                                            if person["uom"] == "Nos" and item["uom"] == "Box":
+                                                # Use stock_qty directly from the Sales Order Item
+                                                total_qty = item["stock_qty"]  # Use stock_qty from Sales Order Item
+                                                print(f"Using stock_qty: {total_qty} for {item['item_code']}")
+                                            else:
+
+                                                # UOMs do not match, convert quantity using UOM conversion table
+                                                uom_conversion = frappe.get_all(
+                                                    "UOM Conversion Detail",
+                                                    filters={"parent": item["item_code"], "uom": person["uom"]},
+                                                    fields=["conversion_factor"]
+                                                )
+
+                                                print("uom_conversion",uom_conversion)
+
+                                                if uom_conversion:
+                                                    conversion_factor = uom_conversion[0]["conversion_factor"]
+                                                    total_qty = item["qty"] / conversion_factor
+                                                    print(f"Converting {item['qty']} {item['uom']} to {total_qty} {person['uom']} using conversion factor {conversion_factor}")
+                                                else:
+                                                    print(f"No conversion factor found for {item['uom']} to {person['uom']}")
+                                                    total_qty = 0
+
+                                        # Update target_achieved for this salesperson
+                                        row["target_achieved"] += total_qty
+                                        print(f"Updated target_achieved: {row['target_achieved']}")
+
+                    # If no sales orders were found for the salesperson, target_achieved remains 0
+                    if not has_sales_order:
+                        print(f"No sales orders found for {sales_person_name}. Setting target_achieved to 0.")
+
+                    # Ensure target_achieved does not exceed the target
+                    if row["target_achieved"] > row.get("target", 0):
+                        row["target_achieved"] = row["target_achieved"]
+                    # Append the row for this specific item_group, brand, uom combination
+                    data.append(row)
+
+                    # Accumulate the total targets
+                    total_lead_target += row.get("target", 0)
+                    total_target_archieved += row.get("target_achieved", 0)
+
+        # Add a total row if there is data
+        if result_data:
+            total_row = {
+                "sales_person_name": "<b>Total</b>",
+                "item_group": "",
+                "brand": "",
+                "uom": "",
+                "target": total_lead_target,
+                "target_achieved": total_target_achieved,
+            }
+            result_data.append(total_row)
+
+
 
     else:
 
@@ -552,16 +606,14 @@ def execute(filters=None):
 
             sales_person_names = list(sales_person_data.keys())
 
-        
-
         print("Filtered Sales Person Names:", sales_person_names)
 
         data = frappe.get_all(
             "Daily Item Group Target",
             filters={
                 "parent": ["in", sales_person_names],
-                "date": ["<=", today_str],  
-                "to_date": [">=", today_str],  
+                "date": ["<=", today_str],
+                "to_date": [">=", today_str],
             },
             fields=[
                 "parent as sales_person_name",
@@ -574,55 +626,23 @@ def execute(filters=None):
             ],
         )
 
-        print("data", data)
 
-       
-              
         sales_orders = frappe.get_all(
             "Sales Order",
             filters={
                 "creation": ["between", [start_of_day, end_of_day]],
             },
-            fields=["name", "owner", "creation"]
+            fields=["name", "owner", "creation"],
         )
 
-        print("sales_orders",sales_orders)
-
-        # for order in sales_orders:
-        #     sales_team_entries = frappe.get_all(
-        #         "Sales Team",
-        #         filters={
-        #             "parent": order["name"],  
-        #         },
-        #         fields=["sales_person"]  
-        #     )
-        #     print("sales_team_entries",sales_team_entries)
-
-
-
-            # # Print each Sales Person linked to the Sales Order
-            # for team_entry in sales_team_entries:
-            #     sales_person_name = team_entry["sales_person"]
-            #     print(f"Sales Order: {order['name']} - Sales Person: {sales_person_name}")
-
-
-
-
-        # Initialize totals for lead target and target achieved
-        total_lead_target = 0
-        total_target_achieved = 0
+        # total_lead_target = 0
+        # total_target_archieved = 0
 
         data = []
 
         for sales_person_name in sales_person_names:
-            row = {
-                "sales_person_name": sales_person_name,
-                "target": 0,  
-                "target_achieved": 0, 
-                
-                "date": today_str  
-            }
 
+            # Fetch the Daily Item Group Target for the salesperson
             person_data = frappe.get_all(
                 "Daily Item Group Target",
                 filters={
@@ -639,48 +659,105 @@ def execute(filters=None):
                 ],
             )
 
-            # If there is data for this sales person, populate the row fields
-            if person_data:
-                row.update(person_data[0])  
+            print("person_data", person_data)  # Debugging: Check if person_data is fetched correctly
 
+            # If there are multiple records for the salesperson, loop through them
+            if not person_data:
+                row = {
+                    "sales_person_name": sales_person_name,
+                    "target": 0,
+                    "target_achieved": 0,
+                    "date": today_str,
+                    "item_group": "",
+                    "brand": "",
+                    "uom": ""
+                }
+                data.append(row)
+            else:
+                for person in person_data:
+                    row = {
+                        "sales_person_name": person["sales_person_name"],
+                        "target": person["target"],
+                        "target_achieved": 0,  
+                        "date": today_str,
+                        "item_group": person["item_group"],
+                        "brand": person["brand"],
+                        "uom": person["uom"]
+                    }
 
-            # Loop through sales orders to find matching sales teams
-            for order in sales_orders:
-                # Fetch sales team entries for this order
-                sales_team_entries = frappe.get_all(
-                    "Sales Team",
-                    filters={"parent": order["name"]},  
-                    fields=["sales_person"] 
-                )
+                    # Flag to track if any sales orders are matched
+                    has_sales_order = False
 
-                # Check if the sales person is in the sales team for the order
-                for sales_team_entry in sales_team_entries:
-                    if sales_team_entry["sales_person"] == sales_person_name:
-
-                        # Fetch items from the Sales Order Item table
-                        sales_order_items = frappe.get_all(
-                            "Sales Order Item",
-                            filters={"parent": order["name"]},
-                            fields=["qty"]  # Get item quantity
+                    # Loop through all sales orders to calculate target achieved
+                    for order in sales_orders:
+                        sales_team_entries = frappe.get_all(
+                            "Sales Team",
+                            filters={"parent": order["name"]},  
+                            fields=["sales_person"] 
                         )
 
-                        # Sum quantities and update the target achieved
-                        total_qty = sum(item["qty"] for item in sales_order_items)
-                        row["target_achieved"] += total_qty
+                        for sales_team_entry in sales_team_entries:
+                            if sales_team_entry["sales_person"] == sales_person_name:
+                                has_sales_order = True  # Mark that this salesperson has sales orders
+                                
+                                # Fetch all items in the sales order that match the salesperson
+                                sales_order_items = frappe.get_all(
+                                    "Sales Order Item",
+                                    filters={"parent": order["name"]},
+                                    fields=["qty", "uom", "brand", "item_group", "item_code","stock_qty"]
+                                )
 
-            # Ensure target achieved doesn't exceed the target
-            if row["target_achieved"] > row.get("target", 0):
-                row["target_achieved"] = row.get("target", 0)
+                                for item in sales_order_items:
+                                    if (item["item_group"] == person["item_group"] and
+                                        item["brand"] == person["brand"]):
+                                        
+                                        # Check UOMs
+                                        if item["uom"] == person["uom"]:
+                                            # If UOMs match, use the quantity directly
+                                            total_qty = item["qty"]
+                                        else:
+                                            if person["uom"] == "Nos" and item["uom"] == "Box":
+                                                # Use stock_qty directly from the Sales Order Item
+                                                total_qty = item["stock_qty"]  # Use stock_qty from Sales Order Item
+                                                print(f"Using stock_qty: {total_qty} for {item['item_code']}")
+                                            else:
 
-            # Add the row to the data list
-            data.append(row)
+                                                # UOMs do not match, convert quantity using UOM conversion table
+                                                uom_conversion = frappe.get_all(
+                                                    "UOM Conversion Detail",
+                                                    filters={"parent": item["item_code"], "uom": person["uom"]},
+                                                    fields=["conversion_factor"]
+                                                )
 
-            # Update total lead target and target achieved
-            total_lead_target += row.get("target", 0)
-            total_target_achieved += row.get("target_achieved", 0)
+                                                print("uom_conversion",uom_conversion)
 
+                                                if uom_conversion:
+                                                    conversion_factor = uom_conversion[0]["conversion_factor"]
+                                                    total_qty = item["qty"] / conversion_factor
+                                                    print(f"Converting {item['qty']} {item['uom']} to {total_qty} {person['uom']} using conversion factor {conversion_factor}")
+                                                else:
+                                                    print(f"No conversion factor found for {item['uom']} to {person['uom']}")
+                                                    total_qty = 0
 
-        # Add a total row at the end of the data
+                                        # Update target_achieved for this salesperson
+                                        row["target_achieved"] += total_qty
+                                        print(f"Updated target_achieved: {row['target_achieved']}")
+
+                    # If no sales orders were found for the salesperson, target_achieved remains 0
+                    if not has_sales_order:
+                        print(f"No sales orders found for {sales_person_name}. Setting target_achieved to 0.")
+
+                    # Ensure target_achieved does not exceed the target
+                    if row["target_achieved"] > row.get("target", 0):
+                        row["target_achieved"] = row["target_achieved"]
+                    # Append the row for this specific item_group, brand, uom combination
+                    data.append(row)
+
+                    # Accumulate the total targets
+                    total_lead_target += row.get("target", 0)
+                    total_target_archieved += row.get("target_achieved", 0)
+
+        # Add a total row if there is data
         if data:
             total_row = {
                 "sales_person_name": "<b>Total</b>",
@@ -689,13 +766,11 @@ def execute(filters=None):
                 "brand": "",
                 "uom": "",
                 "target": f"{total_lead_target}",
-                "target_achieved": f"{total_target_achieved}",
+                "target_achieved": f"{total_target_archieved}",
             }
             data.append(total_row)
 
         print("Final data with total row:", data)
-
-
 
 
 
@@ -746,3 +821,27 @@ def get_all_child_sales_persons(parent_name):
         all_children.extend(get_all_child_sales_persons(child["name"]))
 
     return all_children
+
+
+
+def calculate_quantity(item, person):
+    if item["uom"] == person["uom"]:
+        return item["qty"]
+    elif person["uom"] == "Nos" and item["uom"] == "Box":
+        return item["stock_qty"]  # Use stock_qty from Sales Order Item
+    else:
+        # UOM conversion logic here
+        uom_conversion = frappe.get_all(
+            "UOM Conversion Detail",
+            filters={"parent": item["item_code"], "uom": person["uom"]},
+            fields=["conversion_factor"]
+        )
+
+        if uom_conversion:
+            conversion_factor = uom_conversion[0]["conversion_factor"]
+            total_qty = item["qty"] / conversion_factor
+            print(f"Converting {item['qty']} {item['uom']} to {total_qty} {person['uom']} using conversion factor {conversion_factor}")
+            return total_qty
+        else:
+            print(f"No conversion factor found for {item['uom']} to {person['uom']}")
+            return 0

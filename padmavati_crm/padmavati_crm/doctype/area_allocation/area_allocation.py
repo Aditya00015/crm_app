@@ -43,6 +43,8 @@ class AreaAllocation(Document):
             }
 
             for row in self.location_list:
+                if not row.fieldname or not row.location_id or not row.sales_person:
+                    continue
                 doctype = fieldname_doctype_map.get(row.fieldname)
                 if doctype:
                     existing_doc = frappe.db.exists(

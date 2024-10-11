@@ -19,7 +19,7 @@ frappe.query_reports["Area Allocation To Sales Person"] = {
             "fieldname": "designation",
             "label": __("Designation"),
             "fieldtype": "Link",
-            "options": "Designation",  // Assuming you have a doctype named Designation
+            "options": "Designation",  
             "default": "",
         },
         {

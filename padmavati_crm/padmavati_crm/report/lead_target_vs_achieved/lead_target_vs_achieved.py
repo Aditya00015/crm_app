@@ -29,6 +29,8 @@ def execute(filters=None):
     today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
+    from_date = filters.get("from_date")
+    to_date = filters.get("to_date")
     # week_start = today - timedelta(days=today.weekday())
     # week_end = week_start + timedelta(days=6)
     quarter_start, quarter_end = get_quarter_dates(today)
@@ -399,13 +401,20 @@ def execute(filters=None):
         # Append the total row to the data
         data.append(total_row)
 
-    else:  # Daily or other filters
-
-        start_of_day = f"{today_str} 00:00:00"
-        end_of_day = f"{today_str} 23:59:59"
+    else:  
+        # Checking if custom date range is provided
+        if from_date and to_date:
+            # Custom date range
+            start_of_day = f"{from_date} 00:00:00"
+            end_of_day = f"{to_date} 23:59:59"
+        else:
+            # "Today" case (default behavior)
+            start_of_day = f"{today_str} 00:00:00"
+            end_of_day = f"{today_str} 23:59:59"
 
         print("start_of_day", start_of_day)
         print("end_of_day", end_of_day)
+
         columns = [
             {
                 "label": "Sales Person Name",
@@ -428,32 +437,44 @@ def execute(filters=None):
             },
         ]
 
+        # Filter sales persons
         if selected_sales_person:
             if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-
                 sales_person_names = [selected_sales_person]
         else:
-
             sales_person_names = list(sales_person_data.keys())
 
         print("Filtered Sales Person Names:", sales_person_names)
 
-        data = frappe.get_all(
-            "Daily Lead Target",
-            filters={
-                "parent": ["in", sales_person_names],
-                "date": ["<=", today_str],  # 'from' date should be on or before today
-                "to": [">=", today_str],  # 'to' date should be on or after today
-            },
-            fields=["parent as sales_person_name", "date", "to", "target"],
-        )
+        # Adjusting filters for the 'Daily Lead Target' doctype based on the date range
+        if from_date and to_date:
+            # Custom date range filtering
+            data = frappe.get_all(
+                "Daily Lead Target",
+                filters={
+                    "parent": ["in", sales_person_names],
+                    "date": ["between", [from_date, to_date]],
+                },
+                fields=["parent as sales_person_name", "date", "to", "target"],
+            )
+        else:
+            # "Today" case filtering
+            data = frappe.get_all(
+                "Daily Lead Target",
+                filters={
+                    "parent": ["in", sales_person_names],
+                    "date": today_str,
+                },
+                fields=["parent as sales_person_name", "date", "to", "target"],
+            )
 
         print("data", data)
 
+        # Loop through data and calculate lead targets achieved
         for row in data:
             row["target_achieved"] = frappe.db.count(
                 "Lead",
@@ -465,12 +486,16 @@ def execute(filters=None):
                     ],
                 },
             )
-            row["date"] = today_str
+
+            # Use today_str for "Today" filter, else use the actual date for custom range
+            row["date"] = today_str if not (from_date and to_date) else row["date"]
+
             print("TAGET \n\n\n\n\n\n\n", row.get("target", 0))
 
             total_lead_target += row.get("target", 0)
             total_target_archieved += row.get("target_achieved", 0)
 
+        # Adding the total row if multiple sales persons are filtered
         if len(data) > 1:
             total_row = {
                 "sales_person_name": "<b>Total Lead Target</b>",
@@ -482,6 +507,8 @@ def execute(filters=None):
 
             # Append the total row to the data
             data.append(total_row)
+
+        # Data ready to be returned or rendered
 
     # Apply formatting for target achieved
     for row in data:
