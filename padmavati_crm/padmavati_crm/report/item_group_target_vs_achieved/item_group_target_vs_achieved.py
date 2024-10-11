@@ -42,7 +42,7 @@ def execute(filters=None):
     total_lead_target = 0
     total_target_archieved = 0
 
-    sales_persons = frappe.get_list("Sales Person", fields=["name", "is_group"])
+    sales_persons = frappe.get_list("Sales Person",filters={"enabled": 1}, fields=["name", "is_group"])
     sales_person_data = {person["name"]: person["is_group"] for person in sales_persons}
 
     if date_filter == "This Week":
@@ -527,13 +527,13 @@ def execute(filters=None):
                 "width": 150,
             },
             {
-                "label": "Lead Target",
+                "label": "Item Group Target",
                 "fieldname": "target",
                 "fieldtype": "Data",
                 "width": 150,
             },
             {
-                "label": "Lead Target Achieved",
+                "label": "Item Group Achieved",
                 "fieldname": "target_achieved",
                 "fieldtype": "Data",
                 "width": 150,
@@ -551,6 +551,8 @@ def execute(filters=None):
         else:
 
             sales_person_names = list(sales_person_data.keys())
+
+        
 
         print("Filtered Sales Person Names:", sales_person_names)
 
@@ -572,53 +574,130 @@ def execute(filters=None):
             ],
         )
 
-       
+        print("data", data)
 
+       
+              
         sales_orders = frappe.get_all(
             "Sales Order",
             filters={
                 "creation": ["between", [start_of_day, end_of_day]],
-                # "Sales Person (Sales Team)": ["=", "Area Sales Manager - Ahmedabad (GJ - 27)"]
             },
             fields=["name", "owner", "creation"]
         )
 
-        for order in sales_orders:
-            sales_team_entries = frappe.get_all(
-                "Sales Team",
-                filters={
-                    "parent": order["name"],  
-                },
-                fields=["sales_person"]  
-            )
-            print("sales_team_entries",sales_team_entries)
+        print("sales_orders",sales_orders)
 
-            # Print each Sales Person linked to the Sales Order
-            for team_entry in sales_team_entries:
-                sales_person_name = team_entry["sales_person"]
-                print(f"Sales Order: {order['name']} - Sales Person: {sales_person_name}")
-
-
-
-
-        
-
-
-
-
-        # for row in data:
-        #     row["target_achieved"] = frappe.db.count(
-        #         "Lead",
-        #         {
-        #             "custom_sales_person": row["sales_person_name"],
-        #             "creation": [
-        #                 "between",
-        #                 [start_of_day, end_of_day],
-        #             ],
+        # for order in sales_orders:
+        #     sales_team_entries = frappe.get_all(
+        #         "Sales Team",
+        #         filters={
+        #             "parent": order["name"],  
         #         },
+        #         fields=["sales_person"]  
         #     )
-        #     row["date"] = today_str
-        #     print("TAGET \n\n\n\n\n\n\n", row.get("target", 0))
+        #     print("sales_team_entries",sales_team_entries)
+
+
+
+            # # Print each Sales Person linked to the Sales Order
+            # for team_entry in sales_team_entries:
+            #     sales_person_name = team_entry["sales_person"]
+            #     print(f"Sales Order: {order['name']} - Sales Person: {sales_person_name}")
+
+
+
+
+        # Initialize totals for lead target and target achieved
+        total_lead_target = 0
+        total_target_achieved = 0
+
+        data = []
+
+        for sales_person_name in sales_person_names:
+            row = {
+                "sales_person_name": sales_person_name,
+                "target": 0,  
+                "target_achieved": 0, 
+                
+                "date": today_str  
+            }
+
+            person_data = frappe.get_all(
+                "Daily Item Group Target",
+                filters={
+                    "parent": sales_person_name,
+                    "date": ["<=", today_str],
+                    "to_date": [">=", today_str],
+                },
+                fields=[
+                    "parent as sales_person_name",
+                    "target",
+                    "item_group",
+                    "brand",
+                    "uom"
+                ],
+            )
+
+            # If there is data for this sales person, populate the row fields
+            if person_data:
+                row.update(person_data[0])  
+
+
+            # Loop through sales orders to find matching sales teams
+            for order in sales_orders:
+                # Fetch sales team entries for this order
+                sales_team_entries = frappe.get_all(
+                    "Sales Team",
+                    filters={"parent": order["name"]},  
+                    fields=["sales_person"] 
+                )
+
+                # Check if the sales person is in the sales team for the order
+                for sales_team_entry in sales_team_entries:
+                    if sales_team_entry["sales_person"] == sales_person_name:
+
+                        # Fetch items from the Sales Order Item table
+                        sales_order_items = frappe.get_all(
+                            "Sales Order Item",
+                            filters={"parent": order["name"]},
+                            fields=["qty"]  # Get item quantity
+                        )
+
+                        # Sum quantities and update the target achieved
+                        total_qty = sum(item["qty"] for item in sales_order_items)
+                        row["target_achieved"] += total_qty
+
+            # Ensure target achieved doesn't exceed the target
+            if row["target_achieved"] > row.get("target", 0):
+                row["target_achieved"] = row.get("target", 0)
+
+            # Add the row to the data list
+            data.append(row)
+
+            # Update total lead target and target achieved
+            total_lead_target += row.get("target", 0)
+            total_target_achieved += row.get("target_achieved", 0)
+
+
+        # Add a total row at the end of the data
+        if data:
+            total_row = {
+                "sales_person_name": "<b>Total</b>",
+                "date": "",
+                "item_group": "",
+                "brand": "",
+                "uom": "",
+                "target": f"{total_lead_target}",
+                "target_achieved": f"{total_target_achieved}",
+            }
+            data.append(total_row)
+
+        print("Final data with total row:", data)
+
+
+
+
 
         #     total_lead_target += row.get("target", 0)
         #     total_target_archieved += row.get("target_achieved", 0)

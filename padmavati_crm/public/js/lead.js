@@ -1,35 +1,36 @@
 // Custom JS file for Lead Doctype
 frappe.ui.form.on('Lead', {
 
-    onload(frm){
+    onload(frm) {
         let user_email = frappe.session.user_email;
+        if (frm.is_new()) {
+            frappe.db.get_value('Employee', { 'user_id': user_email }, ['name', 'employee_name'])
+                .then(response => {
+                    let employee = response.message;
 
+                    if (!employee) {
+                        frappe.throw("No employee found for the logged-in user.");
+                        return;
+                    }
+                    return frappe.db.get_value('Sales Person', { 'employee': employee.name }, 'sales_person_name');
+                })
+                .then(response => {
+                    let sales_person = response.message;
 
-        frappe.db.get_value('Employee', { 'user_id': user_email }, ['name', 'employee_name'])
-            .then(response => {
-                let employee = response.message;
+                    if (!sales_person) {
+                        frappe.throw("No sales person found for the employee.");
+                        return;
+                    }
 
-                if (!employee) {    
-                    frappe.throw("No employee found for the logged-in user.");
-                    return;
-                }
-                return frappe.db.get_value('Sales Person', { 'employee': employee.name }, 'sales_person_name');
-            })
-            .then(response => {
-                let sales_person = response.message;
+                    frm.set_value('custom_sales_person', sales_person.sales_person_name);
+                    frm.refresh_field("custom_sales_person")
 
-                if (!sales_person) {
-                    frappe.throw("No sales person found for the employee.");
-                    return;
-                }
+                })
+                .catch(err => {
+                    console.error(err);
+                });
+        }
 
-                frm.set_value('custom_sales_person', sales_person.sales_person_name);
-                frm.refresh_field("custom_sales_person")
-
-            })
-            .catch(err => {
-                console.error(err);
-            });
     },
     refresh(frm) {
         if (!frm.is_new()) {

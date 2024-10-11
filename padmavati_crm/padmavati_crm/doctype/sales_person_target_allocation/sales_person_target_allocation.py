@@ -23,6 +23,7 @@ class SalesPersonTargetAllocation(Document):
                 to_date=self.to_date,
                 include_sundays=self.include_sundays,
                 consider_holiday_list=self.consider_holiday_list,
+                HolidayList=self.holiday_list,
                 country=self.country,
                 get_total_days=self.get_the_total_days_of_distribution(),
                 item_target_table=self.item_target_table,
@@ -41,6 +42,7 @@ class SalesPersonTargetAllocation(Document):
                 to_date=self.to_date,
                 include_sundays=self.include_sundays,
                 consider_holiday_list=self.consider_holiday_list,
+                HolidayList=self.holiday_list,
                 total_distribution_days=self.total_distribution_days,
                 get_total_days=self.get_the_total_days_of_distribution(),
                 item_target_table=self.item_target_table,
@@ -160,6 +162,7 @@ def update_sales_person_for_regular(
     consider_holiday_list,
     item_target_table,
     get_total_days,
+    HolidayList
 ):
     #  ******************************************************************************** #
     #  **************************** Daily Lead Logic ********************************** #
@@ -181,6 +184,7 @@ def update_sales_person_for_regular(
                 "target": daily_lead_target,
                 "including_sundays": include_sundays,
                 "consider_holiday_list": consider_holiday_list,
+                "holiday_list": HolidayList
             },
         )
 
@@ -482,6 +486,7 @@ def update_sales_person_for_urgent(
     total_distribution_days,
     get_total_days,
     item_target_table,
+    HolidayList
 ):
     #  ******************************************************************************** #
     #  **************************** Daily Lead Logic ********************************** #
@@ -784,6 +789,7 @@ def update_sales_person_for_urgent(
                     "target": dates.get("target"),
                     "including_sundays": include_sundays,
                     "consider_holiday_list": consider_holiday_list,
+                    "holiday_list":HolidayList
                 },
             )
         for weeks in lead_filtered_weeks:

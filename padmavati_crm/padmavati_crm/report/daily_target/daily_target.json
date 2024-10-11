@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-10-03 15:07:59.522738",
+ "modified": "2024-10-11 10:39:20.319271",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "daily target",
@@ -27,6 +27,9 @@
   },
   {
    "role": "Sales Master Manager"
+  },
+  {
+   "role": "Area Sales Manager"
   }
  ]
 }

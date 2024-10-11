@@ -29,8 +29,8 @@ def execute(filters=None):
     today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
-    # week_start = today - timedelta(days=today.weekday())  
-    # week_end = week_start + timedelta(days=6)  
+    # week_start = today - timedelta(days=today.weekday())
+    # week_end = week_start + timedelta(days=6)
     quarter_start, quarter_end = get_quarter_dates(today)
     year_start = f"{today.year}-01-01"
     year_end = f"{today.year}-12-31"
@@ -38,13 +38,13 @@ def execute(filters=None):
     date_filter = filters.get("date") if filters else "Daily"
     selected_sales_person = filters.get("sales_person") if filters else None
 
-    total_lead_target = 0 
-    total_target_archieved = 0  
+    total_lead_target = 0
+    total_target_archieved = 0
 
-    sales_persons = frappe.get_list("Sales Person", fields=["name", "is_group"])
-    sales_person_data = {
-        person["name"]: person["is_group"] for person in sales_persons
-    }
+    sales_persons = frappe.get_list(
+        "Sales Person", filters={"enabled": 1}, fields=["name", "is_group"]
+    )
+    sales_person_data = {person["name"]: person["is_group"] for person in sales_persons}
 
     # print("week_end",week_end)
     # print("week_start",week_start)
@@ -84,19 +84,16 @@ def execute(filters=None):
 
         today_str = frappe.utils.today()
 
-
         if selected_sales_person:
-            if sales_person_data.get(
-                selected_sales_person
-            ):  
+            if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-               
+
                 sales_person_names = [selected_sales_person]
         else:
-            
+
             sales_person_names = list(sales_person_data.keys())
 
         data = frappe.get_all(
@@ -104,7 +101,7 @@ def execute(filters=None):
             filters={
                 "week_start": ["<=", today_str],
                 "week_end": [">=", today_str],
-                "parent": ["in",sales_person_names],  # Filter by sales person name
+                "parent": ["in", sales_person_names],  # Filter by sales person name
             },
             fields=["parent as sales_person_name", "week_start", "week_end", "target"],
         )
@@ -171,26 +168,23 @@ def execute(filters=None):
         ]
 
         if selected_sales_person:
-            if sales_person_data.get(
-                selected_sales_person
-            ):  
+            if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-               
+
                 sales_person_names = [selected_sales_person]
         else:
-            
+
             sales_person_names = list(sales_person_data.keys())
-            
 
         data = frappe.get_all(
             "Monthly Lead Target",
             filters={
-                "month_start": ["=", first_day_of_month ],
+                "month_start": ["=", first_day_of_month],
                 "month_end": ["=", last_day_of_month],
-                "parent": ["in",sales_person_names],
+                "parent": ["in", sales_person_names],
             },
             fields=[
                 "parent as sales_person_name",
@@ -259,25 +253,23 @@ def execute(filters=None):
         ]
 
         if selected_sales_person:
-            if sales_person_data.get(
-                selected_sales_person
-            ):  
+            if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-               
+
                 sales_person_names = [selected_sales_person]
         else:
-            
+
             sales_person_names = list(sales_person_data.keys())
 
         data = frappe.get_all(
             "Quarterly Lead Target",
             filters={
                 "quarter_start_date": ["=", quarter_start],
-                "quarter_end_date": ["=", quarter_end ],
-                "parent": ["in" , sales_person_names],
+                "quarter_end_date": ["=", quarter_end],
+                "parent": ["in", sales_person_names],
             },
             fields=[
                 "parent as sales_person_name",
@@ -349,17 +341,15 @@ def execute(filters=None):
         ]
 
         if selected_sales_person:
-            if sales_person_data.get(
-                selected_sales_person
-            ):  
+            if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-               
+
                 sales_person_names = [selected_sales_person]
         else:
-            
+
             sales_person_names = list(sales_person_data.keys())
 
         print("Filtered Sales Person Names:", sales_person_names)
@@ -379,8 +369,8 @@ def execute(filters=None):
             ],
         )
 
-        total_lead_target = 0 
-        total_target_archieved = 0  
+        total_lead_target = 0
+        total_target_archieved = 0
 
         for row in data:
             row["target_achieved"] = frappe.db.count(
@@ -414,8 +404,8 @@ def execute(filters=None):
         start_of_day = f"{today_str} 00:00:00"
         end_of_day = f"{today_str} 23:59:59"
 
-        print("start_of_day",start_of_day)
-        print("end_of_day",end_of_day)
+        print("start_of_day", start_of_day)
+        print("end_of_day", end_of_day)
         columns = [
             {
                 "label": "Sales Person Name",
@@ -438,53 +428,45 @@ def execute(filters=None):
             },
         ]
 
-    
         if selected_sales_person:
-            if sales_person_data.get(
-                selected_sales_person
-            ):  
+            if sales_person_data.get(selected_sales_person):
                 sales_person_names = [
                     selected_sales_person
                 ] + get_all_child_sales_persons(selected_sales_person)
             else:
-               
+
                 sales_person_names = [selected_sales_person]
         else:
-            
+
             sales_person_names = list(sales_person_data.keys())
 
         print("Filtered Sales Person Names:", sales_person_names)
 
-
         data = frappe.get_all(
             "Daily Lead Target",
-           filters={
-                    "parent": ["in", sales_person_names],
-                    "date": ["<=", today_str],  # 'from' date should be on or before today
-                    "to": [">=", today_str],    # 'to' date should be on or after today
-                },
-
+            filters={
+                "parent": ["in", sales_person_names],
+                "date": ["<=", today_str],  # 'from' date should be on or before today
+                "to": [">=", today_str],  # 'to' date should be on or after today
+            },
             fields=["parent as sales_person_name", "date", "to", "target"],
         )
 
-        print("data",data)
-        
+        print("data", data)
 
         for row in data:
             row["target_achieved"] = frappe.db.count(
                 "Lead",
                 {
                     "custom_sales_person": row["sales_person_name"],
-                    
                     "creation": [
                         "between",
                         [start_of_day, end_of_day],
-                    ], 
+                    ],
                 },
             )
             row["date"] = today_str
-            print("TAGET \n\n\n\n\n\n\n",row.get("target", 0))
-
+            print("TAGET \n\n\n\n\n\n\n", row.get("target", 0))
 
             total_lead_target += row.get("target", 0)
             total_target_archieved += row.get("target_achieved", 0)
@@ -535,39 +517,39 @@ def get_all_child_sales_persons(parent_name):
     return all_children
 
 
- # data_filters = {
-        #     "date": today_str,
-        # }
+# data_filters = {
+#     "date": today_str,
+# }
 
-        # # Apply filters for sales persons
-        # if selected_sales_person and selected_sales_person in sales_person_names:
-        #     data_filters["parent"] = [
-        #         "in",
-        #         [selected_sales_person],
-        #     ]
-        # else:
-        #     data_filters["parent"] = [
-        #         "in",
-        #         sales_person_names,
-        #     ]
-        # data = frappe.get_all(
-        #     "Daily Lead Target",
-        #     filters=data_filters,
-        #     fields=["parent as sales_person_name", "date", "target"],
-        # )
+# # Apply filters for sales persons
+# if selected_sales_person and selected_sales_person in sales_person_names:
+#     data_filters["parent"] = [
+#         "in",
+#         [selected_sales_person],
+#     ]
+# else:
+#     data_filters["parent"] = [
+#         "in",
+#         sales_person_names,
+#     ]
+# data = frappe.get_all(
+#     "Daily Lead Target",
+#     filters=data_filters,
+#     fields=["parent as sales_person_name", "date", "target"],
+# )
 
-        # print("Fetched Data:", data)
+# print("Fetched Data:", data)
 
-        # for row in data:
-        #     row["target_achieved"] = frappe.db.count(
-        #         "Lead",
-        #         {
-        #             "custom_sales_person": row[
-        #                 "sales_person_name"
-        #             ],  # Ensure the matching is done correctly
-        #             "creation": [
-        #                 "between",
-        #                 [start_of_day, end_of_day],
-        #             ],  # Check creation time within the day
-        #         },
-        #     )
+# for row in data:
+#     row["target_achieved"] = frappe.db.count(
+#         "Lead",
+#         {
+#             "custom_sales_person": row[
+#                 "sales_person_name"
+#             ],  # Ensure the matching is done correctly
+#             "creation": [
+#                 "between",
+#                 [start_of_day, end_of_day],
+#             ],  # Check creation time within the day
+#         },
+#     )
