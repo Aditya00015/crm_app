@@ -495,6 +495,8 @@ def execute(filters=None):
             total_lead_target += row.get("target", 0)
             total_target_archieved += row.get("target_achieved", 0)
 
+        print("data",data)    
+
         # Adding the total row if multiple sales persons are filtered
         if len(data) > 1:
             total_row = {
