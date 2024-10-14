@@ -31,6 +31,7 @@ def execute(filters=None):
     last_day_of_month = get_last_day(today)
     from_date = filters.get("from_date")
     to_date = filters.get("to_date")
+    item_group = filters.get("item_group")
     # week_start = today - timedelta(days=today.weekday())
     # week_end = week_start + timedelta(days=6)
     quarter_start, quarter_end = get_quarter_dates(today)

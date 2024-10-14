@@ -1,6 +1,6 @@
 import frappe
-from frappe.utils import getdate, get_first_day, get_last_day, add_to_date
-from datetime import timedelta
+from frappe.utils import getdate, get_first_day, get_last_day, add_to_date, date_diff
+from datetime import timedelta, datetime
 
 
 def get_quarter_dates(date):
@@ -35,6 +35,10 @@ def execute(filters=None):
     year_start = f"{today.year}-01-01"
     from_date = filters.get("from_date")
     to_date = filters.get("to_date")
+    brand = filters.get("brand")
+    location_type = filters.get("location_type")
+    item_group = filters.get("item_group")
+
     year_end = f"{today.year}-12-31"
     total_qty = 0
 
@@ -1051,6 +1055,8 @@ def execute(filters=None):
     else:
 
         if from_date and to_date:
+
+            # number_of_days = date_diff(to_date, from_date) + 1  # Including the last day
             # Custom date range
             start_of_day = f"{from_date} 00:00:00"
             end_of_day = f"{to_date} 23:59:59"
@@ -1058,15 +1064,34 @@ def execute(filters=None):
             # "Today" case (default behavior)
             start_of_day = f"{today_str} 00:00:00"
             end_of_day = f"{today_str} 23:59:59"
+            # number_of_days = 1
 
-        print("start_of_day", start_of_day)
-        print("end_of_day", end_of_day)
+        # print("start_of_day", start_of_day)
+        # print("end_of_day", end_of_day)
         columns = [
             {
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
                 "fieldtype": "Data",
-                "width": 150,
+                "width": 250,
+            },
+            # {
+            #     "label": "Area Location Type",
+            #     "fieldname": "location_type",
+            #     "fieldtype": "Data",
+            #     "width": 150,
+            # },
+            # {
+            #     "label": "Area Location Name",
+            #     "fieldname": "location_name",
+            #     "fieldtype": "Data",
+            #     "width": 250,
+            # },
+            {
+                "label": "Employee Designation",
+                "fieldname": "custom_employee_designation",
+                "fieldtype": "Data",
+                "width": 250,
             },
             {"label": "Date", "fieldname": "date", "fieldtype": "Date", "width": 150},
             {
@@ -1141,7 +1166,7 @@ def execute(filters=None):
             fields=["name", "owner", "creation"],
         )
 
-        print("sales_orders", sales_orders)
+        # print("sales_orders", sales_orders)
         # total_lead_target = 0
         # total_target_archieved = 0
 
@@ -1151,51 +1176,153 @@ def execute(filters=None):
         else:
 
             for sales_person_name in sales_person_names:
+                person_data_filters = {
+                    "parent": sales_person_name,
+                    "date": ["<=", today_str],
+                    "to_date": [">=", today_str],
+                }
 
-                # Fetch the Daily Item Group Target for the salesperson
+                sales_person_data_filters = {"sales_person_name": sales_person_name}
+
+                if item_group:
+                    person_data_filters["item_group"] = item_group
+
+                if brand:
+                    person_data_filters["brand"] = brand
+
+                sales_person_details = frappe.get_all(
+                    "Sales Person",
+                    filters={"name": sales_person_name},
+                    fields=["custom_employee_designation", "employee"],
+                )
+
+                print("sales_person_details \n\n\n", sales_person_details)
+
+                location_details = frappe.get_all(
+                    "Sales Person",
+                    filters=sales_person_data_filters,
+                    fields=[
+                        "custom_location_list.location_type",
+                        "custom_location_list.location_name",
+                    ],
+                )
+
+                unique_location_types = set()
+                location_names = []
+
+                for location in location_details:
+                    if location["location_type"] is not None:
+                        unique_location_types.add(location["location_type"])
+                        location_names.append(location["location_name"])
+
+                location_type = ", ".join(unique_location_types)
+                location_name = ", ".join(location_names)
+
                 person_data = frappe.get_all(
                     "Daily Item Group Target",
-                    filters={
-                        "parent": sales_person_name,
-                        "date": ["<=", today_str],
-                        "to_date": [">=", today_str],
-                    },
+                    filters=person_data_filters,
                     fields=[
                         "parent as sales_person_name",
                         "target",
                         "item_group",
                         "brand",
                         "uom",
+                        "date",
+                        "to_date",
+                        "included_sundays",
+                        "consider_holiday_list"
                     ],
                 )
 
-                print(
-                    "person_data", person_data
-                )  # Debugging: Check if person_data is fetched correctly
+                print("person_data \n\n\n\n\n",person_data)
 
-                # If there are multiple records for the salesperson, loop through them
-                # if not person_data:
-                #     row = {
-                #         "sales_person_name": sales_person_name,
-                #         "target": 0,
-                #         "target_achieved": 0,
-                #         "date": today_str,
-                #         "item_group": "",
-                #         "brand": "",
-                #         "uom": "",
-                #     }
-                #     data.append(row)
-                # else:
+                employee_data = frappe.get_value(
+                    "Employee", {"name": sales_person_details[0]["employee"]}, "holiday_list"
+                )
+
+                print("employee_data", employee_data)
+
+                # Fetch the holiday list details
+                holiday_list = frappe.get_doc(
+                    "Holiday List",employee_data
+                )
+
+
+                print("holiday_list  \n\n\n\n\n",holiday_list.holidays)
+                
+
+                # Extract holiday dates from the holiday list
+                holiday_dates = []
+                for holiday_entry in holiday_list.holidays:  # Assuming 'holidays' is the child table
+                    holiday_date = holiday_entry.get("holiday_date")  # Adjust if the field is named differently
+                    if holiday_date:
+                        holiday_dates.append(
+                          holiday_date
+                        )
+
+
+
                 for person in person_data:
+                    person_date = (
+                        datetime.strptime(person["date"], "%Y-%m-%d").date()
+                        if isinstance(person["date"], str)
+                        else person["date"]
+                    )
+                    person_to_date = (
+                        datetime.strptime(person["to_date"], "%Y-%m-%d").date()
+                        if isinstance(person["to_date"], str)
+                        else person["to_date"]
+                    )
+
+                    from_date_obj = datetime.strptime(from_date, "%Y-%m-%d").date()
+                    to_date_obj = datetime.strptime(to_date, "%Y-%m-%d").date()
+
+                    if to_date_obj > person_to_date:
+                        total_target = 0
+                    else:
+                        valid_from_date = max(person_date, from_date_obj)
+                        valid_to_date = min(person_to_date, to_date_obj)
+
+                        # Calculate number of days within the valid range
+                        number_of_days = (valid_to_date - valid_from_date).days + 1  # Include last day
+
+                        # Check if included_sundays is not ticked, then subtract Sundays
+                        if not person.get("included_sundays"):
+                            number_of_days -= sum(1 for d in range((valid_to_date - valid_from_date).days + 1)
+                                                if (valid_from_date + timedelta(days=d)).weekday() == 6)
+
+                        # Check if consider_holiday_list is ticked, then subtract holidays
+                        if person.get("consider_holiday_list"):
+                            holidays_in_range = sum(
+                                1 for holiday in holiday_dates
+                                if valid_from_date <= holiday <= valid_to_date
+                            )
+                            number_of_days -= holidays_in_range
+
+                        # Ensure number_of_days does not go below zero
+                        number_of_days = max(0, number_of_days)
+
+                        # Fetch daily target and calculate total target
+                        daily_target = person["target"]
+                        total_target = daily_target * number_of_days
+
                     row = {
                         "sales_person_name": person["sales_person_name"],
-                        "target": person["target"],
+                        "custom_employee_designation": sales_person_details[0]["custom_employee_designation"],
+                        "location_type": location_type,
+                        "location_name": location_name,
+                        "target": total_target,
                         "target_achieved": 0,
                         "date": today_str,
                         "item_group": person["item_group"],
                         "brand": person["brand"],
                         "uom": person["uom"],
                     }
+
+
+
+                    # Process the row as needed (e.g., append to a list, etc.)
+
 
                     # Flag to track if any sales orders are matched
                     has_sales_order = False
