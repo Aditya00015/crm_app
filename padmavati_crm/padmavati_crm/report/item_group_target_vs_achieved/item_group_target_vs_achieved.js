@@ -4,7 +4,7 @@ frappe.query_reports["Item Group Target Vs Achieved"] = {
 			"fieldname": "date",
 			"label": __("Date"),
 			"fieldtype": "Select",
-			"options": "Today\nThis Week\nThis Month\nThis Quarter\nThis Year\nCustom",
+			"options": "Today\nThis Week\nThis Month\nThis Quarter\nThis Year",
 			"default": "Today",
 			"reqd": 1
 		},
@@ -16,18 +16,18 @@ frappe.query_reports["Item Group Target Vs Achieved"] = {
 			"default": "",
 			"reqd": 0
 		},
-		{
-            "fieldname": "from_date",
-            "label": __("From"),
-            "fieldtype": "Date",
-            "depends_on": "eval:doc.date == 'Custom'"  
-        },
-        {
-            "fieldname": "to_date",
-            "label": __("To"),
-            "fieldtype": "Date",
-            "depends_on": "eval:doc.date == 'Custom'"  
-        },
+		// {
+        //     "fieldname": "from_date",
+        //     "label": __("From"),
+        //     "fieldtype": "Date",
+        //     "depends_on": "eval:doc.date == 'Custom'"  
+        // },
+        // {
+        //     "fieldname": "to_date",
+        //     "label": __("To"),
+        //     "fieldtype": "Date",
+        //     "depends_on": "eval:doc.date == 'Custom'"  
+        // },
         {
             "fieldname": "item_group",
             "label": __("Item Group"),
