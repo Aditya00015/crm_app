@@ -4,6 +4,8 @@
 # import frappe
 import calendar
 from frappe.utils import getdate
+from frappe.utils import getdate, add_days
+
 import frappe
 
 def execute(filters=None):
@@ -32,7 +34,7 @@ def get_columns(filters):
         columns.append({
             "label": f"{day} {weekday_name}",
             "fieldname": f"day_{day}",
-            "fieldtype": "Int",
+            "fieldtype": "float",
             "width": 80
         })
     
@@ -43,15 +45,14 @@ def get_data(filters):
         SELECT 
             sp.name AS sales_person_name, 
             emp.name AS employee_id, 
-            l.name AS lead_name,
             dlt.target AS daily_lead_target,
+            DAY(l.creation) AS day, 
             dlt.date AS from_date,
             dlt.to AS to_date,
-            DAY(l.creation) AS day, 
-            COUNT(l.name) AS lead_count
+            COUNT(DISTINCT l.name) AS lead_count  -- Count distinct leads to avoid duplicates
         FROM `tabSales Person` sp
         JOIN `tabEmployee` emp ON sp.employee = emp.name
-        JOIN `tabLead` l ON l.custom_sales_person = sp.name
+        LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name
         LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
         WHERE MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
     """
@@ -69,37 +70,42 @@ def get_data(filters):
     query += " GROUP BY sp.name, DAY(l.creation)"
 
     lead_data = frappe.db.sql(query, filters, as_dict=1)
-    
+
     sales_person_data = {}
     
-    # Loop through the results and collect lead counts and targets
     for row in lead_data:
         if row['sales_person_name'] not in sales_person_data:
             sales_person_data[row['sales_person_name']] = {
                 "sales_person_name": row['sales_person_name'],
-                "daily_lead_target": row['daily_lead_target'],  # Initialize daily target
-                "day_leads": {}  # To store leads by day
+                "daily_lead_target": row['daily_lead_target'],
+                "from_date": row['from_date'],
+                "to_date": row['to_date'],
+                "day_leads": {}
             }
         
-        # Store the lead count for the specific day
         day_key = f"day_{row['day']}"
         sales_person_data[row['sales_person_name']]["day_leads"][day_key] = row['lead_count']
     
-    # Prepare final output
     final_data = []
     for person, data in sales_person_data.items():
         row_data = {"sales_person_name": person}
         
-        # Iterate through the month days to populate lead/target
         for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
+            day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
             day_key = f"day_{day}"
-            lead_count = data["day_leads"].get(day_key, 0)  # Get lead count, default to 0
-            daily_target = data['daily_lead_target'] if data['daily_lead_target'] is not None else 0  # Use 0 if no target
-            
-            # Format as lead/target
-            row_data[day_key] = f"{lead_count}/{daily_target}" if daily_target > 0 else f"{lead_count}/0"  # Avoid division by zero
-            print(row_data)
+            lead_count = data["day_leads"].get(day_key, 0)
+            daily_target = data['daily_lead_target']
+            from_date = data['from_date']
+            to_date = data['to_date']
+
+            if from_date and to_date and from_date <= day_date <= to_date:
+                if lead_count >= daily_target:
+                    row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                else:
+                    row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+            else:
+                row_data[day_key] = "N/A"
+        
         final_data.append(row_data)
-    print(final_data)
     
     return final_data

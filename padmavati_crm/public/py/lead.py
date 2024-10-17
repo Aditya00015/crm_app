@@ -5,10 +5,11 @@ from frappe.model.mapper import get_mapped_doc
 
 class Lead():
 	pass
+	# def validate(self):
+
 @frappe.whitelist()
 def make_customer(source_name, target_doc=None):
 	return _make_customer(source_name, target_doc)
-
 
 def _make_customer(source_name, target_doc=None, ignore_permissions=False):
 	def set_missing_values(source, target):
