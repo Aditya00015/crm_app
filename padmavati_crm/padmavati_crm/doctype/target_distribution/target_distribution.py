@@ -9,9 +9,6 @@ import json
 
 
 class TargetDistribution(Document):
-
-   
-
     @frappe.whitelist()
     def get_logged_in_details(self):
         if frappe.session.user == "Administrator":
@@ -132,6 +129,70 @@ class TargetDistribution(Document):
                 frappe.throw(
                     f"Total distributed value ({total_distribution}) does not match target value ({target_value})."
                 )
+        if self.target_priority == "Regular":
+            final_records = {}
+            final_spta_records = []
+            for item_group_data in self.distribution_table:
+                sales_person = item_group_data.get("sales_person")
+                item_group = item_group_data.get("item_group")
+                brand = item_group_data.get("brand")
+                quantity = item_group_data.get("quantity")
+                uom = item_group_data.get("uom")
+                designation = item_group_data.get("designation")
+                if sales_person not in final_records:
+                    final_records[sales_person] = {
+                        "sales_person": sales_person,
+                        "item_data": [],
+                        "lead_data": 0,
+                        "designation": designation,
+                        "from_date": self.from_date,
+                        "to_date": self.to_date,
+                        "target_priority": self.target_priority,
+                    }
+                final_records[sales_person]["item_data"].append(
+                    {
+                        "brand": brand,
+                        "item_group": item_group,
+                        "quantity": quantity,
+                        "uom": uom,
+                    }
+                )
+            final_records = list(final_records.values())
+            for lead_data in self.sales_person_lead_distribution:
+                sales_person = lead_data.get("sales_person")
+                for record in final_records:
+                    if record["sales_person"] == sales_person:
+                        record["lead_data"] = lead_data.get("target")
+                        record["designation"] = lead_data.get("designation")
+                        break
+                else:
+                    final_records.append(
+                        {
+                            "sales_person": sales_person,
+                            "item_data": [],
+                            "lead_data": lead_data.get("target"),
+                            "designation": lead_data.get("designation"),
+                        }
+                    )
+            for sales_persons in final_records:
+                spta_records = frappe.get_list(
+                    "Sales Person Target Allocation",
+                    filters={"sales_person": sales_persons.get("sales_person"), "type" : sales_persons.get("target_priority")},
+                    fields=["name" ,"from_date", "to_date", "sales_person"]
+                )
+                if len(spta_records) > 0:
+                    for data in spta_records:
+                        from_date = data.get("from_date")
+                        if datetime.datetime.strptime(self.from_date, "%Y-%m-%d").date() >= from_date:
+                            final_spta_records.append(data)
+                error_messages = []
+                for data in final_spta_records:
+                    if data.get('sales_person'):
+                        error_message = f"Sales Person {data.get('sales_person')} is already allocated a target from {data.get('from_date')} to {data.get('to_date')}"
+                        error_messages.append(error_message)
+                if error_messages:
+                    frappe.throw("<br>".join(error_messages))
+
 
     def on_submit(self):
         final_records = {}
@@ -188,8 +249,7 @@ class TargetDistribution(Document):
             repeats=self.number_of_repeats,
             holiday_list=self.holiday_list,
         )
-
-
+    
 @frappe.whitelist()
 def create_sales_person_target_allocation(
     final_dict,
@@ -279,72 +339,10 @@ def get_sales_person_data(details, sales_person=None, data_type=None):
             {
                 "name": salesPersonDetails.get("name"),
                 "designation": salesPersonDetails.get("custom_employee_designation"),
-                data_type: details_list,  # Dynamic key, either 'itemData' or 'leadData'
+                data_type: details_list,
             }
         )
 
     return final_records
 
-    # def validate(self):
-    #     from_date_str = self.from_date
-    #     to_date_str = self.to_date
-
-    #     # Convert from_date and to_date to datetime.date if they are strings
-    #     if isinstance(from_date_str, str):
-    #         from_date = datetime.datetime.strptime(from_date_str, '%Y-%m-%d').date()
-    #     elif isinstance(from_date_str, datetime.date):
-    #         from_date = from_date_str
-    #     else:
-    #         frappe.throw("Invalid from_date format.")
-
-    #     if isinstance(to_date_str, str):
-    #         to_date = datetime.datetime.strptime(to_date_str, '%Y-%m-%d').date()
-    #     elif isinstance(to_date_str, datetime.date):
-    #         to_date = to_date_str
-    #     else:
-    #         frappe.throw("Invalid to_date format.")
-
-    #     # Assuming you need to compare these dates with dates from related documents
-    #     lead_groups = set()
-    #     error_messages = []
-
-    #     # Collect unique sales_person from distribution_table
-    #     for row in self.distribution_table:
-    #         if row.sales_person:
-    #             lead_groups.add(row.sales_person)
-
-    #     # Validate each lead_group
-    #     for lead_group in lead_groups:
-    #         # Fetch related documents based on lead_group
-    #         related_docs = frappe.get_all(
-    #             "Sales Person Target Allocation",
-    #             filters={"sales_person": lead_group},
-    #             fields=["from_date", "to_date"]
-    #         )
-
-    #         for doc in related_docs:
-    #             # Convert fetched dates from string to datetime.date if needed
-    #             doc_from_date_str = doc["from_date"]
-    #             doc_to_date_str = doc["to_date"]
-
-    #             if isinstance(doc_from_date_str, str):
-    #                 doc_from_date = datetime.datetime.strptime(doc_from_date_str, '%Y-%m-%d').date()
-    #             elif isinstance(doc_from_date_str, datetime.date):
-    #                 doc_from_date = doc_from_date_str
-    #             else:
-    #                 frappe.throw("Invalid from_date format in related documents.")
-
-    #             if isinstance(doc_to_date_str, str):
-    #                 doc_to_date = datetime.datetime.strptime(doc_to_date_str, '%Y-%m-%d').date()
-    #             elif isinstance(doc_to_date_str, datetime.date):
-    #                 doc_to_date = doc_to_date_str
-    #             else:
-    #                 frappe.throw("Invalid to_date format in related documents.")
-
-    #             # Check for overlapping dates
-    #             if not (to_date < doc_from_date or from_date > doc_to_date):
-    #                 error_messages.append(f'The salesperson {lead_group} is busy from {doc_from_date} to {doc_to_date}.')
-
-    #     # Display error messages if any
-    #     if error_messages:
-    #         frappe.throw('\n'.join(error_messages))
+    

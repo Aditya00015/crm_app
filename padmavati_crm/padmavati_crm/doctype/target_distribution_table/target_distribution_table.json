@@ -14,6 +14,7 @@
  ],
  "fields": [
   {
+   "columns": 2,
    "fieldname": "uom",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -21,13 +22,15 @@
    "options": "UOM"
   },
   {
-   "description": "Total Target on basis of Distribution Days",
+   "columns": 2,
+   "description": "Total quantity target calculated as per total distribution days",
    "fieldname": "quantity",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Final Target"
+   "label": "Final Quantity Target"
   },
   {
+   "columns": 2,
    "fieldname": "brand",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -35,6 +38,7 @@
    "options": "Brand"
   },
   {
+   "columns": 2,
    "fieldname": "item_group",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -42,7 +46,8 @@
    "options": "Item Group"
   },
   {
-   "description": "Allocate the quantity based on Distribution Days",
+   "columns": 2,
+   "description": "Please provide the daily quantity.",
    "fieldname": "quantity_per_day",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -52,7 +57,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-10-02 15:46:16.277832",
+ "modified": "2024-10-16 13:59:32.383571",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Distribution Table",

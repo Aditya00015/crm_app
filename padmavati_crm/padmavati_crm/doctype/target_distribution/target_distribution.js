@@ -210,14 +210,14 @@ frappe.ui.form.on("Target Distribution", {
 });
 
 //  ***************************************************************************************************************************** //
-// *****************************************************MultiSelect Dialog Function************************************************ //
+// *****************************************************MultiSelect Dialog Function********************************************** //
 function fetch_sales_person_common(frm, method, detailsKey, tableName, childDataKey, targetField) {
 	let dialog = new frappe.ui.form.MultiSelectDialog({
 		doctype: "Sales Person",
 		target: frm,
 		allow_child_item_selection: 1,
 		child_fieldname: "custom_location_list",
-		child_columns: ["location_type","location_name"],
+		child_columns: ["location_type", "location_name"],
 		setters: {
 			custom_employee_designation: frm.doc.designation_for_distribution,
 		},
@@ -269,7 +269,7 @@ function fetch_sales_person_common(frm, method, detailsKey, tableName, childData
 
 
 //  ***************************************************************************************************************************** //
-// *****************************************************Child Table Filters Logic************************************************ //
+// *****************************************************Child Table Filters Logic*********************************************** //
 frappe.ui.form.on("Target Distribution Table", {
 	item_group_add: function (frm, cdt, cdn) {
 		let row = locals[cdt][cdn];
@@ -284,7 +284,7 @@ frappe.ui.form.on("Target Distribution Table", {
 		frm.fields_dict['item_group'].grid.get_field('uom').get_query = function () {
 			return {
 				filters: [
-					["UOM", "name", "in", ["Nos", "Box", "Litre"]],
+					["UOM", "name", "in", ["Nos", "Box"]],
 				]
 			};
 		};

@@ -1489,20 +1489,26 @@ def execute(filters=None):
                 "label": "Sales Person Name",
                 "fieldname": "sales_person_name",
                 "fieldtype": "Data",
-                "width": 250,
+                "width": 150,
             },
-            # {
-            #     "label": "Area Location Type",
-            #     "fieldname": "location_type",
-            #     "fieldtype": "Data",
-            #     "width": 150,
-            # },
-            # {
-            #     "label": "Area Location Name",
-            #     "fieldname": "location_name",
-            #     "fieldtype": "Data",
-            #     "width": 150,
-            # },
+                {
+                    "label": "Employee Code",
+                    "fieldname": "employee_code",
+                    "fieldtype": "Data",
+                    "width": 150,
+                },
+            {
+                "label": "Area Location Type",
+                "fieldname": "location_type",
+                "fieldtype": "Data",
+                "width": 150,
+            },
+            {
+                "label": "Area Location Name",
+                "fieldname": "location_name",
+                "fieldtype": "Data",
+                "width": 150,
+            },
             {
                 "label": "Employee Designation",
                 "fieldname": "custom_employee_designation",
@@ -1618,17 +1624,20 @@ def execute(filters=None):
                 employee_name = sales_person_details[0].get("employee")
                 
                 if employee_name:
-                    employee_data = frappe.get_value("Employee", {"name": employee_name}, "holiday_list")
+                    employee_data = frappe.get_value("Employee", {"name": employee_name}, "holiday_list , custom_unique_id")
+
+
+                    print("employee_data \n\n\n\n\n",employee_data)
                     
                     if employee_data:
-                        print("employee_data:", employee_data)
+                        # print("employee_data:", employee_data)
 
-                        holiday_list = frappe.get_doc("Holiday List", employee_data)
-                        print("holiday_list:", holiday_list.holidays)
+                        holiday_list = frappe.get_doc("Holiday List", employee_data[0]["holiday_list"])
+                        # print("holiday_list:", holiday_list.holidays)
 
                         holiday_dates = [holiday_entry.get("holiday_date") for holiday_entry in holiday_list.holidays]
                 else:
-                    print(f"Salesperson {sales_person_name} has no associated employee data.")
+                    # print(f"Salesperson {sales_person_name} has no associated employee data.")
                     employee_data = None 
                     holiday_dates = []
 
@@ -1639,7 +1648,7 @@ def execute(filters=None):
                     filters=sales_person_data_filters,
                     fields=[
                         "custom_location_list.location_type",
-                        "custom_location_list.location_name",
+                        "custom_location_list.location_name",   
                     ],
                 )
 
@@ -1671,7 +1680,7 @@ def execute(filters=None):
                     ],
                 )
 
-                print("person_data:", person_data)
+                # print("person_data:", person_data)
 
                 for person in person_data:
                    
@@ -1687,6 +1696,7 @@ def execute(filters=None):
                         "item_group": person["item_group"],
                         "brand": person["brand"],
                         "uom": person["uom"],
+                        "employee_code": employee_data[0]["custom_unique_id"]
                     }
                     # Flag to track if any sales orders are matched
                     has_sales_order = False
