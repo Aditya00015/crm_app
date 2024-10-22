@@ -3,7 +3,6 @@
 
 import calendar
 from frappe.utils import getdate
-
 import frappe
 
 def execute(filters=None):
@@ -23,9 +22,16 @@ def get_columns(filters):
     month_days = calendar.monthrange(filters['year'], filters['month'])[1]
     
     columns = [
-        {"label": "Sales Person", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
-        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Data", "width": 100},  # Employee ID column
-        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 150},  # Designation column
+        {
+            "label": "Sales Person",
+            "fieldname": "sales_person_name",
+            "fieldtype": "Link",
+            "options": "Sales Person",
+            "width": 150
+        },
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Link", "options": "Employee", "width": 100},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 150},
+        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 150},
     ]
 
     for day in range(1, month_days + 1):
@@ -36,7 +42,7 @@ def get_columns(filters):
         # Check if it's a Sunday and mark it with the week number
         if weekday_name == 'Sun':
             columns.append({
-                "label": f"{day} {weekday_name} (W{week_num})",  # Label with week number
+                "label": f"{day} {weekday_name} (W{week_num})",
                 "fieldname": f"day_{day}",
                 "fieldtype": "float",
                 "width": 80
@@ -50,7 +56,6 @@ def get_columns(filters):
             })
     
     return columns
-
 
 def get_employee_holidays(employee_id, filters):
     # Fetch the holiday list for the employee
@@ -82,13 +87,12 @@ def get_employee_holidays(employee_id, filters):
     
     return holiday_results
 
-
-
 def get_data(filters):
     query = """
         SELECT 
             sp.name AS sales_person_name, 
-            emp.name AS employee_id, 
+            emp.name AS employee_id,  -- Use emp.name to reference the Employee link correctly
+            emp.employee_name AS employee_name,  -- Add this line to get the employee's display name
             emp.designation AS employee_designation,
             dlt.target AS daily_lead_target,
             DAY(l.creation) AS day, 
@@ -126,6 +130,7 @@ def get_data(filters):
             sales_person_data[row['sales_person_name']] = {
                 "sales_person_name": row['sales_person_name'],
                 "employee_id": row['employee_id'],
+                "employee_name": row['employee_name'],  # Store the employee's display name
                 "employee_designation": row['employee_designation'],
                 "daily_lead_target": row['daily_lead_target'],
                 "from_date": row['from_date'],
@@ -141,7 +146,8 @@ def get_data(filters):
     for person, data in sales_person_data.items():
         row_data = {
             "sales_person_name": person,
-            "employee_id": data['employee_id'],
+            "employee_id": data['employee_id'],  # This will link correctly
+            "employee_name": data['employee_name'],  # Add this line for display
             "employee_designation": data['employee_designation']
         }
         

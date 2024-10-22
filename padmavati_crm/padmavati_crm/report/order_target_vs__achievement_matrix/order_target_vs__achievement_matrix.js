@@ -51,6 +51,7 @@ frappe.query_reports["Order Target Vs  Achievement Matrix"] = {
 function get_years() {
     const currentYear = new Date().getFullYear();
     const yearOptions = [];
+    console.log("year",currentYear)
     for (let year = currentYear - 5; year <= currentYear + 5; year++) {
         yearOptions.push({ value: year, label: year.toString() });
     }
