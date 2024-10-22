@@ -4,31 +4,35 @@ frappe.ui.form.on('Lead', {
     onload(frm) {
         let user_email = frappe.session.user_email;
         if (frm.is_new()) {
-            frappe.db.get_value('Employee', { 'user_id': user_email }, ['name', 'employee_name'])
-                .then(response => {
-                    let employee = response.message;
+            if (frappe.session.logged_in_user !== "Administrator") {
+                frappe.db.get_value('Employee', { 'user_id': user_email }, ['name', 'employee_name'])
+                    .then(response => {
+                        let employee = response.message;
+                        if (!employee) {
+                            frappe.throw("No employee found for the logged-in user.");
+                            return;
+                        }
+                        return frappe.db.get_value('Sales Person', { 'employee': employee.name }, 'sales_person_name');
+                    })
+                    .then(response => {
+                        let sales_person = response.message;
 
-                    if (!employee) {
-                        frappe.throw("No employee found for the logged-in user.");
-                        return;
-                    }
-                    return frappe.db.get_value('Sales Person', { 'employee': employee.name }, 'sales_person_name');
-                })
-                .then(response => {
-                    let sales_person = response.message;
+                        if (!sales_person) {
+                            frappe.throw("No sales person found for the employee.");
+                            return;
+                        }
 
-                    if (!sales_person) {
-                        frappe.throw("No sales person found for the employee.");
-                        return;
-                    }
+                        frm.set_value('custom_sales_person', sales_person.sales_person_name);
+                        frm.refresh_field("custom_sales_person")
 
-                    frm.set_value('custom_sales_person', sales_person.sales_person_name);
-                    frm.refresh_field("custom_sales_person")
-
-                })
-                .catch(err => {
-                    console.error(err);
-                });
+                    })
+                    .catch(err => {
+                        console.error(err);
+                    });
+            } else {
+                frm.set_value('custom_sales_person', "Sales Team");
+                frm.refresh_field("custom_sales_person")
+            }
         }
 
     },
@@ -111,15 +115,6 @@ frappe.ui.form.on('Lead', {
         }
     }
 });
-
-
-// make_customer() {
-//     frappe.model.open_mapped_doc({
-//         method: "padmavati_crm.padmavati_crm.public.py.lead.make_customer",
-//         frm: cur_frm,
-//     });
-// }
-
 function handleAreaSelection(frm) {
     var custom_area = frm.doc.custom_area;
 
@@ -130,7 +125,7 @@ function handleAreaSelection(frm) {
             updateCustomUniqueId(frm, 'custom_area', 'Area');
         }
     } else {
-        frm.set_value('custom_unique_code', '');
+        frm.set_value('custom_unique_id', '');
     }
 }
 function handleSocietySelection(frm) {
@@ -153,7 +148,7 @@ function handleSocietySelection(frm) {
     }
 
     else {
-        frm.set_value('custom_unique_code', '');
+        frm.set_value('custom_unique_id', '');
     }
 }
 
@@ -180,7 +175,7 @@ function handleSubSocietySelection(frm) {
     }
 
     else {
-        frm.set_value('custom_unique_code', '');
+        frm.set_value('custom_unique_id', '');
     }
 }
 
@@ -198,7 +193,7 @@ function handleStreetSelection(frm) {
         updateCustomUniqueId(frm, 'custom_area', 'Area');
     }
     else {
-        frm.set_value('custom_unique_code', '');
+        frm.set_value('custom_unique_id', '');
     }
 }
 
@@ -215,12 +210,12 @@ function updateCustomUniqueId(frm, fieldname, doctype_name) {
             },
             callback: function (r) {
                 if (r.message) {
-                    frm.set_value('custom_unique_code', r.message.unique_code);
+                    frm.set_value('custom_unique_id', r.message.unique_code);
                 }
             }
         });
     } else {
-        frm.set_value('custom_unique_code', '');
+        frm.set_value('custom_unique_id', '');
     }
 }
 
@@ -252,40 +247,3 @@ function fetchAreaZoneIdAndFilterSociety(frm) {
         });
     }
 }
-
-
-// function fetchSubSocietyAndFilterSubSociety(frm) {
-//     var society_value = frm.doc.custom_society;
-//     frm.set_query('custom_sub_society', function () {
-//         return {
-//             filters: {
-//                 'society': ['in', society_value]
-//             }
-//         };
-//     });
-
-//     // if (society_value) {
-//     //     frappe.call({
-//     //         method: 'frappe.client.get',
-//     //         args: {
-//     //             doctype: 'Society',
-//     //             name: society_value
-//     //         },
-//     //         callback: function (r) {
-//     //             if (r.message && r.message.sub_society_list) {
-//     //                 var sub_society_ids = r.message.sub_society_list.map(zone => zone.sub_society_id);
-
-//     //                 frm.set_query('custom_sub_society', function () {
-//     //                     return {
-//     //                         filters: {
-//     //                             'society': ['in', "9111111-Surya nagar"]
-//     //                         }
-//     //                     };
-//     //                 });
-
-//     //                 frm.refresh_field('custom_sub_society');
-//     //             }
-//     //         }
-//     //     });
-//     // }
-// }

@@ -134,9 +134,11 @@ doctype_js = {
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+	"Lead": "padmavati_crm.public.py.lead.CustomLead",
+    "Event": "padmavati_crm.public.py.event.customEvent",
+    "Customer": "padmavati_crm.overrides.customer.CustomCustomer"
+}
 
 # Document Events
 # ---------------

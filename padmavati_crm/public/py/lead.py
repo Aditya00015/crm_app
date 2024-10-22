@@ -2,10 +2,27 @@
 import frappe
 from frappe import _
 from frappe.model.mapper import get_mapped_doc
+from erpnext.crm.doctype.lead.lead import Lead 
 
-class Lead():
-	pass
-	# def validate(self):
+class CustomLead(Lead):
+	def validate(self):
+		all_lead_records = frappe.get_all(
+			"Lead", fields=["name", "mobile_no", "company_name"]
+		)
+		for data in all_lead_records:
+			if data.mobile_no and self.mobile_no and data.mobile_no == self.mobile_no and data.name != self.name:
+				frappe.throw(
+					_("Lead Id {0} with mobile number {1} already exists").format(
+						data.name, data.mobile_no
+					)
+				)
+			# elif data.company_name and self.company_name and data.company_name == self.company_name and data.name != self.name:
+			#     frappe.msgprint(
+			#         _("Lead Id {0} with company name {1} already exists").format(
+			#             data.name, data.company_name
+			#         )
+			#     )
+		super(CustomLead, self).validate()
 
 @frappe.whitelist()
 def make_customer(source_name, target_doc=None):
@@ -29,6 +46,12 @@ def _make_customer(source_name, target_doc=None, ignore_permissions=False):
 		target.custom_mobile = source.mobile_no
 		target.custom_surname = source.last_name
 		target.customer_group = source.custom_lead_group
+		target.custom_area = source.custom_area
+		target.custom_society = source.custom_society
+		target.custom_sub_society = source.custom_sub_society
+		target.custom_street = source.custom_street
+		target.custom_customer_group_alias = source.custom_lead_group_alias
+
 
 		
 	doclist = get_mapped_doc(

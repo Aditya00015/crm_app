@@ -1,10 +1,8 @@
 # Copyright (c) 2024, Sanskar and contributors
 # For license information, please see license.txt
 
-# import frappe
 import calendar
 from frappe.utils import getdate
-from frappe.utils import getdate, add_days
 
 import frappe
 
@@ -26,25 +24,72 @@ def get_columns(filters):
     
     columns = [
         {"label": "Sales Person", "fieldname": "sales_person_name", "fieldtype": "Data", "width": 150},
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Data", "width": 100},  # Employee ID column
+        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 150},  # Designation column
     ]
 
     for day in range(1, month_days + 1):
         day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
         weekday_name = day_date.strftime('%a') 
-        columns.append({
-            "label": f"{day} {weekday_name}",
-            "fieldname": f"day_{day}",
-            "fieldtype": "float",
-            "width": 80
-        })
+        week_num = day_date.strftime('%W')  # Get week number
+
+        # Check if it's a Sunday and mark it with the week number
+        if weekday_name == 'Sun':
+            columns.append({
+                "label": f"{day} {weekday_name} (W{week_num})",  # Label with week number
+                "fieldname": f"day_{day}",
+                "fieldtype": "float",
+                "width": 80
+            })
+        else:
+            columns.append({
+                "label": f"{day} {weekday_name}",
+                "fieldname": f"day_{day}",
+                "fieldtype": "float",
+                "width": 80
+            })
     
     return columns
+
+
+def get_employee_holidays(employee_id, filters):
+    # Fetch the holiday list for the employee
+    holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
+    
+    if not holiday_list:
+        return []
+
+    # Fetch the week_of field from the Holiday List doctype
+    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
+    
+    # Fetch holidays from the Holiday child table, month and year specific
+    holidays = frappe.db.sql("""
+        SELECT holiday_date, description
+        FROM `tabHoliday` 
+        WHERE parent = %(holiday_list)s 
+          AND MONTH(holiday_date) = %(month)s 
+          AND YEAR(holiday_date) = %(year)s
+    """, {"holiday_list": holiday_list, "month": filters['month'], "year": filters['year']}, as_dict=1)
+
+    # Determine whether it's a "WO" (Week Off) or "HO" (Holiday)
+    holiday_results = []
+    for holiday in holidays:
+        holiday_status = "WO" if holiday['description'] == week_of else "HO"
+        holiday_results.append({
+            "holiday_date": getdate(holiday['holiday_date']),
+            "status": holiday_status
+        })
+    
+    return holiday_results
+
+
 
 def get_data(filters):
     query = """
         SELECT 
             sp.name AS sales_person_name, 
             emp.name AS employee_id, 
+            emp.designation AS employee_designation,
             dlt.target AS daily_lead_target,
             DAY(l.creation) AS day, 
             dlt.date AS from_date,
@@ -75,12 +120,18 @@ def get_data(filters):
     
     for row in lead_data:
         if row['sales_person_name'] not in sales_person_data:
+            # Fetch employee-specific holidays and statuses (WO or HO)
+            employee_holidays = get_employee_holidays(row['employee_id'], filters)
+            
             sales_person_data[row['sales_person_name']] = {
                 "sales_person_name": row['sales_person_name'],
+                "employee_id": row['employee_id'],
+                "employee_designation": row['employee_designation'],
                 "daily_lead_target": row['daily_lead_target'],
                 "from_date": row['from_date'],
                 "to_date": row['to_date'],
-                "day_leads": {}
+                "day_leads": {},
+                "holidays": employee_holidays  # Store holidays specific to this employee with their status
             }
         
         day_key = f"day_{row['day']}"
@@ -88,7 +139,11 @@ def get_data(filters):
     
     final_data = []
     for person, data in sales_person_data.items():
-        row_data = {"sales_person_name": person}
+        row_data = {
+            "sales_person_name": person,
+            "employee_id": data['employee_id'],
+            "employee_designation": data['employee_designation']
+        }
         
         for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
             day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
@@ -98,13 +153,20 @@ def get_data(filters):
             from_date = data['from_date']
             to_date = data['to_date']
 
-            if from_date and to_date and from_date <= day_date <= to_date:
-                if lead_count >= daily_target:
-                    row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
-                else:
-                    row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+            holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
+
+            if holiday_status == "WO":
+                row_data[day_key] = '<span style="color: orange;">WO</span>'
+            elif holiday_status == "HO":
+                row_data[day_key] = '<span style="color: blue;">HO</span>'
             else:
-                row_data[day_key] = "N/A"
+                if from_date and to_date and from_date <= day_date <= to_date:
+                    if lead_count >= daily_target:
+                        row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                    else:
+                        row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                else:
+                    row_data[day_key] = "N/A"
         
         final_data.append(row_data)
     
