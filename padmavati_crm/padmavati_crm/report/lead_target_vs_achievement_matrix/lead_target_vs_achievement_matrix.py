@@ -158,14 +158,17 @@ def get_data(filters):
     """
 
     conditions = []
-    if filters.get('sales_person'):
-        conditions.append("sp.name IN %(sales_person_list)s")  # Modified to use the sales_person_list
-    
-    if filters.get('company'):
+    # frappe.msgprint(conditions)
+    if filters.get("sales_person"):
+        conditions.append("sp.name IN %(sales_person_list)s")
+
+    if filters.get("company"):
         conditions.append("l.company = %(company)s")
 
-    if conditions:
-        query += " AND " + " AND ".join(conditions)
+    if any("sp.name IN %(sales_person_list)s" in condition for condition in conditions):
+        query += " WHERE " + " AND ".join(conditions)
+
+    # query += " GROUP BY sp.name, DAY(so.creation)"
 
     query += " GROUP BY sp.name, DAY(l.creation)"
     

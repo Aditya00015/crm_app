@@ -197,7 +197,6 @@ def execute(filters=None):
         filters = {}
     
     # Print filters for debugging
-    frappe.msgprint("Filters before assignment:", filters)
 
     # Set default month and year if not provided
     filters["month"] = filters.get("month", getdate().month)
@@ -322,19 +321,16 @@ def get_data(filters):
     sales_person_list = []
 
     if filters.get("team_details") == 1:
-        # Get team members under the selected sales person
         sales_person_list = check_parent_sales_person(filters.get("sales_person"))
     elif filters.get("sales_person"):
-        # If only one sales person is selected, use it directly
         sales_person_list.append({"name": filters["sales_person"]})
     else:
-        # If no sales person is selected, get all sales persons
         sales_person_list = frappe.get_list("Sales Person", fields=["name"])
 
-    # Initialize a dictionary to store sales person data
     sales_person_data = {
         person["name"]: {"sales_person": person["name"]} for person in sales_person_list
     }
+
 
 
     query = """
@@ -357,14 +353,13 @@ def get_data(filters):
     """
     conditions = []
     if filters.get("sales_person"):
-        print("\n\n\n\n\n\nsales person",sales_person_list)
         conditions.append("sp.name IN %(sales_person_list)s")
 
     if filters.get("company"):
         conditions.append("so.company = %(company)s")
 
-    if conditions:
-        query += " AND " + " AND ".join(conditions)
+    if any("sp.name IN %(sales_person_list)s" in condition for condition in conditions):
+        query += " WHERE " + " AND ".join(conditions)
 
     query += " GROUP BY sp.name, DAY(so.creation)"
 
@@ -417,9 +412,7 @@ def get_data(filters):
             from_date = data['from_date']
             to_date = data['to_date']
 
-            # Check for holiday status
             holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
-            # Check for leave status
             leave_status = next((l['leave_type'] for l in data["leaves"] if l["leave_date"] == day_date), None)
 
             if holiday_status == "WO":
@@ -464,6 +457,7 @@ def get_data(filters):
         total_row[day_key] = total_counts[day_key]
 
     final_data.append(total_row)  # Append the total row
+    # print(final_data)
 
     return final_data
 
@@ -516,3 +510,5 @@ def check_parent_sales_person(sales_person_name):
     team_members.append({"name": sales_person_name})
 
     return team_members
+
+
