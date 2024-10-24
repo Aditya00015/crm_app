@@ -37,6 +37,11 @@ frappe.query_reports["Sales Person Visit"] = {
 			fieldtype: "Link",
 			options: "Sales Person",
 		},
+		{
+			fieldname: "team_details",
+			label: __("Team Members"),
+			fieldtype: "Check",
+		},
 	],
 	onload: function (report) {
 		getSalesPersonName(frappe.session.user, function (sales_person_name) {
@@ -44,7 +49,7 @@ frappe.query_reports["Sales Person Visit"] = {
 				frappe.query_report.set_filter_value('sales_person', sales_person_name);
 			}
 		});
-	}
+	},
 };
 function getSalesPersonName(SalesPersonEmailId, callback) {
 	frappe.call({
@@ -62,10 +67,10 @@ function getSalesPersonName(SalesPersonEmailId, callback) {
 	});
 }
 function get_years() {
-    const currentYear = new Date().getFullYear();
-    const yearOptions = [];
-    for (let year = currentYear - 5; year <= currentYear + 5; year++) {
-        yearOptions.push({ value: year, label: year.toString() });
-    }
-    return yearOptions;
+	const currentYear = new Date().getFullYear();
+	const yearOptions = [];
+	for (let year = currentYear - 5; year <= currentYear + 5; year++) {
+		yearOptions.push({ value: year, label: year.toString() });
+	}
+	return yearOptions;
 }

@@ -44,7 +44,14 @@ frappe.query_reports["Lead Target Vs Achievement Matrix"] = {
             options: "Company",
             default: frappe.defaults.get_user_default("Company"),
             reqd: 1,
-        }
+        },
+        
+
+		{
+			fieldname: "team_details",
+			label: __("Team Members"),
+			fieldtype: "Check",
+		},
 	]
 };
 

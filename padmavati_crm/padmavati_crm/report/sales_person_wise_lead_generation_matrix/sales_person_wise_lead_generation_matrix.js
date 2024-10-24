@@ -35,12 +35,10 @@ frappe.query_reports["Sales Person Wise Lead Generation Matrix"] = {
             options: "Sales Person",
         },
         {
-            fieldname: "company",
-            label: __("Company"),
-            fieldtype: "Link",
-            options: "Company",
-            default: frappe.defaults.get_user_default("Company"),
-            reqd: 1,
+            fieldname: "show_only_leads",
+            label: __("Check"),
+            fieldtype: "Check",
+            default: 0 // 0 = unchecked by default
         }
 	]
 };

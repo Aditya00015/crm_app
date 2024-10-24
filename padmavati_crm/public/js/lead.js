@@ -125,7 +125,7 @@ function handleAreaSelection(frm) {
             updateCustomUniqueId(frm, 'custom_area', 'Area');
         }
     } else {
-        frm.set_value('custom_unique_id', '');
+        frm.set_value('custom_unique_code', '');
     }
 }
 function handleSocietySelection(frm) {
@@ -148,7 +148,7 @@ function handleSocietySelection(frm) {
     }
 
     else {
-        frm.set_value('custom_unique_id', '');
+        frm.set_value('custom_unique_code', '');
     }
 }
 
@@ -175,7 +175,7 @@ function handleSubSocietySelection(frm) {
     }
 
     else {
-        frm.set_value('custom_unique_id', '');
+        frm.set_value('custom_unique_code', '');
     }
 }
 
@@ -193,7 +193,7 @@ function handleStreetSelection(frm) {
         updateCustomUniqueId(frm, 'custom_area', 'Area');
     }
     else {
-        frm.set_value('custom_unique_id', '');
+        frm.set_value('custom_unique_code', '');
     }
 }
 
@@ -210,12 +210,12 @@ function updateCustomUniqueId(frm, fieldname, doctype_name) {
             },
             callback: function (r) {
                 if (r.message) {
-                    frm.set_value('custom_unique_id', r.message.unique_code);
+                    frm.set_value('custom_unique_code', r.message.unique_code);
                 }
             }
         });
     } else {
-        frm.set_value('custom_unique_id', '');
+        frm.set_value('custom_unique_code', '');
     }
 }
 
