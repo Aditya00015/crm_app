@@ -94,41 +94,41 @@ class TargetDistribution(Document):
         return total_days_list
 
     def before_submit(self):
-        if self.target_priority == "Urgent":
-            distribution_quantities = {}
-            for dist_row in self.distribution_table:
-                key = (dist_row.brand, dist_row.item_group)
-                if key in distribution_quantities:
-                    distribution_quantities[key] += dist_row.quantity
-                else:
-                    distribution_quantities[key] = dist_row.quantity
-            for target_row in self.item_group:
-                key = (target_row.brand, target_row.item_group)
-                total_distributed_quantity = distribution_quantities.get(key, 0)
+        # if self.target_priority == "Urgent":
+        #     distribution_quantities = {}
+        #     for dist_row in self.distribution_table:
+        #         key = (dist_row.brand, dist_row.item_group)
+        #         if key in distribution_quantities:
+        #             distribution_quantities[key] += dist_row.quantity
+        #         else:
+        #             distribution_quantities[key] = dist_row.quantity
+        #     for target_row in self.item_group:
+        #         key = (target_row.brand, target_row.item_group)
+        #         total_distributed_quantity = distribution_quantities.get(key, 0)
 
-                if total_distributed_quantity == 0:
-                    frappe.throw(
-                        f"{target_row.brand}'s {target_row.item_group} isn't distributed to any Sales Person."
-                    )
-                elif total_distributed_quantity < target_row.quantity:
-                    frappe.throw(
-                        f"Total quantity for {target_row.brand} in {target_row.item_group} "
-                        f"({total_distributed_quantity}) is less than required ({target_row.quantity})."
-                    )
-                elif total_distributed_quantity > target_row.quantity:
-                    frappe.throw(
-                        f"Total quantity for {target_row.brand} in {target_row.item_group} "
-                        f"({total_distributed_quantity}) is greater than required ({target_row.quantity})."
-                    )
-            total_distribution = sum(
-                row.target for row in self.sales_person_lead_distribution
-            )
-            target_value = sum(row.target for row in self.target)
+        #         if total_distributed_quantity == 0:
+        #             frappe.throw(
+        #                 f"{target_row.brand}'s {target_row.item_group} isn't distributed to any Sales Person."
+        #             )
+        #         elif total_distributed_quantity < target_row.quantity:
+        #             frappe.throw(
+        #                 f"Total quantity for {target_row.brand} in {target_row.item_group} "
+        #                 f"({total_distributed_quantity}) is less than required ({target_row.quantity})."
+        #             )
+        #         elif total_distributed_quantity > target_row.quantity:
+        #             frappe.throw(
+        #                 f"Total quantity for {target_row.brand} in {target_row.item_group} "
+        #                 f"({total_distributed_quantity}) is greater than required ({target_row.quantity})."
+        #             )
+        #     total_distribution = sum(
+        #         row.target for row in self.sales_person_lead_distribution
+        #     )
+        #     target_value = sum(row.target for row in self.target)
 
-            if total_distribution != target_value:
-                frappe.throw(
-                    f"Total distributed value ({total_distribution}) does not match target value ({target_value})."
-                )
+        #     if total_distribution != target_value:
+        #         frappe.throw(
+        #             f"Total distributed value ({total_distribution}) does not match target value ({target_value})."
+        #         )
         if self.target_priority == "Regular":
             final_records = {}
             final_spta_records = []

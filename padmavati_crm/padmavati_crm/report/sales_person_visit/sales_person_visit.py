@@ -16,6 +16,7 @@ def get_columns(filters):
     else:
         filters["month"] = int(filters["month"])
         filters["year"] = int(filters["year"])
+        
     month_days = calendar.monthrange(filters["year"], filters["month"])[1]
     columns = [
         {
@@ -39,6 +40,7 @@ def get_columns(filters):
             "width": 300,
         },
     ]
+    
     for day in range(1, month_days + 1):
         day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
         weekday_name = day_date.strftime("%a")
@@ -50,7 +52,16 @@ def get_columns(filters):
                 "width": 80,
             }
         )
+    
+    columns.append({
+        "label": "Total",
+        "fieldname": "total_sales",
+        "fieldtype": "Data",
+        "width": 80,
+    })
+    
     return columns
+
 def get_employee_holidays(employee_id, filters):
     holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
     
@@ -122,14 +133,16 @@ def get_data(filters):
             "sales_person": person["name"],
             "custom_employee_designation": person["custom_employee_designation"],
             "employee": person["employee"],
-            **{f"day_{day}": 0 for day in range(1, 32)},  # Initialize days
+            **{f"day_{day}": 0 for day in range(1, 32)}, 
             "holidays": [],
-            "leaves": []
+            "leaves": [],
+            "total_sales": 0  
         }
         for person in sales_person_list
     }
 
-    # Get holidays and leaves for each sales person
+    day_event_counts = {f"day_{day}": 0 for day in range(1, 32)}
+
     for person in sales_person_list:
         employee_id = person["employee"]
         holidays = get_employee_holidays(employee_id, filters)
@@ -138,14 +151,13 @@ def get_data(filters):
         sales_person_data[person["name"]]["holidays"] = holidays
         sales_person_data[person["name"]]["leaves"] = leaves
 
-    # Event filters
     event_filters = {
         "status": "Closed",
         "starts_on": [
             "between",
             [
                 f"{filters['year']}-{filters['month']}-01",
-                f"{filters['year']}-{filters['month']}-31",
+                f"{filters['year']}-{filters['month']}-{calendar.monthrange(filters['year'], filters['month'])[1]}",
             ],
         ],
     }
@@ -167,24 +179,47 @@ def get_data(filters):
         if sales_person in sales_person_data:
             day_key = f"day_{event_day}"
             sales_person_data[sales_person][day_key] += 1
+            sales_person_data[sales_person]["total_sales"] += 1 
+            day_event_counts[day_key] += 1
 
     for person in sales_person_data.values():
-        for holiday in person["holidays"]:
-            holiday_date = holiday['holiday_date'].day
-            holiday_key = f"day_{holiday_date}"
+        holiday_dates_set = {holiday['holiday_date'].day: holiday['status'] for holiday in person["holidays"]}
+
+        for day in range(1, 32): 
+            holiday_key = f"day_{day}"
             if holiday_key in person:
-                # Mark as holiday (you can use any representation you want)
-                person[holiday_key] = f"HO"  # You can also add 1 for holiday count if needed
+                if day in holiday_dates_set:
+                    status = holiday_dates_set[day]
+                    if status == "WO":
+                        person[holiday_key] = '<span style="color: orange;">WO</span>'
+                    elif status == "HO":
+                        person[holiday_key] = '<span style="color: blue;">HO</span>'
+                    else:
+                        person[holiday_key] = '' 
+                else:
+                    continue 
 
         for leave in person["leaves"]:
             leave_date = leave.day
             leave_key = f"day_{leave_date}"
             if leave_key in person:
-                # Mark as leave (you can use any representation you want)
-                person[leave_key] = f"LE"  # You can also add 1 for leave count if needed
-    print("\n\n\n\n\n\n\n\n\n\n",list(sales_person_data.values()))
+                person[leave_key] = '<span style="color: purple;">Leave</span>' 
 
-    return list(sales_person_data.values())
+    summary_row = {
+        "sales_person": "Total Events",
+        "custom_employee_designation": "",
+        "employee": "",
+        "total_sales": sum(day_event_counts.values()),
+    }
+
+    for day in range(1, 32):
+        day_key = f"day_{day}"
+        summary_row[day_key] = day_event_counts[day_key]
+
+    sales_person_data_list = list(sales_person_data.values())
+    sales_person_data_list.append(summary_row)
+
+    return sales_person_data_list
 
 
 def check_parent_sales_person(sales_person):

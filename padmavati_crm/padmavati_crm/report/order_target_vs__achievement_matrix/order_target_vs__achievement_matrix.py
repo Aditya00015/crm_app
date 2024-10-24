@@ -195,15 +195,22 @@ from datetime import timedelta  # Add this line
 def execute(filters=None):
     if not filters:
         filters = {}
+    
+    # Print filters for debugging
+    print("Filters before assignment:", filters)
 
     # Set default month and year if not provided
     filters["month"] = filters.get("month", getdate().month)
     filters["year"] = filters.get("year", getdate().year)
 
+    # Print filters after assignment
+    print("Filters after assignment:", filters)
+
     columns = get_columns(filters)
     data = get_data(filters)
 
     return columns, data
+
 
 def get_columns(filters):
     # Convert filters to integers
@@ -330,6 +337,24 @@ def get_data(filters):
     }
 
 
+    # query = """
+    #     SELECT 
+    #         sp.name AS sales_person_name, 
+    #         emp.name AS employee_id, 
+    #         emp.employee_name AS employee_full_name,
+    #         emp.designation AS designation,
+    #         digt.target AS daily_lead_target,
+    #         DAY(so.creation) AS day, 
+    #         digt.date AS from_date,
+    #         digt.to_date AS to_date,
+    #         COUNT(DISTINCT so.name) AS lead_count  -- Count distinct leads to avoid duplicates
+    #     FROM `tabSales Person` sp
+    #     LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
+    #     LEFT JOIN `tabSales Order` so 
+    #     ON so.custom_sales_person = sp.name AND MONTH(so.creation) = %(month)s AND YEAR(so.creation) = %(year)s
+    #     LEFT JOIN `tabDaily Item Group Target` digt ON digt.parent = sp.name
+
+    # """
     query = """
         SELECT 
             sp.name AS sales_person_name, 
@@ -343,13 +368,13 @@ def get_data(filters):
             COUNT(DISTINCT so.name) AS lead_count  -- Count distinct leads to avoid duplicates
         FROM `tabSales Person` sp
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
-        LEFT JOIN `tabSales Order` so ON so.custom_sales_person = sp.name
+        LEFT JOIN `tabSales Order` so ON so.custom_sales_person = sp.name AND MONTH(so.creation) = %(month)s AND YEAR(so.creation) = %(year)s
         LEFT JOIN `tabDaily Item Group Target` digt ON digt.parent = sp.name
-        WHERE MONTH(so.creation) = %(month)s AND YEAR(so.creation) = %(year)s
     """
 
     conditions = []
     if filters.get("sales_person"):
+        print("\n\n\n\n\n\nsales person",sales_person_list)
         conditions.append("sp.name IN %(sales_person_list)s")
 
     if filters.get("company"):
@@ -362,8 +387,7 @@ def get_data(filters):
 
     # lead_data = frappe.db.sql(query, filters, as_dict=1)
     lead_data = frappe.db.sql(query, {"month": filters["month"], "year": filters["year"], "sales_person_list": [sp["name"] for sp in sales_person_list], "company": filters.get('company')}, as_dict=1)
-    print("\n\n\n\n\n\n\n\n\n\n",lead_data)
-
+    print(lead_data,"\n\n\n\n\n\n\n\n\n\nlead_data")
     sales_person_data = {}
 
     for row in lead_data:

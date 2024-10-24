@@ -123,7 +123,23 @@ def get_data(filters):
         person["name"]: {"sales_person": person["name"]} for person in sales_person_list
     }
 
-    # Main query to fetch lead data
+    # query = """
+    #     SELECT 
+    #         sp.name AS sales_person_name, 
+    #         emp.name AS employee_id,
+    #         emp.employee_name AS employee_name, 
+    #         emp.designation AS employee_designation,
+    #         dlt.target AS daily_lead_target,
+    #         DAY(l.creation) AS day, 
+    #         dlt.date AS from_date,
+    #         dlt.to AS to_date,
+    #         COUNT(DISTINCT l.name) AS lead_count
+    #     FROM `tabSales Person` sp
+    #     LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
+    #     LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name
+    #     LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
+    #     WHERE MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
+    # """
     query = """
         SELECT 
             sp.name AS sales_person_name, 
@@ -137,12 +153,10 @@ def get_data(filters):
             COUNT(DISTINCT l.name) AS lead_count
         FROM `tabSales Person` sp
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
-        LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name
+        LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name AND MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
         LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
-        WHERE MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
     """
 
-    # Add conditions based on the filters
     conditions = []
     if filters.get('sales_person'):
         conditions.append("sp.name IN %(sales_person_list)s")  # Modified to use the sales_person_list
@@ -150,13 +164,11 @@ def get_data(filters):
     if filters.get('company'):
         conditions.append("l.company = %(company)s")
 
-    # Add conditions to the query
     if conditions:
         query += " AND " + " AND ".join(conditions)
 
     query += " GROUP BY sp.name, DAY(l.creation)"
     
-    # Run the query and return the results
     lead_data = frappe.db.sql(query, {"month": filters["month"], "year": filters["year"], "sales_person_list": [sp["name"] for sp in sales_person_list], "company": filters.get('company')}, as_dict=1)
 
 
@@ -239,7 +251,6 @@ def get_data(filters):
         
         final_data.append(row_data)
     
-    # Add a final row for day-wise total leads
     total_row = {
         "sales_person_name": "Total",
         "employee_id": "",
@@ -265,7 +276,6 @@ def check_parent_sales_person(sales_person_name):
     team_members = []
 
     def fetch_team_members(parent_name):
-        # Query to get child sales persons (team members) under the parent sales person
         members = frappe.db.sql("""
             SELECT name 
             FROM `tabSales Person` 
