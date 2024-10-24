@@ -259,20 +259,22 @@ def get_data(filters):
 
         if month_leads_target is not None and month_leads_target > 0:
             achievement_percentage = (month_leads_generated / month_leads_target) * 100
-            negative_threshold = performance_category_list[0]["Percentage"]
-            positive_threshold = performance_category_list[1]["Percentage"]
+            sorted_categories = sorted(performance_category_list, key=lambda x: x["Percentage"])
+            entry["sales_person_performance"] = None
 
-            if achievement_percentage >= positive_threshold:
+            for category in sorted_categories:
+                if achievement_percentage >= category["Percentage"]:
+                    entry["sales_person_performance"] = (
+                        f"<span style='color: {category['Color']}; text-align: center;width: 100%;display: block;'>{category['Category']}</span>"
+                    )
+            if not entry["sales_person_performance"]:
+                lowest_category = sorted_categories[0]
                 entry["sales_person_performance"] = (
-                    f"<span style='color : {performance_category_list[1]["Color"]}; text-align: center;width: 100%;display: block;'>{performance_category_list[1]["Category"]}</span>"
-                )
-            elif achievement_percentage <= negative_threshold:
-                entry["sales_person_performance"] = (
-                    f"<span style='color : {performance_category_list[0]["Color"]}; text-align: center;width: 100%;display: block;'>{performance_category_list[0]["Category"]}</span>"
+                    f"<span style='color: {lowest_category['Color']}; text-align: center;width: 100%;display: block;'>{lowest_category['Category']}</span>"
                 )
         else:
             entry["sales_person_performance"] = (
-                f"<span style = 'text-align: center;width: 100%;display: block;'>No Target</span>"
+                f"<span style='text-align: center;width: 100%;display: block;'>No Target</span>"
             )
     return data
 
