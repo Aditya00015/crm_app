@@ -112,6 +112,7 @@ def get_employee_leaves(employee_id, filters):
 def get_data(filters):
     sales_person_list = []
 
+    # Get sales person list based on selected sales person
     if filters.get("team_details") == 1:
         sales_person_list = check_parent_sales_person(filters.get("sales_person"))
     elif filters.get("sales_person"):
@@ -119,27 +120,24 @@ def get_data(filters):
     else:
         sales_person_list = frappe.get_list("Sales Person", fields=["name"])
 
+    # Ensure sales_person_list is not empty before proceeding
+    if not sales_person_list:
+        return []
+
+    # Prepare a list of sales person names
+    sales_person_names = [sp["name"] for sp in sales_person_list]
+
+    # Initialize the sales person data dictionary
     sales_person_data = {
-        person["name"]: {"sales_person": person["name"]} for person in sales_person_list
+        person["name"]: {
+            "sales_person_name": person["name"],
+            "day_leads": {},
+            "total_lead_count": 0
+        }
+        for person in sales_person_list
     }
 
-    # query = """
-    #     SELECT 
-    #         sp.name AS sales_person_name, 
-    #         emp.name AS employee_id,
-    #         emp.employee_name AS employee_name, 
-    #         emp.designation AS employee_designation,
-    #         dlt.target AS daily_lead_target,
-    #         DAY(l.creation) AS day, 
-    #         dlt.date AS from_date,
-    #         dlt.to AS to_date,
-    #         COUNT(DISTINCT l.name) AS lead_count
-    #     FROM `tabSales Person` sp
-    #     LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
-    #     LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name
-    #     LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
-    #     WHERE MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
-    # """
+    # SQL query to get lead data
     query = """
         SELECT 
             sp.name AS sales_person_name, 
@@ -155,24 +153,16 @@ def get_data(filters):
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
         LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name AND MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
         LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
+        WHERE sp.name IN %(sales_person_list)s
+        GROUP BY sp.name, DAY(l.creation)
     """
 
-    conditions = []
-    # frappe.msgprint(conditions)
-    if filters.get("sales_person"):
-        conditions.append("sp.name IN %(sales_person_list)s")
-
-    if filters.get("company"):
-        conditions.append("l.company = %(company)s")
-
-    if any("sp.name IN %(sales_person_list)s" in condition for condition in conditions):
-        query += " WHERE " + " AND ".join(conditions)
-
-    # query += " GROUP BY sp.name, DAY(so.creation)"
-
-    query += " GROUP BY sp.name, DAY(l.creation)"
-    
-    lead_data = frappe.db.sql(query, {"month": filters["month"], "year": filters["year"], "sales_person_list": [sp["name"] for sp in sales_person_list], "company": filters.get('company')}, as_dict=1)
+    lead_data = frappe.db.sql(query, {
+        "month": filters["month"], 
+        "year": filters["year"], 
+        "sales_person_list": tuple(sales_person_names),  # Use tuple for SQL IN clause
+        "company": filters.get('company')
+    }, as_dict=1)
 
 
     sales_person_data = {}

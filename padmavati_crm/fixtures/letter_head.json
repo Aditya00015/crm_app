@@ -1,0 +1,25 @@
+[
+ {
+  "align": "Left",
+  "content": "<div style=\"display: flex; justify-content: space-between; align-items: center;padding: 10px;\">\n    <div style=\"width: 110px;\">\n        <img src=\"/files/SB logo White final.png\" style=\"width: 40px; height: 40px;\">\n    </div>\n    <h2 style=\"margin: 0 !important; text-transform: uppercase; font-size: 24px;\">{{doc.doctype}}</h2>\n    <div>\n        <img src=\"/files/SHIOK-removebg-preview 1.47c582597de2e334a11f.png\" style=\"width: 110px; height: 40px;\">\n    </div>\n</div>",
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Letter Head",
+  "footer": "",
+  "footer_align": "Left",
+  "footer_image": null,
+  "footer_image_height": 0.0,
+  "footer_image_width": 0.0,
+  "footer_script": null,
+  "footer_source": "HTML",
+  "header_script": null,
+  "image": null,
+  "image_height": 0.0,
+  "image_width": 0.0,
+  "is_default": 1,
+  "letter_head_name": "Commom Header",
+  "modified": "2024-10-28 17:23:00.873086",
+  "name": "Commom Header",
+  "source": "HTML"
+ }
+]

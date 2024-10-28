@@ -255,8 +255,15 @@ fixtures = [
         "dt": "Workspace",
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
-     {
+    {
         "dt": "Property Setter",
         "filters": [["module", "=", "Padmavati_CRM"]],
+    },
+    {
+        "dt": "Print Format",
+        "filters": [["module", "=", "Padmavati_CRM"]],
+    },
+    {
+        "dt": "Letter Head"
     },
 ]
