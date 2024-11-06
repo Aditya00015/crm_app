@@ -48,6 +48,7 @@ doctype_js = {
     "Holiday List": "public/js/holiday_list.js",
     "Sales Person": "public/js/sales_person.js",
     "Customer": "public/js/customer.js",
+    "Employee": "public/js/employee.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -151,6 +152,13 @@ override_doctype_class = {
 # 		"on_trash": "method"
 # 	}
 # }
+
+doc_events = {
+    "Sales Person": {
+        "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
+    }
+}
+
 
 # Scheduled Tasks
 # ---------------

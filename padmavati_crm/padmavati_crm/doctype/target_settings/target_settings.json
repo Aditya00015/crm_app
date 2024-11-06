@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-11-06 11:02:19.248526",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "default_template_category",
+  "annual_auto_repeat_template",
+  "sales_target_grace_period_days"
+ ],
+ "fields": [
+  {
+   "description": "Select a template to automatically repeat actions or entries for each period in the fiscal year.",
+   "fieldname": "annual_auto_repeat_template",
+   "fieldtype": "Link",
+   "label": "Annual Auto Repeat Template",
+   "options": "Target Template Category"
+  },
+  {
+   "description": "After the set amount of days the target will be taken in consideration.",
+   "fieldname": "sales_target_grace_period_days",
+   "fieldtype": "Int",
+   "label": "Sales Target Grace Period (Days)"
+  },
+  {
+   "description": "Template category to be set by default  ",
+   "fieldname": "default_template_category",
+   "fieldtype": "Link",
+   "label": "Default Template Category",
+   "options": "Target Template Category"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-11-06 15:57:56.868888",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Target Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

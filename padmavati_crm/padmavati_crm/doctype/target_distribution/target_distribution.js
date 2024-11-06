@@ -87,7 +87,6 @@ frappe.ui.form.on("Target Distribution", {
 				},
 				callback: (r) => {
 					let response = r.message[0].name;
-					console.log(response);
 					frm.set_value("holiday_list", response);
 					frm.refresh_field("holiday_list");
 					if (debounceTimeout) {
