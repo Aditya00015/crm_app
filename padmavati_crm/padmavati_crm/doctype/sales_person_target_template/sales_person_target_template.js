@@ -203,7 +203,7 @@ frappe.ui.form.on("Target Distribution Table", {
   quantity_per_day: function (frm, cdt, cdn) {
     let row = locals[cdt][cdn];
     row.quantity = frm.doc.total_days * row.quantity_per_day;
-    frm.refresh_field("item_group");
+    frm.refresh_field("item_group_distribution");
   },
 });
 
@@ -234,6 +234,14 @@ frappe.ui.form.on("Lead Distribution", {
   per_day_target: function (frm, cdt, cdn) {
     let row = locals[cdt][cdn];
     row.target = frm.doc.total_days * row.per_day_target;
-    frm.refresh_field("target");
+    frm.refresh_field("lead_allocation");
+  },
+});
+
+frappe.ui.form.on("Visit Distribution", {
+  per_day_target: function (frm, cdt, cdn) {
+    let row = locals[cdt][cdn];
+    row.final_target = frm.doc.total_days * row.per_day_target;
+    frm.refresh_field("visit_allocation");
   },
 });

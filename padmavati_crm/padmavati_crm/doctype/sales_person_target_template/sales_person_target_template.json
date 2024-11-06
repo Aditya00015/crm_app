@@ -33,6 +33,8 @@
   "total_days",
   "section_break_lhlf",
   "lead_allocation",
+  "section_break_ldxx",
+  "visit_allocation",
   "section_break_cpqq",
   "item_group_wise",
   "column_break_caea",
@@ -136,7 +138,7 @@
   {
    "fieldname": "lead_and_item_allocation_tab",
    "fieldtype": "Tab Break",
-   "label": "Lead and Item Allocation"
+   "label": "Lead , Item and Visit Allocation"
   },
   {
    "fieldname": "total_days",
@@ -231,12 +233,22 @@
    "fieldtype": "Int",
    "label": "Performance Grace Period",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_break_ldxx",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "visit_allocation",
+   "fieldtype": "Table",
+   "label": "Visit Allocation",
+   "options": "Visit Distribution"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-11-06 16:13:20.572723",
+ "modified": "2024-11-06 18:19:03.751063",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Template",

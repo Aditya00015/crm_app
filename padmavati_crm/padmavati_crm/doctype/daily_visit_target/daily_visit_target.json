@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-11-06 18:14:17.568997",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "from",
+  "to",
+  "including_sundays",
+  "consider_holiday_list",
+  "holiday_list",
+  "target"
+ ],
+ "fields": [
+  {
+   "fieldname": "from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From"
+  },
+  {
+   "fieldname": "to",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To"
+  },
+  {
+   "default": "0",
+   "fieldname": "including_sundays",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Including Sundays"
+  },
+  {
+   "default": "0",
+   "fieldname": "consider_holiday_list",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Consider Holiday List"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-11-06 18:19:23.465669",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Daily Visit Target",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,38 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-11-06 18:15:12.533005",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "per_day_target",
+  "final_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "per_day_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Per Day Target"
+  },
+  {
+   "fieldname": "final_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Final Target"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-11-06 18:15:36.728501",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Visit Distribution",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
