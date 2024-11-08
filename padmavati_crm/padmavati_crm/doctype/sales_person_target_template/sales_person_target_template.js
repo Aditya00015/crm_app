@@ -105,11 +105,11 @@ frappe.ui.form.on("Sales Person Target Template", {
       frm.refresh_field("total_days");
     });
   },
-  template_category(frm) {
+  template_category: function (frm) {
     frappe.db
       .get_single_value("Target Settings", "annual_auto_repeat_template")
-      .then((r) => {
-        if (r === frm.doc.template_category) {
+      .then((auto_repeat_template) => {
+        if (auto_repeat_template === frm.doc.template_category) {
           frm.call("get_fiscal_year").then((r) => {
             if (r) {
               frm.set_df_property("from_date", "read_only", 1);
@@ -120,7 +120,13 @@ frappe.ui.form.on("Sales Person Target Template", {
               });
             }
           });
+        } else {
+          frm.set_df_property("from_date", "read_only", 0);
+          frm.set_df_property("to_date", "read_only", 0);
         }
+      })
+      .catch((error) => {
+        console.error("Error fetching template:", error);
       });
   },
 });
@@ -196,7 +202,7 @@ frappe.ui.form.on("Target Distribution Table", {
     frm.fields_dict["item_group_distribution"].grid.get_field("uom").get_query =
       function () {
         return {
-          filters: [["UOM", "name", "in", ["Nos", "Box"]]],
+          filters: [["UOM", "name", "in", ["Box"]]],
         };
       };
   },
@@ -219,7 +225,7 @@ frappe.ui.form.on("Item Code Distribution", {
     frm.fields_dict["item_distribution"].grid.get_field("uom").get_query =
       function () {
         return {
-          filters: [["UOM", "name", "in", ["Nos", "Box"]]],
+          filters: [["UOM", "name", "in", ["Box"]]],
         };
       };
   },

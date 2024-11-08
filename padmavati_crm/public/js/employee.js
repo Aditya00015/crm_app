@@ -8,6 +8,7 @@ frappe.ui.form.on("Employee", {
           "=",
           frm.doc.designation,
         ],
+        ["Sales Person Target Template", "enabled", "=", 1],
       ];
 
       if (frm.doc.custom_country) {
@@ -50,6 +51,5 @@ frappe.ui.form.on("Employee", {
         filters: filters,
       };
     });
-         
   },
 });

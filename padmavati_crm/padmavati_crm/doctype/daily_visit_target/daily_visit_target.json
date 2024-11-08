@@ -11,16 +11,19 @@
   "including_sundays",
   "consider_holiday_list",
   "holiday_list",
+  "target_type",
   "target"
  ],
  "fields": [
   {
+   "columns": 3,
    "fieldname": "from",
    "fieldtype": "Date",
    "in_list_view": 1,
    "label": "From"
   },
   {
+   "columns": 3,
    "fieldname": "to",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -30,14 +33,12 @@
    "default": "0",
    "fieldname": "including_sundays",
    "fieldtype": "Check",
-   "in_list_view": 1,
    "label": "Including Sundays"
   },
   {
    "default": "0",
    "fieldname": "consider_holiday_list",
    "fieldtype": "Check",
-   "in_list_view": 1,
    "label": "Consider Holiday List"
   },
   {
@@ -47,16 +48,24 @@
    "options": "Holiday List"
   },
   {
+   "columns": 1,
    "fieldname": "target",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Target"
+  },
+  {
+   "columns": 3,
+   "fieldname": "target_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Target Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-06 18:19:23.465669",
+ "modified": "2024-11-07 12:18:59.265643",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Daily Visit Target",

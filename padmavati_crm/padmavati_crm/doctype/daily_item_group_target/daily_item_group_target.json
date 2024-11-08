@@ -13,10 +13,13 @@
   "to_date",
   "target",
   "included_sundays",
-  "consider_holiday_list"
+  "consider_holiday_list",
+  "holiday_list",
+  "target_type"
  ],
  "fields": [
   {
+   "columns": 2,
    "fieldname": "item_group",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -24,6 +27,7 @@
    "options": "Item Group"
   },
   {
+   "columns": 1,
    "fieldname": "uom",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -38,14 +42,14 @@
    "label": "From Date"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "target",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Target"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "brand",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -70,12 +74,23 @@
    "fieldname": "consider_holiday_list",
    "fieldtype": "Check",
    "label": "Considered Holiday List"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "target_type",
+   "fieldtype": "Data",
+   "label": "Target Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-10-02 18:05:38.123734",
+ "modified": "2024-11-08 17:08:11.778362",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Daily Item Group Target",

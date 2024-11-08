@@ -9,6 +9,7 @@
   "section_break_vncu",
   "title",
   "amended_from",
+  "enabled",
   "column_break_ntff",
   "template_category",
   "title_showcase",
@@ -35,13 +36,10 @@
   "lead_allocation",
   "section_break_ldxx",
   "visit_allocation",
-  "section_break_cpqq",
-  "item_group_wise",
-  "column_break_caea",
-  "item_code_wise",
   "section_break_yooq",
+  "item_group_wise",
+  "item_code_wise",
   "item_group_distribution",
-  "section_break_lixg",
   "item_distribution"
  ],
  "fields": [
@@ -166,18 +164,10 @@
    "options": "Target Template Category"
   },
   {
-   "fieldname": "section_break_cpqq",
-   "fieldtype": "Section Break"
-  },
-  {
    "default": "0",
    "fieldname": "item_group_wise",
    "fieldtype": "Check",
    "label": "Item Group Wise"
-  },
-  {
-   "fieldname": "column_break_caea",
-   "fieldtype": "Column Break"
   },
   {
    "default": "0",
@@ -195,10 +185,6 @@
    "fieldtype": "Table",
    "label": "Item Group Distribution",
    "options": "Target Distribution Table"
-  },
-  {
-   "fieldname": "section_break_lixg",
-   "fieldtype": "Section Break"
   },
   {
    "depends_on": "eval:(doc.item_code_wise) === 1;",
@@ -243,12 +229,17 @@
    "fieldtype": "Table",
    "label": "Visit Allocation",
    "options": "Visit Distribution"
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
   }
  ],
  "index_web_pages_for_search": 1,
- "is_submittable": 1,
  "links": [],
- "modified": "2024-11-06 18:19:03.751063",
+ "modified": "2024-11-08 15:23:05.280801",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Template",
@@ -265,10 +256,10 @@
    "report": 1,
    "role": "System Manager",
    "share": 1,
-   "submit": 1,
    "write": 1
   }
  ],
+ "search_fields": "template_category",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
