@@ -70,7 +70,7 @@ class SalesPersonTargetTemplate(Document):
             "year_end_date": fiscal_year_end_date,
             "year_start_date": current_date,
         }
-
+        
 
 @frappe.whitelist()
 def update_to_date():
@@ -80,7 +80,7 @@ def update_to_date():
     next_fiscal_year_start_date = get_year_start(next_year)
     next_fiscal_year_end_date = get_year_ending(next_year)
 
-    if date(2024,12,31) == current_fiscal_year_end_date:
+    if datetime.now().date() == current_fiscal_year_end_date:
         default_template = frappe.db.get_single_value("Target Settings", "annual_auto_repeat_template")
         sales_person_target_templates = frappe.db.get_list(
             "Sales Person Target Template", filters={"enabled": 1}, fields=["*"]
