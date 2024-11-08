@@ -1,8 +1,4 @@
-# Copyright (c) 2024, Sanskar and contributors
-# For license information, please see license.txt
-
-# import frappe
-
+# Import necessary libraries
 import calendar
 from frappe.utils import getdate
 import frappe
@@ -18,8 +14,8 @@ def get_columns(filters):
         filters['month'] = getdate().month
         filters['year'] = getdate().year
     else:
-        filters['month'] = int(filters['month'])  
-        filters['year'] = int(filters['year'])    
+        filters['month'] = int(filters['month'])
+        filters['year'] = int(filters['year'])
 
     month_days = calendar.monthrange(filters['year'], filters['month'])[1]
     week_ranges = []
@@ -54,15 +50,23 @@ def get_columns(filters):
     return columns
 
 def get_data(filters):
-    sales_person_list = frappe.get_list("Sales Person", fields=["name", "employee"]) if not filters.get("sales_person") else [{"name": filters["sales_person"]}]
+    if filters.get("sales_person"):
+        sales_person_list = [{"name": filters["sales_person"]}]
+        
+        if filters.get("team_details"):
+            team_members = check_parent_sales_person(filters["sales_person"])
+            sales_person_list.extend({"name": member["name"]} for member in team_members)
+    else:
+        sales_person_list = frappe.get_list("Sales Person", fields=["name", "employee"])
+
     if not sales_person_list:
         return []
 
     employee_details = {
         sp['name']: frappe.db.get_value("Employee", sp['employee'], ["name", "employee_name", "designation"], as_dict=True)
-        for sp in sales_person_list if sp['employee']
+        for sp in sales_person_list if sp.get('employee')
     }
-    
+
     sales_person_data = {
         sp["name"]: {
             "sales_person_name": sp["name"],
@@ -70,7 +74,8 @@ def get_data(filters):
             "employee_name": employee_details.get(sp["name"], {}).get("employee_name"),
             "employee_designation": employee_details.get(sp["name"], {}).get("designation"),
             "total_lead_count": 0,
-            "weekly_leads": {}
+            "weekly_leads": {},
+            "weekly_targets": {} 
         }
         for sp in sales_person_list
     }
@@ -80,11 +85,15 @@ def get_data(filters):
             sp.name AS sales_person_name, 
             DAY(l.creation) AS day, 
             WEEK(l.creation) - WEEK(DATE_SUB(l.creation, INTERVAL DAY(l.creation) - 1 DAY)) + 1 AS week,
-            COUNT(DISTINCT l.name) AS lead_count
+            COUNT(DISTINCT l.name) AS lead_count,
+            dlt.target AS daily_lead_target,
+            dlt.date AS from_date,
+            dlt.to AS to_date
         FROM `tabSales Person` sp
         LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name 
-                               AND MONTH(l.creation) = %(month)s 
-                               AND YEAR(l.creation) = %(year)s
+                            AND MONTH(l.creation) = %(month)s 
+                            AND YEAR(l.creation) = %(year)s
+        LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
         WHERE sp.name IN %(sales_person_list)s
         GROUP BY sp.name, WEEK(l.creation)
     """, {
@@ -98,14 +107,18 @@ def get_data(filters):
     for row in lead_data:
         sales_person = sales_person_data[row["sales_person_name"]]
         week_key = f"week_{row['week']}"
+        # print(row['week'])
         sales_person["weekly_leads"][week_key] = row["lead_count"]
         sales_person["total_lead_count"] += row["lead_count"]
-
+        
+        if row["daily_lead_target"]:
+            days_in_week = 7  # For simplicity, assuming each week is 7 days
+            weekly_target = row["daily_lead_target"] * days_in_week
+            sales_person["weekly_targets"]["week_2"] = weekly_target
         if week_key not in week_totals:
             week_totals[week_key] = 0
         week_totals[week_key] += row["lead_count"]
 
-    # Build final data
     final_data = []
     for person, data in sales_person_data.items():
         row_data = {
@@ -116,11 +129,20 @@ def get_data(filters):
             "total_leads_of_month": data["total_lead_count"]
         }
         
-        # Populate weekly lead counts
         for i in range(1, (calendar.monthrange(filters['year'], filters['month'])[1] // 7) + 2):
             week_key = f"week_{i}"
-            row_data[week_key] = data["weekly_leads"].get(week_key, 0)
-        
+            week_leads = data["weekly_leads"].get(week_key, 0)
+            week_target = data["weekly_targets"].get(week_key, 0)
+            
+            
+            row_data[week_key] = week_leads
+            
+
+            if week_target > 0:
+                row_data[f"{week_key}_ratio"] = week_leads / week_target
+            else:
+                row_data[f"{week_key}_ratio"] = 0
+
         final_data.append(row_data)
 
     # Add a total row
@@ -138,3 +160,23 @@ def get_data(filters):
 
     final_data.append(total_row)
     return final_data
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member["name"])
+
+    fetch_team_members(sales_person_name)
+    return team_members

@@ -30,7 +30,26 @@ frappe.query_reports["Week Wise Lead Target Vs Achievement"] = {
         "fieldtype": "Select",
         "options": Array.from({ length: 10 }, (_, i) => new Date().getFullYear() - i),
         "default": new Date().getFullYear(),
-    }
+    },
+    {
+        "fieldname": "sales_person",
+        "label": __("Sales Person"),
+        "fieldtype": "Link",
+        "options": "Sales Person",
+    },
+    {
+        "fieldname": "company",
+        "label": __("Company"),
+        "fieldtype": "Link",
+        "options": "Company",
+        "default": frappe.defaults.get_user_default("Company"),
+        "reqd": 1,
+    },
+    {
+        "fieldname": "team_details",
+        "label": __("Team Members"),
+        "fieldtype": "Check",
+    },
 ]
 
 };

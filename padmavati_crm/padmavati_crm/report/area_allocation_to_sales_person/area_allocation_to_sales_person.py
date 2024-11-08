@@ -52,12 +52,10 @@ def execute(filters=None):
             WHERE 
                 1 = 1
         """
-        # If 'include_inactive' is not checked, include only records where sales_person is not null (active)
         if include_inactive:
             query += " AND cz.sales_person IS NOT NULL"
         return query
 
-    # Process single selected doctype
     if selected_doctype in doctype_table_map:
         table_name = doctype_table_map[selected_doctype]
         query = build_query(table_name, selected_doctype)

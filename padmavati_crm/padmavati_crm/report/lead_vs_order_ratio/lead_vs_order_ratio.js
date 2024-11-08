@@ -13,7 +13,7 @@ frappe.query_reports["Lead Vs Order Ratio"] = {
             "fieldtype": "Date",
             "default": frappe.datetime.get_today(),
             "reqd": 1
-        },
+        },  
         {
             "fieldname": "sales_person",
             "label": __("Sales Person"),
@@ -27,6 +27,11 @@ frappe.query_reports["Lead Vs Order Ratio"] = {
 			"fieldtype": "Link",
             "options": "Designation",
             "reqd": 0  
-        }
+        },
+        {
+			"fieldname": "team_details",
+			"label": __("Team Members"),
+			"fieldtype": "Check",
+		},
     ]
 };

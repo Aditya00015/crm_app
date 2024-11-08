@@ -13,7 +13,8 @@ def get_columns():
         {"label": "Employee Name", "fieldname": "full_name", "fieldtype": "Data", "width": 150},
         {"label": "Lead Count", "fieldname": "lead_count", "fieldtype": "Int", "width": 150},
         {"label": "Order Count", "fieldname": "order_count", "fieldtype": "Int", "width": 150},
-        {"label": "Order Conversion Percentage", "fieldname": "conversion_percentage", "fieldtype": "Float", "width": 150}
+        {"label": "Order Conversion Percentage", "fieldname": "conversion_percentage", "fieldtype": "Float", "width": 150},
+        {"label": "Allocated Area", "fieldname": "allocated_locations", "fieldtype": "Data", "width": 200}
     ]
 
 def get_data(filters):
@@ -21,6 +22,8 @@ def get_data(filters):
     to_date = filters.get("to_date")
     sales_person = filters.get("sales_person")
     designation = filters.get("designation")
+    team_details = filters.get("team_details") 
+    
     
     query = """
         SELECT 
@@ -29,8 +32,9 @@ def get_data(filters):
             sp.employee AS sales_person_name,
             e.designation as designation,
             e.employee_name AS full_name,
+            ll.location_name AS allocated_locations,
             SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) AS order_count,
-            -- Calculate the conversion percentage (order_count / lead_count)
+            
             CASE 
                 WHEN COUNT(l.name) = 0 THEN 0 
                 ELSE (SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) / COUNT(l.name)) * 100
@@ -45,7 +49,8 @@ def get_data(filters):
             `tabSales Person` sp ON sp.name = l.custom_sales_person
         LEFT JOIN
             `tabEmployee` e ON e.name = sp.employee
-        
+        LEFT JOIN 
+            `tabLocation List` ll ON ll.sales_person = sp.name
         WHERE 
             l.custom_sales_person IS NOT NULL
             AND l.creation >= %s
@@ -54,9 +59,17 @@ def get_data(filters):
     
     query_args = [from_date, to_date]
     
-    if sales_person:
-        query += " AND l.custom_sales_person = %s"
-        query_args.append(sales_person)
+    if team_details:
+        team_members = check_parent_sales_person(sales_person)
+        team_member_names = [member['name'] for member in team_members]
+        
+        if team_member_names:
+            query += " AND l.custom_sales_person IN (%s)" % ", ".join(["%s"] * len(team_member_names))
+            query_args.extend(team_member_names)
+    else:
+        if sales_person:
+            query += " AND l.custom_sales_person = %s"
+            query_args.append(sales_person)
     
     if designation:
         query += " AND e.designation = %s"
@@ -93,3 +106,27 @@ def get_data(filters):
     data.append(total_row)
     
     return data
+
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
+    return team_members
+
