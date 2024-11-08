@@ -151,7 +151,7 @@ override_doctype_class = {
 # 		"on_cancel": "method",
 # 		"on_trash": "method"
 # 	}
-# }
+# } 
 
 doc_events = {
     "Sales Person": {
@@ -163,12 +163,14 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
+scheduler_events = {
+    "update_to_date" : {
+        "48 17 * * *" : [
+            "padmavati_crm.padmavati_crm.doctype.sales_person_target_template.sales_person_target_template.update_to_date"
+        ]
+    }
 # 	"all": [
 # 		"padmavati_crm.tasks.all"
-# 	],
-# 	"daily": [
-# 		"padmavati_crm.tasks.daily"
 # 	],
 # 	"hourly": [
 # 		"padmavati_crm.tasks.hourly"
@@ -179,7 +181,7 @@ doc_events = {
 # 	"monthly": [
 # 		"padmavati_crm.tasks.monthly"
 # 	],
-# }
+}
 
 # Testing
 # -------
