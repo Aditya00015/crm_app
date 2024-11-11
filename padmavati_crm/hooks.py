@@ -165,8 +165,13 @@ doc_events = {
 
 scheduler_events = {
     "update_to_date" : {
-        "48 17 * * *" : [
+        "50 23 * * *" : [
             "padmavati_crm.padmavati_crm.doctype.sales_person_target_template.sales_person_target_template.update_to_date"
+        ]
+    },
+    "new_regular_target" : {
+        "55 23 * * *" : [
+            "padmavati_crm.padmavati_crm.doctype.sales_person_target_template.sales_person_target_template.new_regular_target"
         ]
     }
 # 	"all": [
