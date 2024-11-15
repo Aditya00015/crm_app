@@ -5,9 +5,9 @@ from frappe.utils import get_year_ending , get_year_start
 from frappe.model.document import Document
 from erpnext.setup.doctype.employee.employee import Employee
 
-class CustomEmployee(Document):
-    # def on_update(self):
-    #     super().on_update()
+class CustomEmployee(Employee):
+    def on_update(self):
+        super().on_update()
 
 
     @frappe.whitelist()
