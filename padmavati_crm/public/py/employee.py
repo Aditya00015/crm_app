@@ -15,6 +15,8 @@ class CustomEmployee(Employee):
         isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
         if isSalesOfficer:
             self.custom_include_sundays = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "include_sundays")
+        else:
+            self.custom_include_sundays = 0
 
 
     @frappe.whitelist()
