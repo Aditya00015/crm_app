@@ -14,9 +14,6 @@ class CustomEmployee(Employee):
     def fetchSundaysForSalesPerson(self):
         isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
         if isSalesOfficer:
-            orderMargin = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_order_margin")
-            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
-            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
             self.custom_include_sundays = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "include_sundays")
 
 
