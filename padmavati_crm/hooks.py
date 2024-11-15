@@ -138,7 +138,8 @@ doctype_js = {
 override_doctype_class = {
 	"Lead": "padmavati_crm.public.py.lead.CustomLead",
     "Event": "padmavati_crm.public.py.event.customEvent",
-    "Customer": "padmavati_crm.overrides.customer.CustomCustomer"
+    "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
+    "Employee": "padmavati_crm.public.py.employee.CustomEmployee"
 }
 
 # Document Events
@@ -156,7 +157,7 @@ override_doctype_class = {
 doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
-    }
+    },
 }
 
 
@@ -164,16 +165,6 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-    "update_to_date" : {
-        "50 23 * * *" : [
-            "padmavati_crm.padmavati_crm.doctype.sales_person_target_template.sales_person_target_template.update_to_date"
-        ]
-    },
-    "new_regular_target" : {
-        "55 23 * * *" : [
-            "padmavati_crm.padmavati_crm.doctype.sales_person_target_template.sales_person_target_template.new_regular_target"
-        ]
-    }
 # 	"all": [
 # 		"padmavati_crm.tasks.all"
 # 	],

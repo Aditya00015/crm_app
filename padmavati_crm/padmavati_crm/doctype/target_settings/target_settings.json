@@ -15,7 +15,7 @@
    "fieldname": "annual_auto_repeat_template",
    "fieldtype": "Link",
    "label": "Annual Auto Repeat Template",
-   "options": "Target Template Category"
+   "options": "Designation Wise Target"
   },
   {
    "description": "After the set amount of days the target will be taken in consideration.",
@@ -28,13 +28,13 @@
    "fieldname": "default_template_category",
    "fieldtype": "Link",
    "label": "Default Template Category",
-   "options": "Target Template Category"
+   "options": "Designation Wise Target"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-11-06 15:57:56.868888",
+ "modified": "2024-11-14 11:54:52.028115",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Settings",

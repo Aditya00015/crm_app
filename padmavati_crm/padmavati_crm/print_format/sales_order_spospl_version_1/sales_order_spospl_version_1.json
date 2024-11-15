@@ -1,7 +1,7 @@
 {
  "absolute_value": 0,
  "align_labels_right": 0,
- "creation": "2024-11-08 17:47:45.912539",
+ "creation": "2024-11-11 18:26:10.287852",
  "css": ".print-heading {\n    display : none !important;\n    border : none !important;\n}\n.text-center {\n    display : none;\n}\n.page-header {\n    margin : 0 !important;\n    padding : 0 !important;\n    border : none !important;\n}\n.letter-head {\n    border : 1px solid black;\n    padding : 5px;\n}\np {\n    margin : 0 !important;\n    padding : 0px 2px;\n}\n.print-format td,\n.print-format th{\n    padding : 2px !important;\n}\n@page{\n    margin : 7mm !important;\n    size : A4 portrait\n}\n.print-format th {\n    background : white !important;\n    vertical-align: middle !important;\n}\ntbody tr td {\n    font-size : 14px !important;\n    padding : 6px !important;\n}\nthead th {\n    font-size : 14px !important;\n}\n.table-bordered {\n    width: 100% !important;\n    margin: 0 !important;\n    margin-top : 5px !important;\n    border : 1px solid black !important;\n}\n.table-bordered thead {\n    border : 1px solid black !important;\n}\n.table-bordered {\n    border-collapse: separate !important;\n    border-spacing: 0;\n}\n.print-format .table-bordered th {\n    border: 1px solid black;\n}\n\n.print-format .table-bordered {\n    border: 1px solid black;\n}\n\n.print-format .table-bordered td, .print-format .table-bordered th {\n    border: 1px solid black;\n}",
  "custom_format": 1,
  "default_print_language": "en",
@@ -17,7 +17,7 @@
  "margin_left": 15.0,
  "margin_right": 15.0,
  "margin_top": 15.0,
- "modified": "2024-11-09 16:29:53.675678",
+ "modified": "2024-11-12 11:22:07.035841",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Order SPOSPL Version-1",

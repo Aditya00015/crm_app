@@ -1,6 +1,8 @@
 import frappe
 from frappe.utils import getdate, get_first_day, get_last_day, add_to_date
 from datetime import timedelta
+from datetime import datetime
+import calendar
 
 
 def get_quarter_dates(date):
@@ -25,13 +27,17 @@ def get_quarter_dates(date):
 
 
 def execute(filters=None):
+    # data = frappe.call("silverblue_otp.py.targetNumberCard.get_todays_lead_target")
+    # print("\n\n\n\n\n",data)
     today = getdate()
     today_str = today.strftime("%Y-%m-%d")
     first_day_of_month = get_first_day(today)
     last_day_of_month = get_last_day(today)
-    from_date = filters.get("from_date")
-    to_date = filters.get("to_date")
+    # from_date = filters.get("from_date")
+    # to_date = filters.get("to_date")
     item_group = filters.get("item_group")
+    team_details = filters.get("team_details")
+
     # week_start = today - timedelta(days=today.weekday())
     # week_end = week_start + timedelta(days=6)
     quarter_start, quarter_end = get_quarter_dates(today)
@@ -40,6 +46,9 @@ def execute(filters=None):
 
     date_filter = filters.get("date") if filters else "Daily"
     selected_sales_person = filters.get("sales_person") if filters else None
+
+    # team_details = filters.get("team_details") == 1:
+    #     sales_person_list = check_parent_sales_person(filters.get("sales_person"))
 
     total_lead_target = 0
     total_target_archieved = 0
@@ -52,89 +61,140 @@ def execute(filters=None):
     # print("week_end",week_end)
     # print("week_start",week_start)
     if date_filter == "This Week":
+      
         columns = [
-            {
-                "label": "Sales Person Name",
-                "fieldname": "sales_person_name",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Week Start Date",
-                "fieldname": "week_start",
-                "fieldtype": "Date",
-                "width": 150,
-            },
-            {
-                "label": "Week End Date",
-                "fieldname": "week_end",
-                "fieldtype": "Date",
-                "width": 150,
-            },
-            {
-                "label": "Lead Target",
-                "fieldname": "target",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Lead Target Achieved",
-                "fieldname": "target_achieved",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-        ]
+        {
+            "label": "Sales Person Name",
+            "fieldname": "sales_person_name",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Employee ID",
+            "fieldname": "employee_id",
+            "fieldtype": "Link",
+            "options": "Employee",
+            "width": 150,
+        },
+        {
+            "label": "Employee Name",
+            "fieldname": "employee_name",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Employee Designation",
+            "fieldname": "designation",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Lead Target",
+            "fieldname": "target",
+            "fieldtype": "Int",
+            "width": 150,
+        },
+        {
+            "label": "Lead Target Achieved",
+            "fieldname": "target_achieved",
+            "fieldtype": "Int",
+            "width": 150,
+        },
+    ]
 
-        today_str = frappe.utils.today()
-
-        if selected_sales_person:
-            if sales_person_data.get(selected_sales_person):
-                sales_person_names = [
-                    selected_sales_person
-                ] + get_all_child_sales_persons(selected_sales_person)
-            else:
-
-                sales_person_names = [selected_sales_person]
-        else:
-
-            sales_person_names = list(sales_person_data.keys())
-
-        data = frappe.get_all(
-            "Weekly Lead Target",
-            filters={
-                "week_start": ["<=", today_str],
-                "week_end": [">=", today_str],
-                "parent": ["in", sales_person_names],  # Filter by sales person name
-            },
-            fields=["parent as sales_person_name", "week_start", "week_end", "target"],
+        result = []
+        logged_in_user = frappe.session.user
+        employee_name = frappe.db.get_value("Employee", {"user_id": logged_in_user}, "name")
+        
+        # Get sales person name based on user role
+        sales_person_name = (
+            {"name": "Sales Team"} 
+            if logged_in_user == "Administrator" 
+            else {"name": frappe.db.get_value("Sales Person", {"employee": employee_name}, "name")} if employee_name else None
         )
+        
+        # Get sales person records
+        sales_person_records = frappe.get_list("Sales Person", fields=["name", "employee"])
 
-        for row in data:
-            row["target_achieved"] = frappe.db.count(
-                "Lead",
-                {
-                    "custom_sales_person": row["sales_person_name"],
-                    "creation": [
-                        "between",
-                        [row["week_start"], row["week_end"]],
-                    ],
-                },
-            )
+        # Calculate start and end date for the current week
+        start_of_the_week = frappe.db.get_single_value("System Settings", "first_day_of_the_week")
+        weekday_index = list(calendar.day_name).index(start_of_the_week)
+        today_date = datetime.now().date()
+        today_weekday = today_date.weekday()
+        days_difference = (today_weekday - weekday_index) % 7
+        start_date = today_date - timedelta(days=days_difference)
+        this_weeks_dates = [(start_date + timedelta(days=i)) for i in range(7)]
+        
+        # Loop through each sales person and calculate weekly targets
+        for data in sales_person_records:
+            sales_person_doc = frappe.get_doc("Sales Person", data["name"])
+            holiday_dates = []
+            sunday_dates = []
+            custom_lead_data = []
 
-            total_lead_target += row.get("target", 0)
-            total_target_archieved += row.get("target_achieved", 0)
-
-        if len(data) > 1:
-            total_row = {
-                "sales_person_name": "<b>Total Lead Target</b>",
-                "quarter_start_date": "",
-                "quarter_end_date": "",
-                "target": f"{total_lead_target}",
-                "target_achieved": f"{total_target_archieved}",
+            row_data = {
+                "sales_person_name": sales_person_doc.name,
+                "employee_id": sales_person_doc.employee,
+                "employee_name": frappe.db.get_value("Employee", sales_person_doc.employee, "employee_name"),
+                "designation": sales_person_doc.custom_employee_designation,
+                "target": 0,
+                "target_achieved": 0,
             }
 
-            # Append the total row to the data
-            data.append(total_row)
+            if sales_person_doc.custom_lead:
+                for lead in sales_person_doc.custom_lead:
+                    custom_lead_data.append({
+                        "from_date": lead.date,
+                        "to_date": lead.to,
+                        "lead_target": lead.target,
+                        "including_sundays": lead.including_sundays,
+                        "consider_holiday_list": lead.consider_holiday_list,
+                    })
+                    if lead.holiday_list:
+                        holiday_record = frappe.get_doc("Holiday List", lead.holiday_list)
+                        if holiday_record.get("holidays"):
+                            for dates in holiday_record.get("holidays"):
+                                if dates.weekly_off != 1:
+                                    holiday_dates.append(dates.get("holiday_date"))
+                                elif dates.weekly_off == 1:
+                                    sunday_dates.append(dates.get("holiday_date"))
+                            
+                            # Remove Sundays if not included in the target
+                            if lead.including_sundays != 1:
+                                this_weeks_dates = [date for date in this_weeks_dates if date not in set(sunday_dates)]
+                            
+                            # Remove holidays if they need to be considered
+                            if lead.consider_holiday_list == 1:
+                                this_weeks_dates = [date for date in this_weeks_dates if date not in set(holiday_dates)]
+                            
+                            # Remove both Sundays and holidays if neither are considered
+                            if lead.including_sundays != 1 and lead.consider_holiday_list == 1:
+                                this_weeks_dates = [date for date in this_weeks_dates if date not in set(sunday_dates) and date not in set(holiday_dates)]
+
+            # Loop through the filtered dates for the current week
+            total_target = 0
+            for date in this_weeks_dates:
+                if custom_lead_data:
+                    for lead in custom_lead_data:
+                        from_date = lead["from_date"]
+                        to_date = lead["to_date"]
+                        if from_date <= date <= to_date:
+                            total_target += lead["lead_target"]
+                            break
+
+            # Add result to the report
+            result.append(row_data)
+
+
+            # for row in result:
+            #     if row["total_target"] <= row["target_achieved"]:
+            #         row["target_achieved"] = f'<p style="color: green;">{row["target_achieved"]}</p>'
+            #     else:
+            #         row["target_achieved"] = f'<p style="color: red;">{row["target_achieved"]}</p>'
+
+            return columns, result
+
+
 
     elif date_filter == "This Month":
         columns = [
@@ -403,127 +463,129 @@ def execute(filters=None):
         data.append(total_row)
 
     else:  
-        # Checking if custom date range is provided
-        if from_date and to_date:
-            # Custom date range
-            start_of_day = f"{from_date} 00:00:00"
-            end_of_day = f"{to_date} 23:59:59"
-        else:
-            # "Today" case (default behavior)
-            start_of_day = f"{today_str} 00:00:00"
-            end_of_day = f"{today_str} 23:59:59"
-
-        print("start_of_day", start_of_day)
-        print("end_of_day", end_of_day)
 
         columns = [
+        {
+            "label": "Sales Person Name",
+            "fieldname": "sales_person_name",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Employee ID",
+            "fieldname": "employee_id",
+            "fieldtype": "Link",
+            "options": "Employee",
+            "width": 150,
+        },
+        {
+            "label": "Employee Name",
+            "fieldname": "employee_name",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Employee Designation",
+            "fieldname": "designation",
+            "fieldtype": "Data",
+            "width": 150,
+        },
+        {
+            "label": "Lead Target",
+            "fieldname": "target",
+            "fieldtype": "Int",
+            "width": 150,
+        },
+        {
+            "label": "Lead Target Achieved",
+            "fieldname": "target_achieved",
+            "fieldtype": "Int",
+            "width": 150,
+        },
+    ]
+    
+        
+        logged_in_user = frappe.session.user
+        employee_name = frappe.db.get_value("Employee", {"user_id": logged_in_user}, "name")
+        sales_person_name = (
+            "Sales Team" 
+            if logged_in_user == "Administrator" 
+            else frappe.db.get_value("Sales Person", {"employee": employee_name}, "name") if employee_name else None
+        )
+
+        # Initialize result, total target, and other variables for accumulating data
+        result = []
+        total_target = 0
+        today_date = datetime.now().date()
+        
+        # print("sales_person_list \n\n\n\n\n",sales_person_list)
+        sales_person_records = frappe.get_list("Sales Person", fields=["name", "employee", "designation"])
+
+        
+    # Columns for the report
+    
+    # Process each Sales Person and calculate targets for today
+    for sales_person in sales_person_records:
+        sales_person_doc = frappe.get_doc("Sales Person", sales_person["name"])
+        
+        # Initialize fields for each row
+        row_data = {
+            "sales_person_name": sales_person_doc.name,
+            "employee_id": sales_person_doc.employee,
+            "employee_name": frappe.db.get_value("Employee", sales_person_doc.employee, "employee_name"),
+            "designation": sales_person_doc.custom_employee_designation,
+            "target": 0,
+            "target_achieved": 0,
+        }
+        
+        # Check if the Sales Person has lead targets in custom_lead child table
+        if sales_person_doc.custom_lead:
+            for lead in sales_person_doc.custom_lead:
+                lead_date = lead.date
+                lead_to = lead.to
+                lead_target = lead.target
+                
+                # Add to today's target if within the date range
+                if lead_date and lead_to and lead_date <= today_date <= lead_to:
+                    row_data["target"] += lead_target  
+                    total_target += lead_target 
+                
+        # Calculate the target achieved for today for each sales person
+        start_of_day = f"{today_date} 00:00:00"
+        end_of_day = f"{today_date} 23:59:59"
+        row_data["target_achieved"] = frappe.db.count(
+            "Lead",
             {
-                "label": "Sales Person Name",
-                "fieldname": "sales_person_name",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {"label": "Date", "fieldname": "date", "fieldtype": "Date", "width": 150},
-            {
-                "label": "Lead Target",
-                "fieldname": "target",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-            {
-                "label": "Lead Target Achieved",
-                "fieldname": "target_achieved",
-                "fieldtype": "Data",
-                "width": 150,
-            },
-        ]
-
-        # Filter sales persons
-        if selected_sales_person:
-            if sales_person_data.get(selected_sales_person):
-                sales_person_names = [
-                    selected_sales_person
-                ] + get_all_child_sales_persons(selected_sales_person)
-            else:
-                sales_person_names = [selected_sales_person]
-        else:
-            sales_person_names = list(sales_person_data.keys())
-
-        print("Filtered Sales Person Names:", sales_person_names)
-
-        # Adjusting filters for the 'Daily Lead Target' doctype based on the date range
-        if from_date and to_date:
-            # Custom date range filtering
-            data = frappe.get_all(
-                "Daily Lead Target",
-                filters={
-                    "parent": ["in", sales_person_names],
-                    "date": ["between", [from_date, to_date]],
-                },
-                fields=["parent as sales_person_name", "date", "to", "target"],
-            )
-        else:
-            # "Today" case filtering
-            data = frappe.get_all(
-                "Daily Lead Target",
-                filters={
-                    "parent": ["in", sales_person_names],
-                    "date": today_str,
-                },
-                fields=["parent as sales_person_name", "date", "to", "target"],
-            )
-
-        print("data", data)
-
-        # Loop through data and calculate lead targets achieved
-        for row in data:
-            row["target_achieved"] = frappe.db.count(
-                "Lead",
-                {
-                    "custom_sales_person": row["sales_person_name"],
-                    "creation": [
-                        "between",
-                        [start_of_day, end_of_day],
-                    ],
-                },
-            )
-
-            # Use today_str for "Today" filter, else use the actual date for custom range
-            row["date"] = today_str if not (from_date and to_date) else row["date"]
-
-            print("TAGET \n\n\n\n\n\n\n", row.get("target", 0))
-
-            total_lead_target += row.get("target", 0)
-            total_target_archieved += row.get("target_achieved", 0)
-
-        print("data",data)    
-
-        # Adding the total row if multiple sales persons are filtered
-        if len(data) > 1:
-            total_row = {
-                "sales_person_name": "<b>Total Lead Target</b>",
-                "quarter_start_date": "",
-                "quarter_end_date": "",
-                "target": f"{total_lead_target}",
-                "target_achieved": f"{total_target_archieved}",
+                "custom_sales_person": sales_person_doc.name,
+                "creation": ["between", [start_of_day, end_of_day]],
             }
+        )
+        
+        # Append the row data to result
+        result.append(row_data)
 
-            # Append the total row to the data
-            data.append(total_row)
+    # Add a total row if multiple sales persons are included
+    if len(result) > 1:
+        total_row = {
+            "sales_person_name": "<b>Total Lead Target</b>",
+            "employee_id": "",
+            "employee_name": "",
+            "designation": "",
+            "target": total_target,
+            "target_achieved": sum(row["target_achieved"] for row in result),
+        }
+        result.append(total_row)
 
-        # Data ready to be returned or rendered
-
-    # Apply formatting for target achieved
-    for row in data:
-        allocated_target = float(row.get("target", 0))
-        target_achieved = float(row.get("target_achieved", 0))
-
-        if allocated_target <= target_achieved:
-            row["target_achieved"] = f'<p style="color: green;">{target_achieved}</p>'
+    # Apply color formatting to target achieved field
+    for row in result:
+        if row["target"] <= row["target_achieved"]:
+            row["target_achieved"] = f'<p style="color: green;">{row["target_achieved"]}</p>'
         else:
-            row["target_achieved"] = f'<p style="color: red;">{target_achieved}</p>'
+            row["target_achieved"] = f'<p style="color: red;">{row["target_achieved"]}</p>'
 
-    return columns, data
+    # Return the columns and data as a tuple
+    return columns, result
+
 
 
 def get_all_child_sales_persons(parent_name):

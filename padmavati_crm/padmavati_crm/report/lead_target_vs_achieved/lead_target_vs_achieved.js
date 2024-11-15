@@ -17,17 +17,22 @@ frappe.query_reports["Lead Target Vs Achieved"] = {
             "reqd": 0
         },
         {
-            "fieldname": "from_date",
-            "label": __("From"),
-            "fieldtype": "Date",
-            "depends_on": "eval:doc.date == 'Custom'"  
+            fieldname: "team_details",
+            label: __("Team Members"),
+            fieldtype: "Check",
         },
-        {
-            "fieldname": "to_date",
-            "label": __("To"),
-            "fieldtype": "Date",
-            "depends_on": "eval:doc.date == 'Custom'"  
-        },
+        // {
+        //     "fieldname": "from_date",
+        //     "label": __("From"),
+        //     "fieldtype": "Date",
+        //     "depends_on": "eval:doc.date == 'Custom'"  
+        // },
+        // {
+        //     "fieldname": "to_date",
+        //     "label": __("To"),
+        //     "fieldtype": "Date",
+        //     "depends_on": "eval:doc.date == 'Custom'"  
+        // },
         // {
         //     "fieldname": "item_group",
         //     "label": __("Item Group"),

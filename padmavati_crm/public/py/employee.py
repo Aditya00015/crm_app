@@ -1,0 +1,98 @@
+import frappe
+import calendar
+from datetime import datetime, timedelta
+from frappe.utils import get_year_ending , get_year_start
+from frappe.model.document import Document
+
+
+class CustomEmployee(Document):
+    @frappe.whitelist()
+    def fetchSundaysForSalesPerson(self):
+        isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
+        if isSalesOfficer:
+            orderMargin = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_order_margin")
+            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
+            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
+            self.custom_include_sundays = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "include_sundays")
+
+
+    @frappe.whitelist()
+    def salesPersonOrderTarget(self):
+        final_result = {}
+        isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
+        if isSalesOfficer:
+            orderMargin = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_order_margin")
+            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
+            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "per_day_lead_target")
+            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "default_item_group")
+            self.custom_item_group_to_be_allocated = DefaultItemGroup
+            if not self.custom_per_order_margin:
+                self.custom_per_order_margin = orderMargin
+            if len(self.custom_target_allocation) == 0:
+                self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin)
+        else:
+            pass 
+        return final_result
+    
+
+    def calculateDateRange(self, LeadTarget, RevisitTarget, orderMargin):
+        current_year = datetime.now().strftime("%Y")
+        current_year_end_date = get_year_ending(current_year)  
+        start_date = datetime.strptime(self.date_of_joining, "%Y-%m-%d").date()
+        result = []
+        if not self.custom_include_sundays:
+            while start_date <= current_year_end_date:
+                _, last_day = calendar.monthrange(start_date.year, start_date.month)
+                end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
+                to_date = min(end_of_month, current_year_end_date)
+                working_days = sum(1 for day in range((to_date - start_date).days + 1)
+                                if (start_date + timedelta(days=day)).weekday() != 6)
+                self.append("custom_target_allocation", {
+                    "from_date": start_date.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": working_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                })  
+                start_date = to_date + timedelta(days=1)
+        else:
+            while start_date <= current_year_end_date:
+                _, last_day = calendar.monthrange(start_date.year, start_date.month)
+                end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
+                to_date = min(end_of_month, current_year_end_date)
+                total_days = (to_date - start_date).days + 1 
+                self.append("custom_target_allocation", {
+                    "from_date": start_date.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": total_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round((self.ctc / 12) / total_days) / orderMargin
+                })  
+                start_date = to_date + timedelta(days=1)
+
+# Scheduler for Employee Update
+@frappe.whitelist()
+def update_employee_target():
+    todays_date = datetime.now().date()
+    current_year = datetime.now().strftime("%Y")
+    next_year = str(int(current_year) + 1)
+    next_fiscal_year_start_date = get_year_start(next_year)
+    next_fiscal_year_end_date = get_year_ending(next_year)
+    current_year_end_date = get_year_ending(current_year)  
+    if todays_date == current_year_end_date:
+        employee_records = frappe.db.get_list("Employee", filters = {"status" : "Active"}, fields=["*"])
+        for data in employee_records:
+            isSalesPersonDesignation = frappe.db.get_value("Designation", data.designation, "custom_is_salesperson")
+            orderMargin = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_order_margin")
+            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_day_lead_target")
+            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_day_lead_target")
+            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "default_item_group")
+            if isSalesPersonDesignation:
+                employee_doc = frappe.get_doc("Employee", data.name)
+                
+
+
+
+
