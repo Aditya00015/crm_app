@@ -1,11 +1,15 @@
 import frappe
 import calendar
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from frappe.utils import get_year_ending , get_year_start
 from frappe.model.document import Document
+from erpnext.setup.doctype.employee.employee import Employee
+
+class CustomEmployee(Employee):
+    def on_update(self):
+        super().on_update()
 
 
-class CustomEmployee(Document):
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
         isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
@@ -80,19 +84,129 @@ def update_employee_target():
     next_year = str(int(current_year) + 1)
     next_fiscal_year_start_date = get_year_start(next_year)
     next_fiscal_year_end_date = get_year_ending(next_year)
-    current_year_end_date = get_year_ending(current_year)  
+    current_year_end_date = get_year_ending(current_year)
+
     if todays_date == current_year_end_date:
-        employee_records = frappe.db.get_list("Employee", filters = {"status" : "Active"}, fields=["*"])
+        employee_records = frappe.db.get_list("Employee", filters={"status": "Active"}, fields=["*"])
         for data in employee_records:
             isSalesPersonDesignation = frappe.db.get_value("Designation", data.designation, "custom_is_salesperson")
-            orderMargin = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_order_margin")
-            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_day_lead_target")
-            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "per_day_lead_target")
-            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"name" : data.designation}, "default_item_group")
+            orderMargin = frappe.db.get_value("Designation Wise Target", {"name": data.designation}, "per_order_margin")
+            LeadTarget = frappe.db.get_value("Designation Wise Target", {"name": data.designation}, "per_day_lead_target")
+            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"name": data.designation}, "per_day_lead_target")
+            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"name": data.designation}, "default_item_group")
+
             if isSalesPersonDesignation:
                 employee_doc = frappe.get_doc("Employee", data.name)
-                
+                ctc = employee_doc.get("ctc")
+                holiday_list = employee_doc.get("holiday_list")
+                includeSundays = employee_doc.get("custom_include_sundays")
+                considerHoliday = employee_doc.get("custom_consider_holidays")
+                next_year_targets = calculateNextYearDateRange(
+                    startDate=next_fiscal_year_start_date,
+                    endDate=next_fiscal_year_end_date,
+                    LeadTarget=LeadTarget,
+                    RevisitTarget=RevisitTarget,
+                    DefaultItemGroup=DefaultItemGroup,
+                    orderMargin=orderMargin,
+                    includeSundays=includeSundays,
+                    ctc=ctc
+                )
 
+                frappe.enqueue(
+                    add_custom_target_allocation,
+                    employee_doc=employee_doc,
+                    next_year_targets=next_year_targets
+                )
 
+                sales_person_filter = frappe.db.get_list("Sales Person", filters={"employee": employee_doc.get("name")}, fields=["*"])
+                if sales_person_filter:
+                    sales_person_doc = frappe.get_doc("Sales Person", sales_person_filter[0].get("name"))
 
+                    frappe.enqueue(
+                        add_sales_person_targets,
+                        sales_person_doc=sales_person_doc,
+                        next_year_targets=next_year_targets,
+                        includeSundays=includeSundays,
+                        considerHoliday=considerHoliday,
+                        holiday_list=holiday_list
+                    )
 
+def add_custom_target_allocation(employee_doc, next_year_targets):
+    for data in next_year_targets:
+        employee_doc.append("custom_target_allocation", data)
+    employee_doc.save()
+    frappe.db.commit()
+
+def add_sales_person_targets(sales_person_doc, next_year_targets, includeSundays, considerHoliday, holiday_list):
+    for data in next_year_targets:
+        if data.get("per_day_lead_target"):
+            sales_person_doc.append("custom_lead", {
+                "date": data.get("from_date"),
+                "to": data.get("to_date"),
+                "target": data.get("per_day_lead_target"),
+                "including_sundays": includeSundays,
+                "consider_holiday_list": considerHoliday,
+                "holiday_list": holiday_list
+            })
+        if data.get("per_day_re_visit_target"):
+            sales_person_doc.append("custom_daily_visit_details", {
+                "from": data.get("from_date"),
+                "to": data.get("to_date"),
+                "target": data.get("per_day_re_visit_target"),
+                "including_sundays": includeSundays,
+                "consider_holiday_list": considerHoliday,
+                "holiday_list": holiday_list
+            })
+        if data.get("per_day_order_target"):
+            sales_person_doc.append("custom_daily_item_group_details", {
+                "item_group": data.get("item_group"),
+                "uom": "Box",
+                "date": data.get("from_date"),
+                "to_date": data.get("to_date"),
+                "included_sundays": includeSundays,
+                "consider_holiday_list": considerHoliday,
+                "holiday_list": holiday_list,
+                "target": data.get("per_day_order_target"),
+            })
+    sales_person_doc.save()
+    frappe.db.commit()
+             
+
+def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, DefaultItemGroup, orderMargin, includeSundays, ctc):
+    result = []
+    if not includeSundays:
+        while startDate <= endDate:
+            _, last_day = calendar.monthrange(startDate.year, startDate.month)
+            end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
+            to_date = min(end_of_month, endDate)
+            working_days = sum(1 for day in range((to_date - startDate).days + 1)
+                            if (startDate + timedelta(days=day)).weekday() != 6)
+            result.append({
+                "from_date": startDate.strftime("%Y-%m-%d"),
+                "to_date": to_date.strftime("%Y-%m-%d"),
+                "total_working_days": working_days,
+                "per_day_lead_target": LeadTarget,
+                "per_day_re_visit_target": RevisitTarget,
+                "per_day_order_target": round((ctc / 12) / working_days) / orderMargin,
+                "item_group" : DefaultItemGroup
+            })  
+            startDate = to_date + timedelta(days=1)
+    else:
+        while startDate <= endDate:
+                _, last_day = calendar.monthrange(startDate.year, startDate.month)
+                end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
+                to_date = min(end_of_month, endDate)
+                total_days = (to_date - startDate).days + 1 
+                result.append({
+                    "from_date": startDate.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": total_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round((ctc / 12) / total_days) / orderMargin,
+                    "item_group" : DefaultItemGroup
+                })  
+                startDate = to_date + timedelta(days=1)   
+    return result   
+
+    

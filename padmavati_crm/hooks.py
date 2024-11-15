@@ -165,18 +165,11 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-# 	"all": [
-# 		"padmavati_crm.tasks.all"
-# 	],
-# 	"hourly": [
-# 		"padmavati_crm.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"padmavati_crm.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"padmavati_crm.tasks.monthly"
-# 	],
+    "update_employee_target" :{
+        "52 10 * * *" : [
+            "padmavati_crm.public.py.employee.update_employee_target"
+        ]
+    }
 }
 
 # Testing

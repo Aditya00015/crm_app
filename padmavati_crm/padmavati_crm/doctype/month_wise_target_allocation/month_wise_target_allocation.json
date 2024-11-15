@@ -11,9 +11,7 @@
   "total_working_days",
   "per_day_lead_target",
   "per_day_re_visit_target",
-  "per_day_order_target",
-  "include_sundays",
-  "consider_holiday_list"
+  "per_day_order_target"
  ],
  "fields": [
   {
@@ -52,18 +50,6 @@
    "label": "Per Day Order Target"
   },
   {
-   "default": "0",
-   "fieldname": "include_sundays",
-   "fieldtype": "Check",
-   "label": "Include Sundays"
-  },
-  {
-   "default": "0",
-   "fieldname": "consider_holiday_list",
-   "fieldtype": "Check",
-   "label": "Consider Holiday List"
-  },
-  {
    "columns": 1,
    "fieldname": "total_working_days",
    "fieldtype": "Int",
@@ -74,7 +60,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-14 11:23:57.189372",
+ "modified": "2024-11-15 10:40:57.459006",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Month Wise Target Allocation",
