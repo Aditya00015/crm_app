@@ -166,7 +166,7 @@ doc_events = {
 
 scheduler_events = {
     "update_employee_target" :{
-        "52 10 * * *" : [
+        "55 23 * * *" : [
             "padmavati_crm.public.py.employee.update_employee_target"
         ]
     }
