@@ -9,7 +9,6 @@ class CustomEmployee(Employee):
     def on_update(self):
         super().on_update()
 
-
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
         isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
@@ -42,8 +41,7 @@ class CustomEmployee(Employee):
         current_year = datetime.now().strftime("%Y")
         current_year_end_date = get_year_ending(current_year)  
         start_date = datetime.strptime(self.date_of_joining, "%Y-%m-%d").date()
-        result = []
-        if not self.custom_include_sundays:
+        if not self.custom_include_sundays and not self.custom_consider_holidays:
             while start_date <= current_year_end_date:
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
@@ -58,6 +56,66 @@ class CustomEmployee(Employee):
                     "per_day_re_visit_target": RevisitTarget,
                     "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
                 })  
+                start_date = to_date + timedelta(days=1)
+        elif self.custom_consider_holidays and self.custom_include_sundays:
+            Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
+            holiday_dates = set()
+            sunday_dates = set()
+            for data in Employee_holiday_list.get("holidays"):
+                holiday_date = (data.get("holiday_date"))
+                if data.get("weekly_off"):
+                    sunday_dates.add(holiday_date)
+                else:
+                    holiday_dates.add(holiday_date)
+            while start_date <= current_year_end_date:
+                _, last_day = calendar.monthrange(start_date.year, start_date.month)
+                end_of_month = datetime(start_date.year, start_date.month, last_day).date()
+                to_date = min(end_of_month, current_year_end_date)
+                working_days = sum(
+                    1 for day in range((to_date - start_date).days + 1)
+                    if (
+                        (current_date := start_date + timedelta(days=day)).weekday() == 6 or
+                        current_date not in holiday_dates
+                    )
+                )
+                self.append("custom_target_allocation", {
+                    "from_date": start_date.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": working_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                })
+                start_date = to_date + timedelta(days=1)
+        elif self.custom_consider_holidays and not self.custom_include_sundays:
+            Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
+            holiday_dates = set() 
+            sunday_dates = set()
+            for data in Employee_holiday_list.get("holidays"):
+                holiday_date = data.get("holiday_date")
+                if data.get("weekly_off"):
+                    sunday_dates.add(holiday_date)
+                else:
+                    holiday_dates.add(holiday_date)
+            while start_date <= current_year_end_date:
+                _, last_day = calendar.monthrange(start_date.year, start_date.month)
+                end_of_month = datetime(start_date.year, start_date.month, last_day).date()
+                to_date = min(end_of_month, current_year_end_date)
+                working_days = sum(
+                    1 for day in range((to_date - start_date).days + 1)
+                    if (
+                        (current_date := start_date + timedelta(days=day)).weekday() != 6 and
+                        current_date not in holiday_dates
+                    )
+                )
+                self.append("custom_target_allocation", {
+                    "from_date": start_date.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": working_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                })
                 start_date = to_date + timedelta(days=1)
         else:
             while start_date <= current_year_end_date:
@@ -76,6 +134,9 @@ class CustomEmployee(Employee):
                 start_date = to_date + timedelta(days=1)
 
 # Scheduler for Employee Update
+'''
+This updates the Employee Target Allocation table at the end of the year for Active Employees
+'''
 @frappe.whitelist()
 def update_employee_target():
     todays_date = datetime.now().date()
