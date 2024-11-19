@@ -8,14 +8,18 @@ from erpnext.setup.doctype.employee.employee import Employee
 class CustomEmployee(Employee):
     def on_update(self):
         super().on_update()
+        
 
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
         isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
         if isSalesOfficer:
             self.custom_include_sundays = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "include_sundays")
+            self.custom_consider_holidays = frappe.db.get_value("Designation Wise Target", {"name" : self.designation}, "consider_holidays")
         else:
             self.custom_include_sundays = 0
+            self.custom_consider_holidays = 0
+        
 
 
     @frappe.whitelist()
