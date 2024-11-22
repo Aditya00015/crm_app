@@ -58,7 +58,7 @@ class CustomEmployee(Employee):
                     "total_working_days": working_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                    "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
                 })  
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and self.custom_include_sundays:
@@ -88,7 +88,7 @@ class CustomEmployee(Employee):
                     "total_working_days": working_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                    "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
                 })
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and not self.custom_include_sundays:
@@ -118,7 +118,7 @@ class CustomEmployee(Employee):
                     "total_working_days": working_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round((self.ctc / 12) / working_days) / orderMargin
+                    "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
                 })
                 start_date = to_date + timedelta(days=1)
         else:
@@ -133,7 +133,7 @@ class CustomEmployee(Employee):
                     "total_working_days": total_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round((self.ctc / 12) / total_days) / orderMargin
+                    "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
                 })  
                 start_date = to_date + timedelta(days=1)
 
