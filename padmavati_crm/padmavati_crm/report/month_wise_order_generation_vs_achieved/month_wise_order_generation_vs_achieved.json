@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-10-22 12:18:25.891760",
+ "modified": "2024-11-22 17:03:59.154879",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Month Wise Order Generation vs Achieved",
@@ -30,6 +30,25 @@
   },
   {
    "role": "Guest"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Master Head"
   }
- ]
+ ],
+ "timeout": 0
 }

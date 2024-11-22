@@ -6,11 +6,11 @@
  "docstatus": 0,
  "doctype": "Report",
  "filters": [],
- "idx": 0,
+ "idx": 2,
  "is_standard": "Yes",
  "letter_head": "Commom Header",
  "letterhead": null,
- "modified": "2024-11-12 11:44:05.380126",
+ "modified": "2024-11-22 16:55:50.059545",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Quarter Lead Order Target Vs Achievement",
@@ -34,6 +34,27 @@
   },
   {
    "role": "System Manager"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Master Head"
   }
  ],
  "timeout": 0

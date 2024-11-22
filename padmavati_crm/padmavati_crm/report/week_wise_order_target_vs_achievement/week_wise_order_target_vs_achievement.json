@@ -10,7 +10,7 @@
  "is_standard": "Yes",
  "letter_head": "Commom Header",
  "letterhead": null,
- "modified": "2024-11-12 11:15:00.589128",
+ "modified": "2024-11-22 16:57:59.961861",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Week Wise Order Target Vs Achievement",
@@ -34,6 +34,27 @@
   },
   {
    "role": "System Manager"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Master Head"
   }
  ],
  "timeout": 0

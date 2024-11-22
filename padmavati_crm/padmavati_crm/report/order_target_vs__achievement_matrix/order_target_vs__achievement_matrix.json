@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-10-17 16:11:46.471133",
+ "modified": "2024-11-22 17:07:30.973854",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Order Target Vs  Achievement Matrix",
@@ -27,6 +27,28 @@
   },
   {
    "role": "Sales Master Manager"
+  },
+  {
+   "role": "Sales Master Head"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Sales Officer"
   }
- ]
+ ],
+ "timeout": 0
 }

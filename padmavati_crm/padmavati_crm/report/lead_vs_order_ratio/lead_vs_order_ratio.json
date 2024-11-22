@@ -10,7 +10,7 @@
  "is_standard": "Yes",
  "letter_head": "Commom Header",
  "letterhead": null,
- "modified": "2024-11-06 17:36:26.788724",
+ "modified": "2024-11-22 16:59:08.165227",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Lead Vs Order Ratio",
@@ -34,6 +34,27 @@
   },
   {
    "role": "System Manager"
+  },
+  {
+   "role": "Sales Master Head"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Sales Officer"
   }
  ],
  "timeout": 0

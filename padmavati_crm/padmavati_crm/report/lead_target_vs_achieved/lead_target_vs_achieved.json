@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-11-13 15:11:09.713397",
+ "modified": "2024-11-22 16:52:10.293600",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Lead Target Vs Achieved",
@@ -30,6 +30,24 @@
   },
   {
    "role": "Area Sales Manager"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Master Head"
   }
  ],
  "timeout": 0

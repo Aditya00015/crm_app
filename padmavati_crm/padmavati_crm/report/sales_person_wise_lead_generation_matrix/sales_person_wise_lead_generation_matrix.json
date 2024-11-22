@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-10-16 15:50:21.583976",
+ "modified": "2024-11-22 17:06:17.335850",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Wise Lead Generation Matrix",
@@ -30,6 +30,22 @@
   },
   {
    "role": "Guest"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Master Head"
   }
- ]
+ ],
+ "timeout": 0
 }
