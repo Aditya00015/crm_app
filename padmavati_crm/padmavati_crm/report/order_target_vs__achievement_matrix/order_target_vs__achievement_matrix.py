@@ -186,92 +186,78 @@
 # Copyright (c) 2024, Sanskar and contributors
 # For license information, please see license.txt
 
+
+
+
 import calendar
-from frappe.utils import getdate
+from frappe.utils import getdate, getdate
 import frappe
-from datetime import timedelta 
+from datetime import timedelta
+
 def execute(filters=None):
-    if not filters:
-        filters = {}
-    
-
-    filters["month"] = filters.get("month", getdate().month)
-    filters["year"] = filters.get("year", getdate().year)
-
-    print("Filters after assignment:", filters)
-
     columns = get_columns(filters)
     data = get_data(filters)
-
     return columns, data
 
-
 def get_columns(filters):
-    # Convert filters to integers
-    filters["month"] = int(filters["month"])
-    filters["year"] = int(filters["year"])
+    if not filters.get('month') or not filters.get('year'):
+        filters['month'] = getdate().month
+        filters['year'] = getdate().year
+    else:
+        filters['month'] = int(filters['month'])  
+        filters['year'] = int(filters['year'])    
 
-    month_days = calendar.monthrange(filters["year"], filters["month"])[1]
-
+    month_days = calendar.monthrange(filters['year'], filters['month'])[1]
+    
     columns = [
         {
             "label": "Sales Person",
             "fieldname": "sales_person_name",
             "fieldtype": "Link",
             "options": "Sales Person",
-            "width": 150,
+            "width": 150
         },
-        {
-            "label": "Employee Full Name",
-            "fieldname": "employee_full_name",
-            "fieldtype": "Link",
-            "options": "Employee",
-            "width": 200,
-        },
-        {
-            "label": "Designation",
-            "fieldname": "designation",
-            "fieldtype": "Data",
-            "width": 150,
-        },
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Link", "options": "Employee", "width": 100},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 150},
+        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 150},
     ]
-
-    # Add columns for each day of the month
+    
     for day in range(1, month_days + 1):
         day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
-        weekday_name = day_date.strftime("%a")
-        columns.append(
-            {
+        weekday_name = day_date.strftime('%a')
+        week_num = day_date.strftime('%W')
+
+        if weekday_name == 'Sun':
+            columns.append({
+                "label": f"{day} {weekday_name} (W{week_num})",
+                "fieldname": f"day_{day}",
+                "fieldtype": "float",
+                "width": 80
+            })
+        else:
+            columns.append({
                 "label": f"{day} {weekday_name}",
                 "fieldname": f"day_{day}",
                 "fieldtype": "float",
-                "width": 80,
-            }
-        )
+                "width": 80
+            })
 
-    # Add a column for month total
-    columns.append(
-        {
-            "label": "Month Total",
-            "fieldname": "month_total",
-            "fieldtype": "Float",
-            "width": 100,
-        }
-    )
-
+    columns.append({
+        "label": "Total Leads of Month",
+        "fieldname": "total_leads_of_month",
+        "fieldtype": "Int",
+        "width": 100
+    })
     return columns
 
 def get_employee_holidays(employee_id, filters):
-    # Fetch the holiday list for the employee
     holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
-
+    
     if not holiday_list:
         return []
 
-    # Fetch the week_of field from the Holiday List doctype
     week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
-
-    # Fetch holidays from the Holiday child table, month and year specific
+    
     holidays = frappe.db.sql("""
         SELECT holiday_date, description
         FROM `tabHoliday` 
@@ -280,7 +266,6 @@ def get_employee_holidays(employee_id, filters):
           AND YEAR(holiday_date) = %(year)s
     """, {"holiday_list": holiday_list, "month": filters['month'], "year": filters['year']}, as_dict=1)
 
-    # Determine whether it's a "WO" (Week Off) or "HO" (Holiday)
     holiday_results = []
     for holiday in holidays:
         holiday_status = "WO" if holiday['description'] == week_of else "HO"
@@ -288,29 +273,32 @@ def get_employee_holidays(employee_id, filters):
             "holiday_date": getdate(holiday['holiday_date']),
             "status": holiday_status
         })
-
+    
     return holiday_results
 
 def get_employee_leaves(employee_id, filters):
-    # Fetch leaves for the employee within the specified month and year
-    leaves = frappe.db.sql("""
-        SELECT from_date, to_date, leave_type
+    leave_data = frappe.db.sql("""
+        SELECT from_date, to_date
         FROM `tabLeave Application`
-        WHERE employee = %(employee_id)s 
-          AND (MONTH(from_date) = %(month)s OR MONTH(to_date) = %(month)s)
-          AND (YEAR(from_date) = %(year)s OR YEAR(to_date) = %(year)s)
-    """, {"employee_id": employee_id, "month": filters['month'], "year": filters['year']}, as_dict=1)
-
-    leave_results = []
-    for leave in leaves:
-        leave_date_range = [leave['from_date'] + timedelta(days=i) for i in range((leave['to_date'] - leave['from_date']).days + 1)]
-        for leave_date in leave_date_range:
-            leave_results.append({
-                "leave_date": getdate(leave_date),
-                "leave_type": leave['leave_type']
-            })
+        WHERE employee = %(employee_id)s
+          AND status = 'Approved'
+          AND docstatus = 1
+          AND ((from_date BETWEEN %(start_date)s AND %(end_date)s) OR (to_date BETWEEN %(start_date)s AND %(end_date)s))
+    """, {
+        "employee_id": employee_id,
+        "start_date": f"{filters['year']}-{filters['month']}-01",
+        "end_date": f"{filters['year']}-{filters['month']}-{calendar.monthrange(filters['year'], filters['month'])[1]}"
+    }, as_dict=1)
     
-    return leave_results
+    leave_dates = []
+    for leave in leave_data:
+        current_date = leave['from_date']
+        while current_date <= leave['to_date']:
+            leave_dates.append(getdate(current_date))
+            current_date += timedelta(days=1)
+    
+    return leave_dates
+
 def get_data(filters):
     sales_person_list = []
 
@@ -322,6 +310,13 @@ def get_data(filters):
     else:
         sales_person_list = frappe.get_list("Sales Person", fields=["name"])
 
+    # Ensure sales_person_list is not empty before proceeding
+    if not sales_person_list:
+        return []
+
+    # Prepare a list of sales person names
+    sales_person_names = [sp["name"] for sp in sales_person_list]
+
     # Initialize the sales person data dictionary
     sales_person_data = {
         person["name"]: {
@@ -332,12 +327,12 @@ def get_data(filters):
         for person in sales_person_list
     }
 
-    # Fetch the lead data from Sales Orders
+    # SQL query to get lead data
     query = """
         SELECT 
             sp.name AS sales_person_name, 
             emp.name AS employee_id, 
-            emp.employee_name AS employee_full_name,
+            emp.employee_name AS employee_name,
             emp.designation AS designation,
             digt.target AS daily_lead_target,
             DAY(so.creation) AS day, 
@@ -354,148 +349,109 @@ def get_data(filters):
         WHERE sp.name IN %(sales_person_list)s
         GROUP BY sp.name, DAY(so.creation)
     """
-    
-    # Get the sales orders data
     lead_data = frappe.db.sql(query, {
         "month": filters["month"], 
         "year": filters["year"], 
-        "sales_person_list": [sp["name"] for sp in sales_person_list]
+        "sales_person_list": tuple(sales_person_names),  # Use tuple for SQL IN clause
+        "company": filters.get('company')
     }, as_dict=1)
 
-    # Fetch holidays and leaves data
-    holidays = filters.get("holidays", [])
-    leaves = filters.get("leaves", [])
 
+    sales_person_data = {}
+    day_totals = {} 
+    
     for row in lead_data:
-        sales_person = row["sales_person_name"]
-        if sales_person not in sales_person_data:
-            continue  # Skip if sales person not in the list
-
-        day_key = f"day_{row['day']}"
+        if row['sales_person_name'] not in sales_person_data:
+            employee_holidays = get_employee_holidays(row['employee_id'], filters)
+            employee_leaves = get_employee_leaves(row['employee_id'], filters)
+            
+            # Initialize total leads
+            sales_person_data[row['sales_person_name']] = {
+                "sales_person_name": row['sales_person_name'],
+                "employee_id": row['employee_id'],
+                "employee_name": row['employee_name'],
+                "employee_designation": row['designation'],
+                "daily_lead_target": row['daily_lead_target'],
+                "from_date": row['from_date'],
+                "to_date": row['to_date'],
+                "day_leads": {},
+                "holidays": employee_holidays,
+                "leaves": employee_leaves,
+                "total_leads": 0  
+            }
         
-        row_data = {}  
+        day_key = f"day_{row['day']}"
+        lead_count = row['lead_count']
+        
+        # Store lead count for the salesperson
+        sales_person_data[row['sales_person_name']]["day_leads"][day_key] = lead_count
+        sales_person_data[row['sales_person_name']]["total_leads"] += lead_count  # Accumulate total leads
+        
+        # Accumulate day-wise totals
+        if day_key not in day_totals:
+            day_totals[day_key] = 0
+        day_totals[day_key] += lead_count
 
-        lead_count = row.get("lead_count", 0)
-        if row['day'] is not None:
-            day_date = f"{filters['year']}-{filters['month']:02d}-{row['day']:02d}"  # Properly format day_date
-        else:
-            day_date = None  # Handle None values
-
-        # Initialize sales person details if not set yet
-        if "employee_full_name" not in sales_person_data[sales_person]:
-            sales_person_data[sales_person].update({
-                "employee_full_name": row.get("employee_full_name", ""),
-                "designation": row.get("designation", ""),
-                "daily_lead_target": row.get("daily_lead_target", 0),
-                "from_date": row.get("from_date", None),
-                "to_date": row.get("to_date", None)
-            })
-
-        # Check holiday and leave status
-        holiday_status = next((h['status'] for h in holidays if h["holiday_date"] == day_date), None)
-        leave_status = next((l['leave_type'] for l in leaves if l["leave_date"] == day_date), None)
-
-        # Handle different statuses and lead counts
-        if holiday_status == "WO":
-            row_data[day_key] = '<span style="color: orange;">WO</span>'
-        elif holiday_status == "HO":
-            row_data[day_key] = '<span style="color: blue;">HO</span>'
-        elif leave_status:
-            row_data[day_key] = f'<span style="color: purple;">Leave</span>'
-        else:
-            daily_target = row.get("daily_lead_target")
-            from_date = row.get("from_date")
-            to_date = row.get("to_date")
-            # If there's no daily target
-            if daily_target is None:
-                if lead_count > 0:
-                    row_data[day_key] = f'<span style="color: green;">{lead_count}</span>'
-                else:
-                    row_data[day_key] = "N/A"
-            else:
-                # Existing logic for when there is a target
-                if from_date and to_date and from_date <= day_date <= to_date:
-                    if lead_count >= daily_target:
-                        row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
-                    else:
-                        row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
-                else:
-                    row_data[day_key] = "N/A"
-
-        # Now store the row_data in sales_person_data
-        sales_person_data[sales_person]["day_leads"][day_key] = row_data[day_key]
-        # Add to total lead count
-        sales_person_data[sales_person]["total_lead_count"] += lead_count
-
-
-    # Prepare the final data for each sales person
     final_data = []
-    total_counts = {f"day_{day}": 0 for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1)}
-    total_counts["month_total"] = 0
-
     for person, data in sales_person_data.items():
         row_data = {
             "sales_person_name": person,
-            "employee_full_name": data.get("employee_full_name", ""),
-            "designation": data.get("designation", ""),
-            "month_total": data.get("total_lead_count", 0),
+            "employee_id": data['employee_id'],
+            "employee_name": data['employee_name'],
+            "employee_designation": data['employee_designation'],
+            "total_leads_of_month": data["total_leads"],  # Add total leads to row data
         }
-
-        # Fill day-wise lead counts, handling no data as 'N/A'
+        
         for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
+            day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
             day_key = f"day_{day}"
-            row_data[day_key] = data["day_leads"].get(day_key, "N/A")
+            lead_count = data["day_leads"].get(day_key, 0)
+            daily_target = data['daily_lead_target']
+            from_date = data['from_date']
+            to_date = data['to_date']
 
+            holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
+            leave_status = day_date in data['leaves']  # Check if the day is a leave day
+            print("\n\n\n\n\n",day_date)
+            if leave_status:
+                row_data[day_key] = '<span style="color: purple;">Leave</span>'  # Mark leave days
+            elif holiday_status == "WO":
+                row_data[day_key] = '<span style="color: orange;">WO</span>'
+            elif holiday_status == "HO":
+                row_data[day_key] = '<span style="color: blue;">HO</span>'
+            else:
+                if daily_target is None or daily_target == 0:  # Check if no target is set
+                    if lead_count > 0:
+                        row_data[day_key] = f'{lead_count}'  # Show lead count if leads created
+                    else:
+                        row_data[day_key] = "N/A"  # No leads created
+                else:
+                    if from_date and to_date and from_date <= day_date <= to_date:
+                        if lead_count >= daily_target:
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                    else:
+                        row_data[day_key] = "N/A"
+        
         final_data.append(row_data)
-
-        # Update total counts
-        for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
-            total_counts[f"day_{day}"] += int(strip_html_tags(data["day_leads"].get(f"day_{day}", '0')))
-
-        total_counts["month_total"] += data.get("total_lead_count", 0)
-
-    # Create and append the total row
+    
     total_row = {
         "sales_person_name": "Total",
-        "employee_full_name": "",
-        "designation": "",
-        "month_total": total_counts["month_total"],
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+        "total_leads_of_month": sum(day_totals.values()),  # Sum of all leads in the month
     }
-
+    
     for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
         day_key = f"day_{day}"
-        total_row[day_key] = total_counts[day_key]
-
-    final_data.append(total_row)
-
+        total_row[day_key] = day_totals.get(day_key, 0)  # Total leads for that day
+    
+    final_data.append(total_row)  # Append the totals row
     return final_data
 
 
-
-
-
-def check_parent_sales_person(sales_person_name):
-    # This function returns a list of sales persons under the given sales_person
-    if not sales_person_name:
-        return []
-    
-    # Query to get child sales persons (team members) under the parent sales person
-    team_members = frappe.db.sql("""
-        SELECT name 
-        FROM `tabSales Person` 
-        WHERE parent_sales_person = %(sales_person_name)s
-    """, {"sales_person_name": sales_person_name}, as_dict=1)
-    print("\n\n\n\n\n\n\n\n\n\n",team_members)
-    
-    # Include the parent sales person in the list as well
-    team_members.append({"name": sales_person_name})
-    
-    return team_members
-import re
-
-def strip_html_tags(text):
-    clean = re.compile('<.*?>')
-    return re.sub(clean, '', text)
 
 def check_parent_sales_person(sales_person_name):
     # This function returns a list of sales persons under the given sales_person
@@ -505,7 +461,6 @@ def check_parent_sales_person(sales_person_name):
     team_members = []
 
     def fetch_team_members(parent_name):
-        # Query to get child sales persons (team members) under the parent sales person
         members = frappe.db.sql("""
             SELECT name 
             FROM `tabSales Person` 
@@ -523,5 +478,7 @@ def check_parent_sales_person(sales_person_name):
     team_members.append({"name": sales_person_name})
 
     return team_members
+
+
 
 
