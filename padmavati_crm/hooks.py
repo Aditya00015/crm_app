@@ -5,6 +5,15 @@ app_description = "CRM"
 app_email = "Srushti@sanskartechnolab.com"
 app_license = "mit"
 
+import frappe.model.document
+from padmavati_crm.overrides.document import check_if_latest
+
+frappe.model.document.Document.check_if_latest = check_if_latest
+
+
+
+
+
 # Apps
 # ------------------
 
@@ -43,6 +52,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
+
 doctype_js = {
     "Lead": "public/js/lead.js",
     "Holiday List": "public/js/holiday_list.js",
@@ -139,7 +149,8 @@ override_doctype_class = {
 	"Lead": "padmavati_crm.public.py.lead.CustomLead",
     "Event": "padmavati_crm.public.py.event.customEvent",
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
-    "Employee": "padmavati_crm.public.py.employee.CustomEmployee"
+    "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
+
 }
 
 # Document Events
