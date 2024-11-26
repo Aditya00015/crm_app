@@ -23,6 +23,7 @@ frappe.ui.form.on("Employee", {
         }
       });
     });
+    // Adding Custom Button
     if (!frm.is_new()) {
       frm.add_custom_button(__('Assign Target'), function () {
         frappe.confirm('Are you sure you want to proceed?',
