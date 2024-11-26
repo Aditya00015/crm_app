@@ -23,5 +23,16 @@ frappe.ui.form.on("Employee", {
         }
       });
     });
+    if (!frm.is_new()) {
+      frm.add_custom_button(__('Assign Target'), function () {
+        frappe.confirm('Are you sure you want to proceed?',
+          () => {
+            frm.call("updateEmployeeTarget")
+          }, () => {
+            frappe.show_alert('You didn`t allocate the target', 5);
+          })
+      }, __("Utilities"));
+    }
   },
+
 });

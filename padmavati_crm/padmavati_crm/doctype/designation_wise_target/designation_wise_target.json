@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:designation",
+ "autoname": "format:{designation}-{MM}-{YYYY}-{##}",
  "creation": "2024-11-05 13:28:39.625005",
  "doctype": "DocType",
  "engine": "InnoDB",
@@ -12,29 +12,32 @@
   "per_order_margin",
   "default_item_group",
   "include_sundays",
-  "consider_holidays"
+  "consider_holidays",
+  "enable"
  ],
  "fields": [
   {
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
-   "options": "Designation",
-   "unique": 1
+   "options": "Designation"
   },
   {
    "fieldname": "per_day_lead_target",
    "fieldtype": "Int",
+   "in_list_view": 1,
    "label": "Per day Lead Target"
   },
   {
    "fieldname": "per_day_revisit_target",
    "fieldtype": "Int",
+   "in_list_view": 1,
    "label": "Per day Revisit Target"
   },
   {
    "fieldname": "per_order_margin",
    "fieldtype": "Int",
+   "in_list_view": 1,
    "label": "Per Order Margin"
   },
   {
@@ -52,17 +55,24 @@
   {
    "fieldname": "default_item_group",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Default Item Group",
    "options": "Item Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable",
+   "fieldtype": "Check",
+   "label": "Enable"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-14 18:27:57.328986",
+ "modified": "2024-11-25 12:40:04.939303",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Designation Wise Target",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {

@@ -19,6 +19,7 @@ def employee_details(employee_name):
                     "date" : data.get("from_date"),
                     "to" : data.get("to_date"),
                     "target" : data.get("per_day_lead_target"),
+                    "target_type" : "CTC Based",
                     "including_sundays" : employee_record.get("custom_include_sundays"),
                     "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
                     "holiday_list" : employee_record.get("holiday_list")
@@ -28,6 +29,7 @@ def employee_details(employee_name):
                     "from" : data.get("from_date"),
                     "to" : data.get("to_date"),
                     "target" : data.get("per_day_re_visit_target"),
+                    "target_type" : "CTC Based",
                     "including_sundays" : employee_record.get("custom_include_sundays"),
                     "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
                     "holiday_list" : employee_record.get("holiday_list")
@@ -42,6 +44,7 @@ def employee_details(employee_name):
                     "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
                     "holiday_list" : employee_record.get("holiday_list"),
                     "target" : data.get("per_day_order_target"),
+                    "target_type" : "CTC Based",
                 })
     sales_person_doc.save()
     frappe.db.commit()
