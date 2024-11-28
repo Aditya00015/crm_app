@@ -1,0 +1,53 @@
+<!-- Actions Dropdown -->
+<div class="d-flex justify-content-end">
+    <div class="btn-group dropdown">
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
+            aria-expanded="false">
+            Actions
+        </button>
+        <div class="dropdown-menu">
+            <button class="dropdown-item" type="button"><a href="/app/sales-person" style="text-decoration: none;">Sales Person List</a></button>
+            <button class="dropdown-item" type="button">Something else here</button>
+        </div>
+    </div>
+</div>
+<!-- Select Options -->
+<div class="d-flex" style="gap: 20px;">
+    <div>
+        <label><b>Month</b></label>
+        <select class="form-control select_options" name="monthList">
+        </select>
+    </div>
+    <div>
+        <label><b>Designation</b></label>
+        <select class="form-control select_options" name="designationList">
+            <option value="All" selected>All</option>
+        </select>
+    </div>
+    <div>
+        <label><b>Sales Persons</b></label>
+        <select class="form-control select_options" name="salesPersonsList">
+            <option value="All" selected>All</option>
+        </select>
+    </div>
+</div>
+<!-- Table -->
+<div class="mt-4">
+    <div class="panel panel-default">
+        <div class="center-block fix-width scroll-inner">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th style="width : 50px !important;">ID</th>
+                        <th style="width : 200px !important;">Employee ID</th>
+                        <th style="width : 300px !important;">Sales Person</th>
+                        <th style="width : 220px !important;">Designation</th>
+                        <th style="width : 180px !important;">Date Of Joining</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
