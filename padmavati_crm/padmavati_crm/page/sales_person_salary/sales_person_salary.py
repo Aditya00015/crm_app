@@ -6,7 +6,6 @@ import calendar
 current_month_name = calendar.month_name[datetime.strptime(today(), "%Y-%m-%d").month]
 current_year = datetime.strptime(today(), "%Y-%m-%d").year
 
-
 # Get all the Sales Persons Designation
 @frappe.whitelist()
 def fetchAllSalesPersonsDesignation():
@@ -50,17 +49,22 @@ def fetchMonths():
 @frappe.whitelist()
 def get_dates_of_month(month_name=current_month_name, year=current_year):
     month_number = datetime.strptime(month_name, "%B").month
-    num_days = calendar.monthrange(year, month_number)[1]
+    num_days = calendar.monthrange(int(year), month_number)[1]
     dates = [day for day in range(1, num_days + 1)]
     return dates
 
 
 # Fetch Sales Persons Details
 @frappe.whitelist()
-def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year):
+def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, designation="All"):
     final_data = []
-    dates = Get_Dates_Of_Month(month_name=MonthName, year=Year)
-    sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
+    dates = Get_Dates_Of_Month(month_name=str(MonthName), year=int(Year))
+    if designation == "All":
+        sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
+    else:
+        sales_persons_records = frappe.get_list(
+            "Sales Person", filters={"custom_employee_designation": designation}, fields=["name"]
+        )
     for data in sales_persons_records:
         sales_person_record = frappe.get_doc("Sales Person", data["name"])
         sales_person_data = {
@@ -74,32 +78,67 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year):
                 "Employee", sales_person_record.get("employee")
             )
             if employee_record.get("ctc"):
-                sales_person_data["CTC"] = employee_record.get("ctc")
+                sales_person_data["Per Day Salary"] = (employee_record.get("ctc") / 12) / len(dates)
                 sales_person_data["DOJ"] = employee_record.get("date_of_joining")
         if sales_person_record.get("custom_daily_item_group_details"):
-            for targetRecord in sales_person_record.get(
-                "custom_daily_item_group_details"
-            ):
-                target_start_date = targetRecord.get("date")
-                target_end_date = targetRecord.get("to_date")
-                for date in dates:
-                    current_date = datetime.strptime(date, "%Y-%m-%d").date()
-                    if target_start_date <= current_date <= target_end_date:
-                        sales_person_data["data"].append(
-                            {
-                                "date": date,
-                                "targetAllocated": targetRecord.get("target"),
-                                "targetAcheived": boxCount(sales_person_record.get("name"), date, targetRecord.get("item_group"))
-                            }
-                        )
-        else:
             for date in dates:
-                sales_person_data["data"].append({"date": date, "targetAllocated": 0, "targetAcheived": 0})
+                current_date = datetime.strptime(date, "%Y-%m-%d").date()
+                for targetRecord in sales_person_record.get("custom_daily_item_group_details"):
+                    target_start_date = targetRecord.get("date")
+                    target_end_date = targetRecord.get("to_date")
+                    if target_start_date <= current_date <= target_end_date:
+                        is_sunday = current_date.weekday() == 6  
+                        if not targetRecord.get("included_sundays") and is_sunday:
+                            sales_person_data["data"].append(
+                                {
+                                    "date": date,
+                                    "targetAllocated": "WO",
+                                    "targetAcheived": boxCount(
+                                        sales_person_record.get("name"),
+                                        date,
+                                        targetRecord.get("item_group"),
+                                    ),
+                                }
+                            )
+                        elif not is_sunday:
+                            sales_person_data["data"].append(
+                                {
+                                    "date": date,
+                                    "targetAllocated": targetRecord.get("target"),
+                                    "targetAcheived": boxCount(
+                                        sales_person_record.get("name"),
+                                        date,
+                                        targetRecord.get("item_group"),
+                                    ),
+                                    "salary" : (boxCount(
+                                        sales_person_record.get("name"),
+                                        date,
+                                        targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
+                                }
+                            )
+                            break
+                        else:
+                            sales_person_data["data"].append(
+                                {
+                                    "date": date,
+                                    "targetAllocated": targetRecord.get("target"),
+                                    "targetAcheived": boxCount(
+                                        sales_person_record.get("name"),
+                                        date,
+                                        targetRecord.get("item_group"),
+                                    ),
+                                    "salary": 0
+                                }
+                            )
+        else:
+            sales_person_data["data"] = [
+                {"date": date, "targetAllocated": 0, "targetAcheived": 0} for date in dates
+            ]
         final_data.append(sales_person_data)
     return final_data
 
 
-# Get the dates of the Month
+# Get the dates of the Month(Helper function)
 def Get_Dates_Of_Month(month_name, year):
     month_number = datetime.strptime(month_name, "%B").month
     num_days = calendar.monthrange(year, month_number)[1]
