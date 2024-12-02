@@ -43,11 +43,11 @@ class DesignationWiseTarget(Document):
 				for data in employeeRecord.get("custom_target_allocation"):
 					previousTargetData.append({
 						"from_date": data.get("from_date"),
-                        "to_date": data.get("to_date"),
-                        "total_working_days": data.get("total_working_days"),
-                        "per_day_lead_target": data.get("per_day_lead_target"),
-                        "per_day_re_visit_target": data.get("per_day_re_visit_target"),
-                        "per_day_order_target": data.get("per_day_order_target")
+						"to_date": data.get("to_date"),
+						"total_working_days": data.get("total_working_days"),
+						"per_day_lead_target": data.get("per_day_lead_target"),
+						"per_day_re_visit_target": data.get("per_day_re_visit_target"),
+						"per_day_order_target": data.get("per_day_order_target")
 					})
 				for newData in calculateDateRange(recordCreationDate, current_year_end_date, self.include_sundays, self.consider_holidays, self.per_day_lead_target, self.per_day_revisit_target, self.per_order_margin, employeeRecord.get("ctc"), employeeRecord.get("holiday_list")):
 					previousTargetData.append(newData)

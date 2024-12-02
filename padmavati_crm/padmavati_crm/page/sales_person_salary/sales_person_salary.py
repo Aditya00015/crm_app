@@ -56,20 +56,30 @@ def get_dates_of_month(month_name=current_month_name, year=current_year):
 
 # Fetch Sales Persons Details
 @frappe.whitelist()
-def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, designation="All"):
+def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, designation="All", salesPerson="Sales Team"):
     final_data = []
     dates = Get_Dates_Of_Month(month_name=str(MonthName), year=int(Year))
-    if designation == "All":
-        sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
-    else:
+    if designation == "All" and salesPerson == "Sales Team":
+        sales_persons_records = frappe.get_list("Sales Person", filters={"name" : "Sales Team"}, fields=["name"])
+    elif designation != "All" and salesPerson == "Sales Team":
         sales_persons_records = frappe.get_list(
             "Sales Person", filters={"custom_employee_designation": designation}, fields=["name"]
         )
+    elif designation != "All" and salesPerson != "Sales Team":
+        sales_persons_records = frappe.get_list(
+            "Sales Person", filters={"custom_employee_designation": designation, "name": salesPerson}, fields=["name"]
+        )
+    elif salesPerson != "Sales Team":
+        sales_persons_records = frappe.get_list(
+            "Sales Person", filters={"name": salesPerson}, fields=["name"]
+        )
+    if salesPerson == "All":
+        sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
     for data in sales_persons_records:
         sales_person_record = frappe.get_doc("Sales Person", data["name"])
         sales_person_data = {
             "EmployeeId": sales_person_record.get("employee"),
-            "SalesPersonName": sales_person_record.get("name"),
+            "SalesPersonName": sales_person_record.get("name").capitalize(),
             "Designation": sales_person_record.get("custom_employee_designation"),
             "data": [],
         }
@@ -77,6 +87,12 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
             employee_record = frappe.get_doc(
                 "Employee", sales_person_record.get("employee")
             )
+            if employee_record.get("holiday_list"):
+                holiday_record = frappe.get_doc("Holiday List", employee_record.get("holiday_list"))
+                holiday_dates = [dates.holiday_date for dates in holiday_record.get("holidays") if not dates.weekly_off]
+                wo_dates = [dates.holiday_date for dates in holiday_record.get("holidays") if dates.weekly_off]
+                sales_person_data['holidays'] = holiday_dates
+                sales_person_data['wo_dates'] = wo_dates
             if employee_record.get("ctc"):
                 sales_person_data["Per Day Salary"] = (employee_record.get("ctc") / 12) / len(dates)
                 sales_person_data["DOJ"] = employee_record.get("date_of_joining")
@@ -87,24 +103,10 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                     target_start_date = targetRecord.get("date")
                     target_end_date = targetRecord.get("to_date")
                     if target_start_date <= current_date <= target_end_date:
-                        is_sunday = current_date.weekday() == 6  
-                        if not targetRecord.get("included_sundays") and is_sunday:
-                            sales_person_data["data"].append(
+                        sales_person_data["data"].append(
                                 {
                                     "date": date,
-                                    "targetAllocated": "WO",
-                                    "targetAcheived": boxCount(
-                                        sales_person_record.get("name"),
-                                        date,
-                                        targetRecord.get("item_group"),
-                                    ),
-                                }
-                            )
-                        elif not is_sunday:
-                            sales_person_data["data"].append(
-                                {
-                                    "date": date,
-                                    "targetAllocated": targetRecord.get("target"),
+                                    "targetAllocated": targetAllocatedData(date, sales_person_data["holidays"], sales_person_data["wo_dates"], targetRecord.get("included_sundays"), targetRecord.get("consider_holiday_list"), targetRecord.get("target")),
                                     "targetAcheived": boxCount(
                                         sales_person_record.get("name"),
                                         date,
@@ -116,27 +118,50 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                                         targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
                                 }
                             )
-                            break
-                        else:
-                            sales_person_data["data"].append(
+                    else:
+                        sales_person_data["data"].append(
                                 {
                                     "date": date,
-                                    "targetAllocated": targetRecord.get("target"),
+                                    "targetAllocated": 0,
                                     "targetAcheived": boxCount(
                                         sales_person_record.get("name"),
                                         date,
                                         targetRecord.get("item_group"),
                                     ),
-                                    "salary": 0
+                                    "salary" : 0
                                 }
                             )
         else:
             sales_person_data["data"] = [
-                {"date": date, "targetAllocated": 0, "targetAcheived": 0} for date in dates
+                {"date": date, "targetAllocated": 0, "targetAcheived": 0, "salary" : 0} for date in dates
             ]
         final_data.append(sales_person_data)
-    return final_data
+    sorted_records = sorted(final_data, key=lambda x: x["SalesPersonName"])
+    return sorted_records
 
+# Fetch Sales Person Based on Designation
+@frappe.whitelist()
+def getSalesPersonsDesignationFilter(designation="All"):
+    if designation == "All":
+        sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
+    else:
+        sales_persons_records = frappe.get_list(
+            "Sales Person",
+            filters={"custom_employee_designation": designation},
+            fields=["name"],
+        )
+    final_data = [salesPerson.get("name") for salesPerson in sales_persons_records]
+    sorted_sales_persons_records = sorted(final_data)
+    return sorted_sales_persons_records
+
+
+# Fetch Team Members
+@frappe.whitelist()
+def getTeamMembers(salesPerson=""):
+    team_members = frappe.get_list("Employee", fields=["name"])
+    final_data = [employee.get("name") for employee in team_members]
+    sorted_team_members = sorted(final_data)
+    return sorted_team_members
 
 # Get the dates of the Month(Helper function)
 def Get_Dates_Of_Month(month_name, year):
@@ -165,3 +190,33 @@ def boxCount(salesPersonName, date, itemGroup):
                 if orderdata.get("item_group") == itemGroup:
                     quantity += orderdata.get("qty")
     return quantity
+
+# Based on sundays and holidays give the target allocated data
+def targetAllocatedData(date, holidayList, WOList, sundayBool, HolidayBool, target):
+    Date = datetime.strptime(date, '%Y-%m-%d').date()
+    if sundayBool and HolidayBool:
+        if Date in holidayList:
+            return "HO"
+        else:
+            return target
+    elif sundayBool:
+        if Date in WOList:
+            return "WO"
+        else:
+            return target
+    elif HolidayBool:
+        if Date in WOList:
+            return "WO"
+        elif Date in holidayList:
+            return "HO"
+        else:
+            return target
+    else:
+        if Date in WOList:
+            return "WO"
+        elif Date in holidayList:
+            return "HO"
+        else:
+            return target
+
+    

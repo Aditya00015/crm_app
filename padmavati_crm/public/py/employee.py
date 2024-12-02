@@ -38,7 +38,16 @@ class CustomEmployee(Employee):
             if not self.custom_per_order_margin:
                 self.custom_per_order_margin = orderMargin
             if len(self.custom_target_allocation) == 0:
-                self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin)
+                for data in self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin):
+                    print("\n\n\n", data)
+                    self.append("custom_target_allocation", {
+                        "from_date": data.get("from_date"),
+                        "to_date": data["to_date"],
+                        "total_working_days": data["total_working_days"],
+                        "per_day_lead_target": LeadTarget,
+                        "per_day_re_visit_target": RevisitTarget,
+                        "per_day_order_target": data["per_day_order_target"],
+                    })
             else:
                 if not self.is_new():
                     Data = []
@@ -82,7 +91,6 @@ class CustomEmployee(Employee):
                     self.custom_target_allocation = []
                     for data in cleaned_data:
                         self.append("custom_target_allocation", data)
-                                        
         else:
             pass 
         return final_result
@@ -103,7 +111,7 @@ class CustomEmployee(Employee):
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
                         "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": total_days,
+                        "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
                         "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
@@ -117,6 +125,7 @@ class CustomEmployee(Employee):
                         "per_day_re_visit_target": RevisitTarget,
                         "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
                     })
+                    print("\n\n\n", round(((self.ctc / 12))))
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and self.custom_include_sundays:
             Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
@@ -143,7 +152,7 @@ class CustomEmployee(Employee):
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
                         "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": total_days,
+                        "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
                         "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
@@ -183,7 +192,7 @@ class CustomEmployee(Employee):
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
                         "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": total_days,
+                        "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
                         "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin

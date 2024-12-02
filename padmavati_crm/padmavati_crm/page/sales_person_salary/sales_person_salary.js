@@ -123,15 +123,28 @@ function renderSelect(ele, data) {
       ele.appendChild(option);
     });
   } else {
-    const defaultOption = document.createElement("option");
-    defaultOption.value = "All";
-    defaultOption.textContent = "All";
-    ele.appendChild(defaultOption);
-    data.forEach((item) => {
-      const option = document.createElement("option");
-      option.value = item;
-      option.textContent = item;
-      ele.appendChild(option);
+    frappe.call({
+      method: "silverblue_otp.utils.commonAPIs.logged_in_sales_person_details",
+      args: {
+        sales_person_id: frappe.session.user,
+      },
+      callback: (r) => {
+        if (r.message) {
+          const defaultOption = document.createElement("option");
+          defaultOption.value = "All";
+          defaultOption.textContent = "All";
+          ele.appendChild(defaultOption);
+          data.forEach((item) => {
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+            if (item === r.message.sales_person) {
+              option.selected = true;
+            }
+            ele.appendChild(option);
+          });
+        }
+      },
     });
   }
 }
@@ -193,12 +206,14 @@ function renderTableBody(ele, data) {
 function monthChangeHandler(
   event,
   designation_select_ele,
+  salesPerson_select_ele,
   tableHeader_ele,
   tableBody_ele
 ) {
   const month_name = event.target.value;
   const current_year = new Date().getFullYear();
   const currentDesignation = designation_select_ele.value;
+  const currentSalesPerson = salesPerson_select_ele.value;
   while (tableHeader_ele.children.length > 5) {
     tableHeader_ele.removeChild(tableHeader_ele.lastChild);
   }
@@ -223,6 +238,7 @@ function monthChangeHandler(
           MonthName: month_name,
           Year: current_year,
           designation: currentDesignation,
+          salesPerson: currentSalesPerson
         },
         callback: (r) => {
           if (r.message) {
@@ -235,7 +251,12 @@ function monthChangeHandler(
 }
 
 // Designation Event Change
-function designationChangeHandler(event, month_select_ele, tableBody_ele) {
+function designationChangeHandler(
+  event,
+  month_select_ele,
+  salesPerson_select_ele,
+  tableBody_ele
+) {
   const current_year = new Date().getFullYear();
   frappe.call({
     method:
@@ -251,7 +272,102 @@ function designationChangeHandler(event, month_select_ele, tableBody_ele) {
       }
     },
   });
+  frappe.call({
+    method:
+      "padmavati_crm.padmavati_crm.page.sales_person_salary.sales_person_salary.getSalesPersonsDesignationFilter",
+    args: {
+      designation: event.target.value,
+    },
+    callback: (r) => {
+      if (r.message) {
+        renderSelect(salesPerson_select_ele, r.message);
+      }
+    },
+  });
 }
+
+// Sales Person Event Change
+function salesPersonChangeHandler(
+  event,
+  month_select_ele,
+  designation_select_ele,
+  tableBody_ele
+) {
+  const current_year = new Date().getFullYear();
+  frappe.call({
+    method:
+      "padmavati_crm.padmavati_crm.page.sales_person_salary.sales_person_salary.fetchSalesPersonDetails",
+    args: {
+      MonthName: month_select_ele.value,
+      Year: current_year,
+      designation: designation_select_ele.value,
+      salesPerson: event.target.value,
+    },
+    callback: (r) => {
+      if (r.message) {
+        renderSalesPersonTableBody(tableBody_ele, r.message);
+      }
+    },
+  });
+}
+
+// TeamMember Event Change
+let previousValues = {
+  salesPerson: "",
+  designation: "",
+  month: ""
+};
+function teamMemberChangeHandler(
+  event,
+  month_select_ele,
+  designation_select_ele,
+  salesPerson_select_ele,
+  tableBody_ele
+) {
+  const current_year = new Date().getFullYear();
+  const currentSalesPerson = salesPerson_select_ele.value;
+  const currentDesignation = designation_select_ele.value;  
+  const currentMonth = month_select_ele.value;  
+  if (event.target.checked === true) {
+    previousValues.salesPerson = currentSalesPerson;
+    previousValues.designation = currentDesignation;
+    previousValues.month = currentMonth;
+    salesPerson_select_ele.value = "All";
+    frappe.call({
+      method:
+        "padmavati_crm.padmavati_crm.page.sales_person_salary.sales_person_salary.fetchSalesPersonDetails",
+      args: {
+        MonthName: month_select_ele.value,
+        Year: current_year,
+        designation: designation_select_ele.value,
+        salesPerson: salesPerson_select_ele.value,
+      },
+      callback: (r) => {
+        if (r.message) {
+          renderSalesPersonTableBody(tableBody_ele, r.message);
+        }
+      },
+    });
+  } else {
+    salesPerson_select_ele.value = previousValues.salesPerson;
+    frappe.call({
+      method:
+        "padmavati_crm.padmavati_crm.page.sales_person_salary.sales_person_salary.fetchSalesPersonDetails",
+      args: {
+        MonthName: previousValues.month,
+        Year: current_year,
+        designation: previousValues.designation,
+        salesPerson: previousValues.salesPerson,
+      },
+      callback: (r) => {
+        if (r.message) {
+          renderSalesPersonTableBody(tableBody_ele, r.message);
+        }
+      },
+    });
+  }
+}
+
 
 // Rendering the Event Change Table Headers
 function renderEventChangeTableHeaders(ele, data) {
@@ -266,6 +382,9 @@ function renderEventChangeTableHeaders(ele, data) {
 
 // Rendering the Event Change Table Body
 function renderEventChangeTableBody(ele, data) {
+  while (ele.firstChild) {
+    ele.removeChild(ele.firstChild);
+  }
   data.forEach((rowData, index) => {
     const tr = document.createElement("tr");
     const tdId = document.createElement("td");
@@ -288,8 +407,15 @@ function renderEventChangeTableBody(ele, data) {
         const tdTarget = document.createElement("td");
         const targetAchieved = targetRecord.targetAcheived || 0;
         const targetAllocated = targetRecord.targetAllocated || 0;
+        const salary = targetRecord.salary || 0.0;
         tdTarget.textContent = `${targetAchieved} / ${targetAllocated}`;
         tdTarget.style.textAlign = "center";
+        const salaryDiv = document.createElement("div");
+        salaryDiv.textContent = salary > 0 ? `Rs ${salary}` : `Rs 0.0`;
+        salaryDiv.style.textAlign = "center";
+        salaryDiv.style.fontSize = "14px";
+        salaryDiv.style.fontWeight = "bold";
+        tdTarget.appendChild(salaryDiv);
         tr.appendChild(tdTarget);
       });
     }
@@ -324,8 +450,15 @@ function renderSalesPersonTableBody(ele, data) {
         const tdTarget = document.createElement("td");
         const targetAchieved = targetRecord.targetAcheived || 0;
         const targetAllocated = targetRecord.targetAllocated || 0;
+        const salary = targetRecord.salary || 0.0;
+        const salaryDiv = document.createElement("div");
+        salaryDiv.textContent = salary > 0 ? `Rs ${salary}` : `Rs 0.0`;
+        salaryDiv.style.textAlign = "center";
+        salaryDiv.style.fontSize = "14px";
+        salaryDiv.style.fontWeight = "bold";
         tdTarget.textContent = `${targetAchieved} / ${targetAllocated}`;
         tdTarget.style.textAlign = "center";
+        tdTarget.appendChild(salaryDiv);
         tr.appendChild(tdTarget);
       });
     }
@@ -381,6 +514,12 @@ frappe.pages["sales-person-salary"].on_page_load = function (wrapper) {
       const designation_select_ele = document.querySelector(
         'select[name="designationList"]'
       );
+      const salesPerson_select_ele = document.querySelector(
+        'select[name="salesPersonsList"]'
+      );
+      const teamMembers_ele = document.querySelector(
+        'input[name="teamMembers"]'
+      );
       const tableHeader_ele = document.querySelector("table thead tr");
       const tableBody_ele = document.querySelector("table tbody");
       // Event Listener for Month Select
@@ -388,12 +527,35 @@ frappe.pages["sales-person-salary"].on_page_load = function (wrapper) {
         monthChangeHandler(
           event,
           designation_select_ele,
+          salesPerson_select_ele,
           tableHeader_ele,
           tableBody_ele
         )
       );
       designation_select_ele.addEventListener("change", (event) => {
-        designationChangeHandler(event, month_select_ele, tableBody_ele);
+        designationChangeHandler(
+          event,
+          month_select_ele,
+          salesPerson_select_ele,
+          tableBody_ele
+        );
+      });
+      salesPerson_select_ele.addEventListener("change", (event) => {
+        salesPersonChangeHandler(
+          event,
+          month_select_ele,
+          designation_select_ele,
+          tableBody_ele
+        );
+      });
+      teamMembers_ele.addEventListener("change", (event) => {
+        teamMemberChangeHandler(
+          event,
+          month_select_ele,
+          designation_select_ele,
+          salesPerson_select_ele,
+          tableBody_ele
+        );
       });
     })
     .catch((error) => {

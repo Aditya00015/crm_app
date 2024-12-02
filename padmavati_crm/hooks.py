@@ -10,10 +10,6 @@ from padmavati_crm.overrides.document import check_if_latest
 
 frappe.model.document.Document.check_if_latest = check_if_latest
 
-
-
-
-
 # Apps
 # ------------------
 
