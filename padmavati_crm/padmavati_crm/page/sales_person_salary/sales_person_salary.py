@@ -1,6 +1,7 @@
 import frappe
 from frappe.utils import today
-from datetime import datetime
+from datetime import datetime , timedelta
+from silverblue_otp.utils.commonAPIs import logged_in_sales_person_details
 import calendar
 
 current_month_name = calendar.month_name[datetime.strptime(today(), "%Y-%m-%d").month]
@@ -41,7 +42,7 @@ def fetchSalesPersons(Designation=None):
 @frappe.whitelist()
 def fetchMonths():
     current_month = calendar.month_name[datetime.strptime(today(), "%Y-%m-%d").month]
-    months = [calendar.month_name[x] for x in range(1, 13)]
+    months = [calendar.month_name[x] for x in range(1, 13)] + ["Custom  "]
     return {"Current_Month": current_month, "Months": months}
 
 
@@ -53,28 +54,50 @@ def get_dates_of_month(month_name=current_month_name, year=current_year):
     dates = [day for day in range(1, num_days + 1)]
     return dates
 
+# Get the dates from the range 
+@frappe.whitelist()
+def get_dates_from_date_range(from_date, to_date):
+    from_date = datetime.strptime(from_date, "%Y-%m-%d").date()
+    to_date = datetime.strptime(to_date, "%Y-%m-%d").date()
+    date_list = []
+    current_date = from_date
+    while current_date <= to_date:
+        date_list.append(current_date)
+        current_date += timedelta(days=1)
+    return [date.strftime("%d") for date in date_list]
+
+# Get the dates from the range
+@frappe.whitelist()
+def get_dates_from_date_rangeFormat(from_date, to_date):
+    from_date = datetime.strptime(from_date, "%Y-%m-%d").date()
+    to_date = datetime.strptime(to_date, "%Y-%m-%d").date()
+    date_list = []
+    current_date = from_date
+    while current_date <= to_date:
+        date_list.append(current_date)
+        current_date += timedelta(days=1)
+    return [date.strftime("%Y-%m-%d") for date in date_list]
+
 
 # Fetch Sales Persons Details
 @frappe.whitelist()
-def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, designation="All", salesPerson="Sales Team"):
+def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, designation="All", salesPerson=logged_in_sales_person_details(frappe.session.user).get("sales_person"), limit=10, fromDate=None, toDate=None):
     final_data = []
     dates = Get_Dates_Of_Month(month_name=str(MonthName), year=int(Year))
-    if designation == "All" and salesPerson == "Sales Team":
-        sales_persons_records = frappe.get_list("Sales Person", filters={"name" : "Sales Team"}, fields=["name"])
-    elif designation != "All" and salesPerson == "Sales Team":
+    if designation == "All" and salesPerson != "All":
+        sales_persons_records = frappe.get_list("Sales Person", filters={"name" : salesPerson}, fields=["name"], limit_page_length=limit)       
+    elif designation == "All" and salesPerson == "All":
+        sales_persons_records = frappe.get_list("Sales Person", fields=["name"], limit_page_length=limit)
+    elif designation != "All" and salesPerson == "All":
         sales_persons_records = frappe.get_list(
-            "Sales Person", filters={"custom_employee_designation": designation}, fields=["name"]
+            "Sales Person", filters={"custom_employee_designation": designation}, fields=["name"], limit_page_length=limit
         )
-    elif designation != "All" and salesPerson != "Sales Team":
-        sales_persons_records = frappe.get_list(
-            "Sales Person", filters={"custom_employee_designation": designation, "name": salesPerson}, fields=["name"]
-        )
-    elif salesPerson != "Sales Team":
-        sales_persons_records = frappe.get_list(
-            "Sales Person", filters={"name": salesPerson}, fields=["name"]
-        )
-    if salesPerson == "All":
-        sales_persons_records = frappe.get_list("Sales Person", fields=["name"])
+    elif designation != "All" and salesPerson != "All":
+            sales_persons_records = frappe.get_list(
+                "Sales Person", filters={"custom_employee_designation": designation, "name" : salesPerson}, fields=["name"], limit_page_length=limit
+            )
+    elif salesPerson == "All":
+        sales_persons_records = frappe.get_list("Sales Person", fields=["name"], limit_page_length=limit)
     for data in sales_persons_records:
         sales_person_record = frappe.get_doc("Sales Person", data["name"])
         sales_person_data = {
@@ -97,44 +120,72 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                 sales_person_data["Per Day Salary"] = (employee_record.get("ctc") / 12) / len(dates)
                 sales_person_data["DOJ"] = employee_record.get("date_of_joining")
         if sales_person_record.get("custom_daily_item_group_details"):
-            for date in dates:
-                current_date = datetime.strptime(date, "%Y-%m-%d").date()
-                for targetRecord in sales_person_record.get("custom_daily_item_group_details"):
-                    target_start_date = targetRecord.get("date")
-                    target_end_date = targetRecord.get("to_date")
-                    if target_start_date <= current_date <= target_end_date:
-                        sales_person_data["data"].append(
-                                {
-                                    "date": date,
-                                    "targetAllocated": targetAllocatedData(date, sales_person_data["holidays"], sales_person_data["wo_dates"], targetRecord.get("included_sundays"), targetRecord.get("consider_holiday_list"), targetRecord.get("target")),
-                                    "targetAcheived": boxCount(
-                                        sales_person_record.get("name"),
-                                        date,
-                                        targetRecord.get("item_group"),
-                                    ),
-                                    "salary" : (boxCount(
-                                        sales_person_record.get("name"),
-                                        date,
-                                        targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
-                                }
-                            )
-                    else:
-                        sales_person_data["data"].append(
-                                {
-                                    "date": date,
-                                    "targetAllocated": 0,
-                                    "targetAcheived": boxCount(
-                                        sales_person_record.get("name"),
-                                        date,
-                                        targetRecord.get("item_group"),
-                                    ),
-                                    "salary" : 0
-                                }
-                            )
+            if fromDate is not None and toDate is not None:
+                for date in get_dates_from_date_rangeFormat(fromDate, toDate):
+                    current_date = datetime.strptime(date, "%Y-%m-%d").date()
+                    for targetRecord in sales_person_record.get("custom_daily_item_group_details"):
+                        target_start_date = targetRecord.get("date")
+                        target_end_date = targetRecord.get("to_date")
+                        if target_start_date <= current_date <= target_end_date:
+                            sales_person_data["data"].append(
+                                    {
+                                        "date": date,
+                                        "targetAllocated": targetAllocatedData(date, sales_person_data["holidays"], sales_person_data["wo_dates"], targetRecord.get("included_sundays"), targetRecord.get("consider_holiday_list"), targetRecord.get("target")),
+                                        "targetAcheived": boxCount(
+                                            sales_person_record.get("name"),
+                                            date,
+                                            targetRecord.get("item_group"),
+                                        ),
+                                        "salary" : (boxCount(
+                                            sales_person_record.get("name"),
+                                            date,
+                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
+                                    }
+                                )
+            else:
+                for date in dates:
+                    current_date = datetime.strptime(date, "%Y-%m-%d").date()
+                    for targetRecord in sales_person_record.get("custom_daily_item_group_details"):
+                        target_start_date = targetRecord.get("date")
+                        target_end_date = targetRecord.get("to_date")
+                        if target_start_date <= current_date <= target_end_date:
+                            sales_person_data["data"].append(
+                                    {
+                                        "date": date,
+                                        "targetAllocated": targetAllocatedData(date, sales_person_data["holidays"], sales_person_data["wo_dates"], targetRecord.get("included_sundays"), targetRecord.get("consider_holiday_list"), targetRecord.get("target")),
+                                        "targetAcheived": boxCount(
+                                            sales_person_record.get("name"),
+                                            date,
+                                            targetRecord.get("item_group"),
+                                        ),
+                                        "salary" : (boxCount(
+                                            sales_person_record.get("name"),
+                                            date,
+                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
+                                    }
+                                )
+                        else:
+                            sales_person_data["data"].append(
+                                    {
+                                        "date": date,
+                                        "targetAllocated": 0,
+                                        "targetAcheived": boxCount(
+                                            sales_person_record.get("name"),
+                                            date,
+                                            targetRecord.get("item_group"),
+                                        ),
+                                        "salary" : 0
+                                    }
+                                )
         else:
-            sales_person_data["data"] = [
-                {"date": date, "targetAllocated": 0, "targetAcheived": 0, "salary" : 0} for date in dates
-            ]
+            if fromDate is not None and toDate is not None:
+                sales_person_data["data"] = [
+                {"date": date, "targetAllocated": 0, "targetAcheived": 0, "salary" : 0} for date in get_dates_from_date_rangeFormat(fromDate, toDate)
+                ]
+            else:
+                sales_person_data["data"] = [
+                    {"date": date, "targetAllocated": 0, "targetAcheived": 0, "salary" : 0} for date in dates
+                ]
         final_data.append(sales_person_data)
     sorted_records = sorted(final_data, key=lambda x: x["SalesPersonName"])
     return sorted_records
@@ -154,22 +205,12 @@ def getSalesPersonsDesignationFilter(designation="All"):
     sorted_sales_persons_records = sorted(final_data)
     return sorted_sales_persons_records
 
-
-# Fetch Team Members
-@frappe.whitelist()
-def getTeamMembers(salesPerson=""):
-    team_members = frappe.get_list("Employee", fields=["name"])
-    final_data = [employee.get("name") for employee in team_members]
-    sorted_team_members = sorted(final_data)
-    return sorted_team_members
-
 # Get the dates of the Month(Helper function)
 def Get_Dates_Of_Month(month_name, year):
     month_number = datetime.strptime(month_name, "%B").month
     num_days = calendar.monthrange(year, month_number)[1]
     dates = [f"{year}-{month_number:02d}-{day:02d}" for day in range(1, num_days + 1)]
     return dates
-
 
 # Calculate Sales Order Boxes Count
 def boxCount(salesPersonName, date, itemGroup):

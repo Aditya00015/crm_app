@@ -26,6 +26,14 @@
     <label><b>Month</b></label>
     <select class="form-control select_options" name="monthList"></select>
   </div>
+  <div id="from" class="d-none">
+    <label><b>From</b></label><br>
+    <input type="date" name="from_date" style="border-radius: 8px; border: 1px solid #e3baba; background-color: #f9f9f9; padding : 8px"/>
+  </div>
+  <div id="to" class="d-none">
+    <label><b>To</b></label><br>
+    <input type="date" name="to_date" style="border-radius: 8px; border: 1px solid #e3baba; background-color: #f9f9f9; padding : 8px"/>
+  </div>
   <div>
     <label><b>Designation</b></label>
     <select class="form-control select_options" name="designationList">
@@ -38,9 +46,14 @@
       <option value="All" selected>All</option>
     </select>
   </div>
-  <div style="margin-top: 35px;">
-    <input type="checkbox" id="teamMembers" name="teamMembers" value="teamMembers">
-    <label for="teamMembers">Team Members</label><br>
+  <div style="margin-top: 35px">
+    <input
+      type="checkbox"
+      id="teamMembers"
+      name="teamMembers"
+      value="teamMembers"
+    />
+    <label for="teamMembers">Team Members</label><br />
   </div>
 </div>
 <!-- Table -->
@@ -60,5 +73,11 @@
         <tbody></tbody>
       </table>
     </div>
+  </div>
+</div>
+<div class="d-flex justify-content-end">
+  <div class="pagination mt-4">
+    <a id="prev_button">❮</a>
+    <a id="next_button">❯</a>
   </div>
 </div>
