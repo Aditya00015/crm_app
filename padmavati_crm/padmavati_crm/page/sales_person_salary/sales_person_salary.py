@@ -136,10 +136,10 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                                             date,
                                             targetRecord.get("item_group"),
                                         ),
-                                        "salary" : (boxCount(
+                                        "salary" : round((boxCount(
                                             sales_person_record.get("name"),
                                             date,
-                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
+                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"])
                                     }
                                 )
             else:
@@ -158,10 +158,10 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                                             date,
                                             targetRecord.get("item_group"),
                                         ),
-                                        "salary" : (boxCount(
+                                        "salary" : round((boxCount(
                                             sales_person_record.get("name"),
                                             date,
-                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"]
+                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"])
                                     }
                                 )
                         else:
@@ -215,10 +215,11 @@ def Get_Dates_Of_Month(month_name, year):
 # Calculate Sales Order Boxes Count
 def boxCount(salesPersonName, date, itemGroup):
     quantity = 0
+    salesPersons = getSubSalesPersons(salesPersonName)
     sales_order_records = frappe.get_list(
         "Sales Order",
         filters={
-            "custom_sales_person": salesPersonName,
+            "custom_sales_person": ["in", salesPersons],
             "transaction_date": date,
             "docstatus": 1,
         },
@@ -227,10 +228,36 @@ def boxCount(salesPersonName, date, itemGroup):
     for orderData in sales_order_records:
         sales_order_record = frappe.get_doc("Sales Order", orderData["name"])
         if sales_order_record:
-            for orderdata in sales_order_record.get("items"):
-                if orderdata.get("item_group") == itemGroup:
-                    quantity += orderdata.get("qty")
+            for orderItem in sales_order_record.get("items"):
+                print(itemGroup)
+                if itemGroup in getParentGroups(orderItem.get("item_group")):
+                    quantity += orderItem.get("qty", 0)
     return quantity
+
+# Fetch the Child Sales Person based on Parent Sales person name
+def getSubSalesPersons(salesPerson):
+    def fetch_sub_sales_persons(parent_sales_person):
+        sub_sales_persons = frappe.get_list(
+            "Sales Person", 
+            filters={"parent_sales_person": parent_sales_person}, 
+            fields=["name"]
+        )
+        sub_person_names = [person["name"] for person in sub_sales_persons]
+        for sub_person in sub_sales_persons:
+            sub_person_names.extend(fetch_sub_sales_persons(sub_person["name"]))
+        return sub_person_names
+    all_sub_sales_persons = [salesPerson] + fetch_sub_sales_persons(salesPerson)
+    return sorted(all_sub_sales_persons)
+
+
+# Get Parent Item Groups
+def getParentGroups(itemGroup):
+    itemGroupRecord = frappe.get_doc("Item Group", itemGroup)
+    parentGroups = []
+    while itemGroupRecord.parent_item_group:
+        parentGroups.append(itemGroupRecord.parent_item_group)
+        itemGroupRecord = frappe.get_doc("Item Group", itemGroupRecord.parent_item_group)
+    return parentGroups
 
 # Based on sundays and holidays give the target allocated data
 def targetAllocatedData(date, holidayList, WOList, sundayBool, HolidayBool, target):

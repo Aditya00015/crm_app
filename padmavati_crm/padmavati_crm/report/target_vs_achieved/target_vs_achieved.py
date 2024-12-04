@@ -66,7 +66,7 @@ def get_data(filters):
                 sp.name AS custom_sales_person, 
                 sp.employee AS employee,
                 emp.designation AS designation,
-                COUNT(so.name) AS sales_order_count,
+               IFNULL(SUM(soi.qty), 0) AS sales_order_count,
                 COALESCE(sit.target, 0) AS daily_item_group_target,
                 sit.included_sundays as included_sundays,
                 sit.consider_holiday_list as consider_holiday_list,
@@ -81,6 +81,7 @@ def get_data(filters):
                 `tabDaily Item Group Target` sit ON sp.name = sit.parent
             LEFT JOIN 
                 `tabEmployee` emp ON emp.name = sp.employee
+            LEFT JOIN `tabSales Order Item` soi ON so.name = soi.parent
             WHERE 
                 sp.name IN %s
             GROUP BY 
@@ -122,7 +123,6 @@ def get_data(filters):
     return []
 
 def get_employee_holidays(employee, start_date, end_date, included_sundays, consider_holiday_list):
-    print("\n\n\n\n\n\n","mdvemm")
     holiday_list = frappe.db.get_value('Employee', employee, 'holiday_list')
     if not holiday_list:
         return []

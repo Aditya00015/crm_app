@@ -161,10 +161,11 @@ def get_data(filters):
             week_key = f"week_{i}"
             total_days = (min(end, to_date) - max(start, from_date)).days + 1
 
-            # Calculate the number of weekdays in the date range
             week_days = [max(start, from_date) + timedelta(days=i) for i in range(total_days)]
             weekdays_in_target_range = [
-                day for day in week_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
+                day for day in week_days 
+                if (including_sundays or day.weekday() != 6) 
+                and (day not in holiday_dates if consider_holiday_list else True)
             ]
 
             weekly_target = daily_lead_target * len(weekdays_in_target_range)

@@ -48,7 +48,6 @@ def get_columns(filters):
         "width": 100
     })
     return columns
-
 def get_employee_holidays(employee_id, filters):
     holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
     
@@ -106,31 +105,27 @@ def get_data(filters):
     weeks = get_weeks_in_month(filters['year'], filters['month'], week_start_day)
 
     query = """
- SELECT 
-    sp.name AS sales_person_name, 
-    emp.name AS employee_id,
-    emp.employee_name AS employee_name, 
-    emp.designation AS employee_designation,
-    digt.target AS daily_lead_target,
-    DAY(so.creation) AS day_of_month, -- Changed alias to avoid conflict
-    digt.date AS from_date,
-    digt.to_date AS to_date,
-    digt.included_sundays AS including_sundays,
-    digt.consider_holiday_list AS consider_holiday_list,
-    digt.holiday_list AS holiday_list,
-    SUM(soi.qty) AS lead_count,
-    DATE(so.creation) AS creation_date -- Renamed alias to avoid conflict
-FROM `tabSales Person` sp
-LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
-LEFT JOIN `tabSales Order` so 
-    ON so.custom_sales_person = sp.name 
-    AND MONTH(so.creation) = %(month)s 
-    AND YEAR(so.creation) = %(year)s
-LEFT JOIN `tabDaily Item Group Target` digt ON digt.parent = sp.name
-LEFT JOIN `tabSales Order Item` soi ON so.name = soi.parent
-WHERE sp.name IN %(sales_person_list)s
-GROUP BY sp.name, DAY(so.creation);
-
+    SELECT 
+        sp.name AS sales_person_name, 
+        emp.name AS employee_id,
+        emp.employee_name AS employee_name, 
+        emp.designation AS employee_designation,
+        dlt.target AS daily_lead_target,
+        dlt.date AS from_date,
+        dlt.to AS to_date,
+        dlt.including_sundays AS including_sundays,
+        dlt.consider_holiday_list AS consider_holiday_list,
+        dlt.holiday_list AS holiday_list,
+        DATE(l.creation) AS lead_date,
+        COUNT(DISTINCT l.name) AS lead_count
+    FROM `tabSales Person` sp
+    LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
+    LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name 
+        AND MONTH(l.creation) = %(month)s 
+        AND YEAR(l.creation) = %(year)s
+    LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
+    WHERE sp.name IN %(sales_person_list)s
+    GROUP BY sp.name, DATE(l.creation)
     """
 
     lead_data = frappe.db.sql(query, {
@@ -145,7 +140,7 @@ GROUP BY sp.name, DAY(so.creation);
         sales_person_data[sales_person]['employee_name'] = row.get('employee_name')
         sales_person_data[sales_person]['employee_designation'] = row.get('employee_designation')
 
-        lead_date = row['creation_date']  # we already have the day field here
+        lead_date = row['lead_date']
         lead_count = row['lead_count']
         from_date = getdate(row['from_date'])
         to_date = getdate(row['to_date'])
@@ -155,6 +150,7 @@ GROUP BY sp.name, DAY(so.creation);
         holiday_list = row.get('holiday_list')
         holidays = get_employee_holidays(row['employee_id'], filters) if holiday_list else []
         holiday_dates = {holiday["holiday_date"] for holiday in holidays if holiday["status"] == "HO"}
+        # print(holiday_dates)
 
         if daily_lead_target is None:
             daily_lead_target = 0
@@ -163,12 +159,14 @@ GROUP BY sp.name, DAY(so.creation);
             week_key = f"week_{i}"
             total_days = (min(end, to_date) - max(start, from_date)).days + 1
 
-            # Calculate the number of weekdays in the date range
             week_days = [max(start, from_date) + timedelta(days=i) for i in range(total_days)]
             weekdays_in_target_range = [
-                day for day in week_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
+                day for day in week_days 
+                if (including_sundays or day.weekday() != 6) 
+                and (day not in holiday_dates if consider_holiday_list else True)
             ]
 
+            print(weekdays_in_target_range)
             weekly_target = daily_lead_target * len(weekdays_in_target_range)
             sales_person_data[sales_person]['weekly_targets'][week_key] = weekly_target
 
@@ -219,22 +217,35 @@ def check_parent_sales_person(sales_person_name):
     fetch_team_members(sales_person_name)
     return team_members
 
+
+
 def get_week_start_day():
-    week_start_day = frappe.db.get_value("System Settings", "System Settings", "week_start_day") or "monday"
-    return week_start_day
+    week_start_day = frappe.db.get_value("System Settings", "System Settings", "week_start_day")
+    return week_start_day if week_start_day else "Monday"
 
-def get_weeks_in_month(year, month, week_start_day="monday"):
+def get_weeks_in_month(year, month, week_start_day):
+    week_start_map = {
+        "Monday": 0,
+        "Tuesday": 1,
+        "Wednesday": 2,
+        "Thursday": 3,
+        "Friday": 4,
+        "Saturday": 5,
+        "Sunday": 6
+    }
+    start_day = week_start_map.get(week_start_day, 0)
+    
+
     first_day = datetime.date(year, month, 1)
-    _, last_day = calendar.monthrange(year, month)
-    last_day = datetime.date(year, month, last_day)
+    last_day = datetime.date(year, month, calendar.monthrange(year, month)[1])
 
+    week_start = first_day - timedelta(days=(first_day.weekday() - start_day) % 7)
     weeks = []
-    start = first_day
-    while start <= last_day:
-        end = start + timedelta(days=6)
-        if end > last_day:
-            end = last_day
-        weeks.append((start, end))
-        start = end + timedelta(days=1)
+
+    while week_start <= last_day:
+        week_end = week_start + timedelta(days=6)
+        weeks.append((max(week_start, first_day), min(week_end, last_day)))
+        week_start += timedelta(days=7)
+    
 
     return weeks

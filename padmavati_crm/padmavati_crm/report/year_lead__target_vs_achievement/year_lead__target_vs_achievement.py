@@ -125,15 +125,16 @@ def get_data(filters):
         holidays = get_employee_holidays(row['employee_id'], filters) if holiday_list else []
         holiday_dates = {holiday["holiday_date"] for holiday in holidays if holiday["status"] == "HO"}
 
-        # Adjust the date range to the selected year
         from_date = max(from_date, datetime.date(filters['year'], 1, 1))
         to_date = min(to_date, datetime.date(filters['year'], 12, 31))
         total_days = (to_date - from_date).days + 1
         all_days_in_year = [from_date + timedelta(days=i) for i in range(total_days)]
         
         weekdays_in_target_range = [
-            day for day in all_days_in_year if (including_sundays or day.weekday() != 6) and day not in holiday_dates
-        ]
+                day for day in all_days_in_year 
+                if (including_sundays or day.weekday() != 6) 
+                and (day not in holiday_dates if consider_holiday_list else True)
+            ]
 
         annual_target = daily_lead_target * len(weekdays_in_target_range)
         sales_person_data[sales_person]['annual_target'] = annual_target

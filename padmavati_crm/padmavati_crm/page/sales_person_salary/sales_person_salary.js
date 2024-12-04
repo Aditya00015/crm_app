@@ -455,6 +455,9 @@ function renderEventChangeTableBody(ele, data) {
 
 // Rendering Designation Wise Table Body
 function renderSalesPersonTableBody(ele, data) {
+  while (ele.firstChild) {
+    ele.removeChild(ele.firstChild);
+  }
   data.forEach((rowData, index) => {
     const tr = document.createElement("tr");
     const tdId = document.createElement("td");

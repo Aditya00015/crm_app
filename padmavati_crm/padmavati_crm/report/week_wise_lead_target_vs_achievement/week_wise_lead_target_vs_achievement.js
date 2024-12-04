@@ -1,7 +1,7 @@
 // Copyright (c) 2024, Sanskar and contributors
 // For license information, please see license.txt
 
-frappe.query_reports["Week Wise Order Target Vs Achievement"] = {
+frappe.query_reports["Week Wise Lead Target Vs Achievement"] = {
 	"filters": [
 		{
 			fieldname: "month",

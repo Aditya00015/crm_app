@@ -184,7 +184,9 @@ def get_data(filters):
             # Calculate the number of weekdays in the date range
             quarter_days = [max(start, from_date) + timedelta(days=i) for i in range(total_days)]
             weekdays_in_target_range = [
-                day for day in quarter_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
+                day for day in quarter_days 
+                if (including_sundays or day.weekday() != 6) 
+                and (day not in holiday_dates if consider_holiday_list else True)
             ]
 
             quarterly_target = daily_lead_target * len(weekdays_in_target_range)
