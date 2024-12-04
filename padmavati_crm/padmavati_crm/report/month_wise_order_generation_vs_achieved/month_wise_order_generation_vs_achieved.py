@@ -1,96 +1,201 @@
+import calendar
+from frappe.utils import getdate
 import frappe
-from frappe import _
-from frappe import db
-from frappe.utils import get_first_day, get_last_day
+from datetime import timedelta
+import datetime
 
 def execute(filters=None):
+    columns = get_columns(filters)
+    data = get_data(filters)
+    return columns, data
+
+def get_columns(filters):
+    if not filters.get('month') or not filters.get('year'):
+        filters['month'] = getdate().month
+        filters['year'] = getdate().year
+    else:
+        filters['month'] = int(filters['month'])
+        filters['year'] = int(filters['year'])
+
     columns = [
         {
+            "label": "Sales Person",
             "fieldname": "sales_person_name",
-            "label": _("Sales Person Name"),
-            "fieldtype": "Data",
+            "fieldtype": "Link",
+            "options": "Sales Person",
             "width": 200
         },
-        {
-            "fieldname": "employee_designation",
-            "label": _("Employee Designation"),
-            "fieldtype": "Data",
-            "width": 150
-        },
-        {
-            "fieldname": "employee_name",
-            "label": _("Employee Name"),
-            "fieldtype": "Data",
-            "width": 150
-        },
-        {
-            "fieldname": "daily_lead_target",
-            "label": _("Daily Lead Target"),
-            "fieldtype": "Float",
-            "width": 150
-        },
-        {
-            "fieldname": "from_date",
-            "label": _("From Date"),
-            "fieldtype": "Date",
-            "width": 100
-        },
-        {
-            "fieldname": "to_date",
-            "label": _("To Date"),
-            "fieldtype": "Date",
-            "width": 100
-        },
-        {
-            "fieldname": "location_names",
-            "label": _("Location Names"),
-            "fieldtype": "Data",
-            "width": 250
-        },
-        {
-            "fieldname": "achieved_orders",
-            "label": _("Achieved Orders"),
-            "fieldtype": "Int",
-            "width": 150
-        }
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Link", "options": "Employee", "width": 150},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 170},
+        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 180},
+        {"label": "Order Target", "fieldname": "monthly_target", "fieldtype": "Int", "width": 180},
+
+        # {"label": "Total Order of Month", "fieldname": "total_leads_of_month", "fieldtype": "Int", "width": 100},
     ]
 
-    month = filters.get("month")
-    year = filters.get("year")
-    sales_person = filters.get("sales_person")
-    company = filters.get("company")
+    month_start_date = datetime.date(filters['year'], filters['month'], 1)
+    month_end_date = datetime.date(filters['year'], filters['month'], calendar.monthrange(filters['year'], filters['month'])[1])
+    
+    columns.append({
+        "label": f"Order ({month_start_date.strftime('%d %b')} - {month_end_date.strftime('%d %b')})",
+        "fieldname": "month_leads",
+        "fieldtype": "Float",
+        "width": 180
+    })
+    
+    return columns
 
-    if not month or not year:
-        frappe.throw(_("Please select both Month and Year."))
+def get_employee_holidays(employee_id, filters):
+    holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
+    
+    if not holiday_list:
+        return []
 
-    from_date = get_first_day(f"{year}-{month}")
-    to_date = get_last_day(f"{year}-{month}")
+    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
+    
+    holidays = frappe.db.sql("""
+        SELECT holiday_date, description
+        FROM `tabHoliday` 
+        WHERE parent = %(holiday_list)s 
+          AND MONTH(holiday_date) = %(month)s 
+          AND YEAR(holiday_date) = %(year)s
+    """, {"holiday_list": holiday_list, "month": filters['month'], "year": filters['year']}, as_dict=1)
+
+    holiday_results = []
+    for holiday in holidays:
+        holiday_status = "WO" if holiday['description'] == week_of else "HO"
+        holiday_results.append({
+            "holiday_date": getdate(holiday['holiday_date']),
+            "status": holiday_status
+        })
+    
+    return holiday_results
+
+def get_data(filters):
+    sales_person_list = []
+
+    if filters.get("team_details") == 1:
+        sales_person_list = check_parent_sales_person(filters.get("sales_person"))
+    elif filters.get("sales_person"):
+        sales_person_list.append({"name": filters["sales_person"]})
+    else:
+        sales_person_list = frappe.get_list("Sales Person", fields=["name"])
+
+    if not sales_person_list:
+        return []
+
+    sales_person_names = [sp["name"] for sp in sales_person_list]
+    sales_person_data = {
+        person["name"]: {
+            "sales_person_name": person["name"],
+            "employee_id": None,
+            "employee_name": None,
+            "employee_designation": None,
+            "monthly_target":None,
+            "total_leads_of_month": 0,
+        }
+        for person in sales_person_list
+    }
+
+    month_start_date = datetime.date(filters['year'], filters['month'], 1)
+    month_end_date = datetime.date(filters['year'], filters['month'], calendar.monthrange(filters['year'], filters['month'])[1])
 
     query = """
-        SELECT 
-    sp.name AS sales_person_name, 
-    emp.designation AS employee_designation, 
-    emp.employee_name AS employee_name,
-    digt.target AS daily_lead_target,
-    digt.month_start_date AS from_date,
-    digt.month_end_date AS to_date,
-    GROUP_CONCAT(DISTINCT loc.Location_name SEPARATOR ', ') AS location_names,
-    COALESCE(SUM(soitem.qty / IF(uom.conversion_factor IS NOT NULL, uom.conversion_factor, 1)), 0) AS achieved_orders
+    SELECT 
+        sp.name AS sales_person_name, 
+        emp.name AS employee_id,
+        emp.employee_name AS employee_name, 
+        emp.designation AS employee_designation,
+        digt.target AS daily_lead_target,
+        digt.date AS from_date,
+        digt.to_date AS to_date,
+        digt.included_sundays AS including_sundays,
+        digt.consider_holiday_list AS consider_holiday_list,
+        digt.holiday_list AS holiday_list,
+        DATE(so.creation) AS lead_date,
+        SUM(soi.qty) AS lead_count  
     FROM `tabSales Person` sp
     LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
-    LEFT JOIN `tabSales Order` so ON so.custom_sales_person = sp.name 
-        AND so.transaction_date BETWEEN %s AND %s
-        AND so.company = %s
-    LEFT JOIN `tabSales Order Item` soitem ON soitem.parent = so.name
-    LEFT JOIN `tabMonthly Item Target Table` digt ON digt.parent = sp.name
-    LEFT JOIN `tabLocation List` loc ON loc.sales_person = sp.name
-    LEFT JOIN `tabUOM Conversion Detail` uom ON uom.parent = soitem.item_code AND uom.uom = "Box"
-    WHERE (sp.name = %s OR %s IS NULL)
-    GROUP BY sp.name, emp.designation, emp.employee_name, digt.target, digt.month_start_date, digt.month_end_date
-    ORDER BY sp.name;
-
+    LEFT JOIN `tabSales Order` so 
+        ON so.custom_sales_person = sp.name 
+        AND MONTH(so.creation) = %(month)s 
+        AND YEAR(so.creation) = %(year)s
+    LEFT JOIN `tabDaily Item Group Target` digt ON digt.parent = sp.name
+    LEFT JOIN `tabSales Order Item` soi ON so.name = soi.parent
+    WHERE sp.name IN %(sales_person_list)s
+    GROUP BY sp.name, DATE(so.creation)
     """
 
-    data = db.sql(query, (from_date, to_date, company, sales_person, sales_person), as_dict=True)
+    lead_data = frappe.db.sql(query, {
+        "month": filters["month"],
+        "year": filters["year"],
+        "sales_person_list": tuple(sales_person_names)
+    }, as_dict=1)
 
-    return columns, data
+    for row in lead_data:
+        sales_person = row['sales_person_name']
+        sales_person_data[sales_person]['employee_id'] = row.get('employee_id')
+        sales_person_data[sales_person]['employee_name'] = row.get('employee_name')
+        sales_person_data[sales_person]['employee_designation'] = row.get('employee_designation')
+
+        lead_date = row['lead_date']
+        lead_count = row['lead_count'] or 0
+        from_date = getdate(row['from_date'])
+        to_date = getdate(row['to_date'])
+        daily_lead_target = row['daily_lead_target']
+        including_sundays = row.get('including_sundays', 0)
+        consider_holiday_list = row.get('consider_holiday_list', 0)
+        holiday_list = row.get('holiday_list')
+        holidays = get_employee_holidays(row['employee_id'], filters) if holiday_list else []
+        holiday_dates = {holiday["holiday_date"] for holiday in holidays if holiday["status"] == "HO"}
+        if daily_lead_target is None:
+            daily_lead_target = 0
+
+        total_days = (min(month_end_date, to_date) - max(month_start_date, from_date)).days + 1
+
+        month_days = [max(month_start_date, from_date) + timedelta(days=i) for i in range(total_days)]
+        weekdays_in_target_range = [
+            day for day in month_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
+        ]
+
+        monthly_target = daily_lead_target * len(weekdays_in_target_range)
+        if consider_holiday_list == 0:
+            monthly_target += len(holiday_dates)
+        sales_person_data[sales_person]['total_leads_of_month'] += lead_count
+        sales_person_data[sales_person]['monthly_target']=monthly_target
+        print(monthly_target)
+
+    final_data = []
+    for person, data in sales_person_data.items():
+        row_data = {
+            "sales_person_name": person,
+            "employee_id": data.get('employee_id'),
+            "employee_name": data.get('employee_name'),
+            "employee_designation": data.get('employee_designation'),
+            "total_leads_of_month": data['total_leads_of_month'],
+            "month_leads": data['total_leads_of_month'], 
+            "monthly_target":data['monthly_target']
+        }
+        final_data.append(row_data)
+
+    return final_data
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member["name"])
+
+    fetch_team_members(sales_person_name)
+    return team_members

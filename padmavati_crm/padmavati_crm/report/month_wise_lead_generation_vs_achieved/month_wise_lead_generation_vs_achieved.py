@@ -1,286 +1,197 @@
-# Copyright (c) 2024, Sanskar and contributors
-# For license information, please see license.txt
-
-import frappe
 import calendar
 from frappe.utils import getdate
+import frappe
+from datetime import timedelta
 import datetime
-import re
-from bs4 import BeautifulSoup
-
 
 def execute(filters=None):
     columns = get_columns(filters)
     data = get_data(filters)
-    chart_labels = []
-    total_target_allocated = []
-    total_target_generated = []
-    pattern = re.compile(r">(.*?)<")
-    for columnLabels in data:
-        chart_labels.append(columnLabels.get("sales_person_name"))
-    unique_labels = []
-    for label in chart_labels:
-        if label not in unique_labels:
-            unique_labels.append(label)
-    for entry in data:
-        total = 0
-        month_leads_html = entry.get("month_leads_target")
-        matches = pattern.search(month_leads_html)
-        if matches:
-            total = matches.group(1)
-        if total == "0":
-            total = 0
-        else:
-            total = int(total)
-        total_target_allocated.append(total)
-    for columnLabels in data:
-        chart_labels.append(columnLabels.get("sales_person_name"))
-
-    for entry in data:
-        total = 0
-        month_leads_html = entry.get("month_leads_generated")
-        matches = pattern.search(month_leads_html)
-        if matches:
-            total = matches.group(1)
-        if total == "0":
-            total = 0
-        else:
-            total = int(total)
-        total_target_generated.append(total)
-
-    chart = {
-        "data": {
-            "labels": unique_labels,
-            "datasets": [
-                {
-                    "name": "Lead Target",
-                    "values": total_target_allocated,
-                    "chartType": "bar",
-                },
-                {
-                    "name": "Lead Acheived",
-                    "values": total_target_generated,
-                    "chartType": "bar",
-                },
-            ],
-        },
-        "height": 250,
-        "type": "bar",
-        "colors": ["#ffb97f", "#FF00FF"],
-        "barOptions": {"spaceRatio": 0.9, "stacked": 1},
-    }
-
-    return columns, data, None, chart
-
+    return columns, data
 
 def get_columns(filters):
-    if not filters.get("month") or not filters.get("year"):
-        filters["month"] = getdate().month
-        filters["year"] = getdate().year
+    if not filters.get('month') or not filters.get('year'):
+        filters['month'] = getdate().month
+        filters['year'] = getdate().year
     else:
-        filters["month"] = int(filters["month"])
-        filters["year"] = int(filters["year"])
+        filters['month'] = int(filters['month'])
+        filters['year'] = int(filters['year'])
 
     columns = [
-        {
-            "label": "Employee name",
-            "fieldname": "employee_name",
-            "fieldtype": "Data",
-            "width": 150,
-        },
         {
             "label": "Sales Person",
             "fieldname": "sales_person_name",
             "fieldtype": "Link",
             "options": "Sales Person",
-            "width": 150,
+            "width": 150
         },
-        {
-            "label": "Sales Person Designation",
-            "fieldname": "sales_person_designation",
-            "fieldtype": "Link",
-            "options": "Designation",
-            "width": 200,
-        },
-        {
-            "label": "Lead Target Allocated",
-            "fieldname": "month_leads_target",
-            "fieldtype": "HTML",
-            "width": 170,
-        },
-        {
-            "label": "Lead Generated",
-            "fieldname": "month_leads_generated",
-            "fieldtype": "HTML",
-            "width": 150,
-        },
-        {
-            "label": "Sales Person Performance",
-            "fieldname": "sales_person_performance",
-            "fieldtype": "HTML",
-            "width": 150,
-        },
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Link", "options": "Employee", "width": 100},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 150},
+        {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 150},
+        {"label": "Lead Target", "fieldname": "monthly_target", "fieldtype": "Int", "width": 100},
+
+        {"label": "Total Leads of Month", "fieldname": "total_leads_of_month", "fieldtype": "Int", "width": 100},
     ]
 
+    month_start_date = datetime.date(filters['year'], filters['month'], 1)
+    month_end_date = datetime.date(filters['year'], filters['month'], calendar.monthrange(filters['year'], filters['month'])[1])
+    
+    columns.append({
+        "label": f"Leads ({month_start_date.strftime('%d %b')} - {month_end_date.strftime('%d %b')})",
+        "fieldname": "month_leads",
+        "fieldtype": "Float",
+        "width": 120
+    })
+    
     return columns
 
+def get_employee_holidays(employee_id, filters):
+    holiday_list = frappe.db.get_value('Employee', employee_id, 'holiday_list')
+    
+    if not holiday_list:
+        return []
+
+    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
+    
+    holidays = frappe.db.sql("""
+        SELECT holiday_date, description
+        FROM `tabHoliday` 
+        WHERE parent = %(holiday_list)s 
+          AND MONTH(holiday_date) = %(month)s 
+          AND YEAR(holiday_date) = %(year)s
+    """, {"holiday_list": holiday_list, "month": filters['month'], "year": filters['year']}, as_dict=1)
+
+    holiday_results = []
+    for holiday in holidays:
+        holiday_status = "WO" if holiday['description'] == week_of else "HO"
+        holiday_results.append({
+            "holiday_date": getdate(holiday['holiday_date']),
+            "status": holiday_status
+        })
+    print("\n\n\n\n",holiday_results)
+    return holiday_results
 
 def get_data(filters):
-    sales_person_filters = {}
-    if filters.get("sales_person"):
-        sales_person_filters = {"name": filters.get("sales_person")}
-    all_sales_persons_names_list = frappe.get_list(
-        "Sales Person",
-        filters=sales_person_filters,
-        fields=["name", "employee", "custom_employee_designation"],
-    )
-    all_sales_persons_monthly_records = []
-    for salesPerson in all_sales_persons_names_list:
-        single_sales_person_record = frappe.get_doc(
-            "Sales Person", salesPerson.get("name")
-        ).get("custom_monthly_lead_details")
-        lead_count = frappe.db.count(
-            "Lead",
-            filters={
-                "custom_sales_person": salesPerson.get("name"),
-                "creation": [
-                    "between",
-                    (
-                        f"{filters['year']}-{filters['month']:02d}-01",
-                        f"{filters['year']}-{filters['month']:02d}-{calendar.monthrange(filters['year'], filters['month'])[1]}",
-                    ),
-                ],
-            },
-        )
-        if not single_sales_person_record:
-            all_sales_persons_monthly_records.append(
-                {
-                    "Sales Person": salesPerson.get("name"),
-                    "Employee Id": salesPerson.get("employee"),
-                    "SalesPerson Employee Name": frappe.get_value(
-                        "Employee", salesPerson.get("employee"), "employee_name"
-                    ),
-                    "SalesPerson Designation": salesPerson.get(
-                        "custom_employee_designation"
-                    ),
-                    "Monthly_Records": "0",
-                    "lead_generated": lead_count,
-                }
-            )
-        else:
-            record_found = False
-            for monthlyRecord in single_sales_person_record:
-                month_start = monthlyRecord.get("month_start")
-                month_end = monthlyRecord.get("month_end")
-                if isinstance(month_start, str):
-                    month_start = datetime.datetime.strptime(month_start, "%Y-%m-%d")
-                if isinstance(month_end, str):
-                    month_end = datetime.datetime.strptime(month_end, "%Y-%m-%d")
-                if (
-                    month_start.month == filters.month
-                    and month_end.month == filters.month
-                    and month_start.year == filters.year
-                    and month_end.year == filters.year
-                ):
-                    all_sales_persons_monthly_records.append(
-                        {
-                            "Sales Person": salesPerson.get("name"),
-                            "Employee Id": salesPerson.get("employee"),
-                            "SalesPerson Employee Name": frappe.get_value(
-                                "Employee", salesPerson.get("employee"), "employee_name"
-                            ),
-                            "SalesPerson Designation": salesPerson.get(
-                                "custom_employee_designation"
-                            ),
-                            "Monthly_Records": monthlyRecord.get("target"),
-                            "lead_generated": lead_count,
-                        }
-                    )
-                    record_found = True
-                    break
-            if not record_found:
-                all_sales_persons_monthly_records.append(
-                    {
-                        "Sales Person": salesPerson.get("name"),
-                        "Employee Id": salesPerson.get("employee"),
-                        "SalesPerson Employee Name": frappe.get_value(
-                            "Employee", salesPerson.get("employee"), "employee_name"
-                        ),
-                        "SalesPerson Designation": salesPerson.get(
-                            "custom_employee_designation"
-                        ),
-                        "Monthly_Records": "0",
-                        "lead_generated": lead_count,
-                    }
-                )
-    data = []
-    for record in all_sales_persons_monthly_records:
-        row = {
-            "employee_name": f"<a href = '/app/employee/{record.get('Employee Id')}'>{record.get('SalesPerson Employee Name')}</a>",
-            "sales_person_name": record.get("Sales Person"),
-            "sales_person_designation": record.get("SalesPerson Designation"),
-            "month_leads_target": get_month_leads_display(
-                record.get("Monthly_Records")
-            ),
-            "month_leads_generated": get_month_leads_display(
-                record.get("lead_generated")
-            ),
-            "sales_person_performance": "",
-            "performance_color": "",
-        }
-        data.append(row)
-    performance_category = frappe.get_all("Performance Category", fields=["name"])
-    performance_category_list = []
-    for category_data in performance_category:
-        category_doc = frappe.get_doc("Performance Category", category_data.get("name"))
-        for cat_dat in category_doc.doctype_list:
-            if cat_dat.get("doctype_name") == "Lead":
-                percentage_completion = cat_dat.get("percentage_completion")
-                if percentage_completion is not None:
-                    performance_category_list.append(
-                        {
-                            "Category": category_data.get("name"),
-                            "Percentage": percentage_completion,
-                            "Color": category_doc.get("category_color"),
-                        }
-                    )
+    sales_person_list = []
 
-    def extract_number(html_text):
-        soup = BeautifulSoup(html_text, "html.parser")
-        text = soup.get_text()
-        match = re.search(r"\d+", text)
-        return int(match.group(0)) if match else None
-
-    for entry in data:
-        month_leads_target_str = entry["month_leads_target"]
-        month_leads_generated_str = entry["month_leads_generated"]
-        month_leads_target = extract_number(month_leads_target_str)
-        month_leads_generated = extract_number(month_leads_generated_str)
-
-        if month_leads_target is not None and month_leads_target > 0:
-            achievement_percentage = (month_leads_generated / month_leads_target) * 100
-            sorted_categories = sorted(performance_category_list, key=lambda x: x["Percentage"])
-            entry["sales_person_performance"] = None
-
-            for category in sorted_categories:
-                if achievement_percentage >= category["Percentage"]:
-                    entry["sales_person_performance"] = (
-                        f"<span style='color: {category['Color']}; text-align: center;width: 100%;display: block;'>{category['Category']}</span>"
-                    )
-            if not entry["sales_person_performance"]:
-                lowest_category = sorted_categories[0]
-                entry["sales_person_performance"] = (
-                    f"<span style='color: {lowest_category['Color']}; text-align: center;width: 100%;display: block;'>{lowest_category['Category']}</span>"
-                )
-        else:
-            entry["sales_person_performance"] = (
-                f"<span style='text-align: center;width: 100%;display: block;'>No Target</span>"
-            )
-    return data
-
-
-def get_month_leads_display(monthly_records):
-    if monthly_records == "0" or monthly_records == 0:
-        return '<span style="color: red;text-align: center;width: 100%;display: block;">0</span>'
+    if filters.get("team_details") == 1:
+        sales_person_list = check_parent_sales_person(filters.get("sales_person"))
+    elif filters.get("sales_person"):
+        sales_person_list.append({"name": filters["sales_person"]})
     else:
-        return f'<span style="color: green;text-align: center;width: 100%;display: block;">{monthly_records}</span>'
+        sales_person_list = frappe.get_list("Sales Person", fields=["name"])
+
+    if not sales_person_list:
+        return []
+
+    sales_person_names = [sp["name"] for sp in sales_person_list]
+    sales_person_data = {
+        person["name"]: {
+            "sales_person_name": person["name"],
+            "employee_id": None,
+            "employee_name": None,
+            "employee_designation": None,
+            "monthly_target":None,
+            "total_leads_of_month": 0,
+        }
+        for person in sales_person_list
+    }
+
+    month_start_date = datetime.date(filters['year'], filters['month'], 1)
+    month_end_date = datetime.date(filters['year'], filters['month'], calendar.monthrange(filters['year'], filters['month'])[1])
+
+    query = """
+    SELECT 
+        sp.name AS sales_person_name, 
+        emp.name AS employee_id,
+        emp.employee_name AS employee_name, 
+        emp.designation AS employee_designation,
+        dlt.target AS daily_lead_target,
+        dlt.date AS from_date,
+        dlt.to AS to_date,
+        dlt.including_sundays AS including_sundays,
+        dlt.consider_holiday_list AS consider_holiday_list,
+        dlt.holiday_list AS holiday_list,
+        DATE(l.creation) AS lead_date,
+        COUNT(DISTINCT l.name) AS lead_count
+    FROM `tabSales Person` sp
+    LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
+    LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name 
+        AND MONTH(l.creation) = %(month)s 
+        AND YEAR(l.creation) = %(year)s
+    LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
+    WHERE sp.name IN %(sales_person_list)s
+    GROUP BY sp.name, DATE(l.creation)
+    """
+
+    lead_data = frappe.db.sql(query, {
+        "month": filters["month"],
+        "year": filters["year"],
+        "sales_person_list": tuple(sales_person_names)
+    }, as_dict=1)
+
+    for row in lead_data:
+        sales_person = row['sales_person_name']
+        sales_person_data[sales_person]['employee_id'] = row.get('employee_id')
+        sales_person_data[sales_person]['employee_name'] = row.get('employee_name')
+        sales_person_data[sales_person]['employee_designation'] = row.get('employee_designation')
+
+        lead_date = row['lead_date']
+        lead_count = row['lead_count']
+        from_date = getdate(row['from_date'])
+        to_date = getdate(row['to_date'])
+        daily_lead_target = row['daily_lead_target']
+        including_sundays = row.get('including_sundays', 0)
+        consider_holiday_list = row.get('consider_holiday_list', 0)
+        holiday_list = row.get('holiday_list')
+        holidays = get_employee_holidays(row['employee_id'], filters) if holiday_list else []
+        holiday_dates = {holiday["holiday_date"] for holiday in holidays if holiday["status"] == "HO"}
+        print(len(holiday_dates))
+        if daily_lead_target is None:
+            daily_lead_target = 0
+
+        total_days = (min(month_end_date, to_date) - max(month_start_date, from_date)).days + 1
+        month_days = [max(month_start_date, from_date) + timedelta(days=i) for i in range(total_days)]
+        weekdays_in_target_range = [
+            day for day in month_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
+        ]
+        monthly_target = daily_lead_target * len(weekdays_in_target_range)
+        if consider_holiday_list == 0:
+            monthly_target += len(holiday_dates)
+        sales_person_data[sales_person]['total_leads_of_month'] += lead_count
+        sales_person_data[sales_person]['monthly_target']=monthly_target
+
+    final_data = []
+    for person, data in sales_person_data.items():
+        row_data = {
+            "sales_person_name": person,
+            "employee_id": data.get('employee_id'),
+            "employee_name": data.get('employee_name'),
+            "employee_designation": data.get('employee_designation'),
+            "total_leads_of_month": data['total_leads_of_month'],
+            "month_leads": data['total_leads_of_month'], 
+            "monthly_target":data['monthly_target']
+        }
+        final_data.append(row_data)
+
+    return final_data
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member["name"])
+
+    fetch_team_members(sales_person_name)
+    return team_members

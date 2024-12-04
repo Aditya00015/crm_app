@@ -1,216 +1,169 @@
 import frappe
-from frappe.utils import today
-import ast
+from frappe.utils import today, getdate, date_diff
+from datetime import timedelta
 
 def execute(filters=None):
-    print("\n\n\n\n", filters.get('status'))
+    columns = get_columns()
+    data = get_data(filters)
+    return columns, data
 
-    # Get today's date
-    current_date = today()
-
-    # Determine the selected type from filters
-    report_type = filters.get("type") if filters else ""
-
-    # Define columns based on the selected type
-    columns = [
+def get_columns():
+    return [
         {
-            "label": "Sales Person Name",
-            "fieldname": "sales_person_name",
-            "fieldtype": "Link",
-            "options": "Sales Person",
-            "width": 150,
+            'label': 'Sales Person',
+            'fieldname': 'custom_sales_person',
+            'fieldtype': 'Link',
+            'options': 'Sales Person'
+        },
+        {
+            'label': 'Employee ID',
+            'fieldname': 'employee',
+            'fieldtype': 'Link',
+            'width': 150,
+            'options': 'Employee'
+        },
+        {
+            'label': 'Designation',
+            'fieldname': 'designation',
+            'fieldtype': 'Data',
+            'width': 150
+        },
+        {
+            'label': 'Sales Order Count',
+            'fieldname': 'sales_order_count',
+            'fieldtype': 'Int',
+            'width': 150
+        },
+        {
+            'label': 'Daily Item Group Target',
+            'fieldname': 'daily_item_group_target_name',
+            'fieldtype': 'Data',
+            'width': 200
         },
     ]
 
-    if report_type != "Lead":
-        columns.extend(
-            [
-                {
-                    "label": "Quantity Target",
-                    "fieldname": "allocated_target",
-                    "fieldtype": "Float",
-                    "width": 200,
-                },
-                {
-                    "label": "Quantity Target Achieved",
-                    "fieldname": "target_achieved",
-                    "fieldtype": "HTML",
-                    "width": 200,
-                    "class": "target-achieved",
-                },
-            ]
-        )
+def get_data(filters):
+    from_date = getdate(filters.get('from_date', today()))
+    to_date = getdate(filters.get('to_date', today()))
+    sales_person = filters.get('sales_person')
+    include_team = filters.get('team_details', True)
 
-    if report_type != "Sales Order" and report_type != "Lead":
-        columns.extend(
-            [
-                {
-                    "label": "Item Group",
-                    "fieldname": "item_group",
-                    "fieldtype": "Data",
-                    "width": 150,
-                },
-                {
-                    "label": "UOM",
-                    "fieldname": "uom",
-                    "fieldtype": "Data",
-                    "width": 100,
-                },
-            ]
-        )
+    sales_persons = []
 
-    if report_type != "Sales Order":
-        columns.extend(
-            [
-                {
-                    "label": "Lead Target",
-                    "fieldname": "allocated_lead_target",
-                    "fieldtype": "Float",
-                    "width": 200,
-                },
-                {
-                    "label": "Lead Target Achieved",
-                    "fieldname": "lead_target_achieved",
-                    "fieldtype": "HTML",
-                    "width": 200,
-                },
-            ]
-        )
+    if include_team and sales_person:
+        team_sales_persons = check_parent_sales_person(sales_person)
+        team_sales_persons = [sp['name'] for sp in team_sales_persons]
+        sales_persons = [sales_person] + team_sales_persons
+    elif sales_person and not include_team:
+        sales_persons = [sales_person]
 
-    # Initialize conditions for the SQL query
-    conditions = []
+    if not sales_persons:
+        sales_persons = ['']
 
-    # Add conditions for sales_person and item_group filters
-    if filters.get("sales_person"):
-        conditions.append("sp.name = %(sales_person)s")
+    try:
+        query = """
+            SELECT 
+                sp.name AS custom_sales_person, 
+                sp.employee AS employee,
+                emp.designation AS designation,
+                COUNT(so.name) AS sales_order_count,
+                COALESCE(sit.target, 0) AS daily_item_group_target,
+                sit.included_sundays as included_sundays,
+                sit.consider_holiday_list as consider_holiday_list,
+                MIN(sit.date) AS from_date,
+                MAX(sit.to_date) AS to_date
+            FROM 
+                `tabSales Person` sp
+            LEFT JOIN 
+                `tabSales Order` so ON sp.name = so.custom_sales_person 
+                AND so.transaction_date BETWEEN %s AND %s
+            LEFT JOIN 
+                `tabDaily Item Group Target` sit ON sp.name = sit.parent
+            LEFT JOIN 
+                `tabEmployee` emp ON emp.name = sp.employee
+            WHERE 
+                sp.name IN %s
+            GROUP BY 
+                sp.name, emp.name, emp.designation, sit.target
+            ORDER BY 
+                sp.name
+        """
 
-    if filters.get("item_group"):
-        conditions.append("qt.item_group = %(item_group)s")
+        result = frappe.db.sql(query, (from_date, to_date, tuple(sales_persons)), as_dict=True)
+        adjusted_data = []
 
-    # Combine all conditions for the WHERE clause
-    where_clause = " AND ".join(conditions)
-    if where_clause:
-        where_clause = "WHERE " + where_clause
+        for row in result:
+            target_from_date = getdate(row.get('from_date'))
+            target_to_date = getdate(row.get('to_date'))
 
-    # Build the SQL query based on the selected type
-    query = f"""
-                 SELECT 
-                     sp.name AS sales_person_name,
-                     qt.dates AS target_dates,
-                     qt.daily_quantity AS allocated_target,
-                     lt.dates AS lead_target_dates,
-                     lt.daily_lead_target AS allocated_lead_target
-         """
+            overlap_start =  target_from_date
+            overlap_end = min(to_date, target_to_date)
 
-    if report_type != "Lead":
-        query += f"""
-                  , COALESCE(SUM(soi.conversion_factor), 0) AS target_achieved
-              """
+            if overlap_start <= overlap_end:
+                overlap_days = date_diff(overlap_end, overlap_start) + 1
+                total_target = row['daily_item_group_target'] * overlap_days
 
-    if report_type != "Sales Order" and report_type != "Lead":
-        query += f"""
-                  , qt.item_group AS item_group,
-                  qt.uom AS uom
-              """
+                if not (row['included_sundays'] and row['consider_holiday_list']):
+                    holidays = get_employee_holidays(row['employee'], overlap_start, overlap_end,row['included_sundays'],row['consider_holiday_list'])
+                    overlap_days -= len(holidays)
+                    total_target = row['daily_item_group_target'] * max(overlap_days, 0)
 
-    if report_type != "Sales Order":
-        query += f"""
-                  , COALESCE(lead_counts.lead_target_achieved, 0) AS lead_target_achieved
-              """
-
-    query += f"""
-                FROM 
-                    `tabSales Person` AS sp
-                JOIN 
-                    `tabQuantity Target` AS qt
-                ON 
-                    sp.name = qt.parent
-                LEFT JOIN 
-                    `tabLead Target` AS lt
-                ON 
-                    sp.name = lt.parent
-                LEFT JOIN 
-                    (
-                        SELECT 
-                            st.sales_person AS sales_person,
-                            COUNT(DISTINCT lead.name) AS lead_target_achieved
-                        FROM 
-                            `tabSales Order` AS so
-                        JOIN 
-                            `tabSales Team` AS st
-                        ON 
-                            so.name = st.parent
-                        LEFT JOIN 
-                            `tabLead` AS lead
-                        ON 
-                            st.sales_person = lead.custom_sales_person
-                        WHERE 
-                            so.docstatus = 1
-                        GROUP BY 
-                            st.sales_person
-                    ) AS lead_counts
-                ON 
-                    sp.name = lead_counts.sales_person
-                LEFT JOIN 
-                    `tabSales Order` AS so
-                ON 
-                    EXISTS (
-                        SELECT 1
-                        FROM `tabSales Order Item` AS soi
-                        JOIN `tabSales Team` AS st
-                        ON so.name = st.parent
-                        WHERE st.sales_person = sp.name
-                          AND so.name = soi.parent
-                          AND soi.item_group = qt.item_group
-                          AND so.docstatus = 1
-                  )
-                LEFT JOIN 
-                    `tabSales Order Item` AS soi
-                ON 
-                    so.name = soi.parent
-                    AND soi.item_group = qt.item_group
-                    AND so.docstatus = 1
-                {where_clause}
-                GROUP BY 
-                    sp.name, qt.item_group, qt.uom, qt.daily_quantity, lt.daily_lead_target, lead_counts.lead_target_achieved, qt.dates, lt.dates
-            """
-
-    # Execute the SQL query and fetch data
-    data = frappe.db.sql(query, filters, as_dict=True)
-
-    for row in data:
-        # Convert target_dates and lead_target_dates strings to lists
-        target_dates = ast.literal_eval(row.get("target_dates", "[]"))
-        lead_target_dates = ast.literal_eval(row.get("lead_target_dates", "[]"))
-
-        allocated_target = float(row.get("allocated_target", 0))
-        target_achieved = float(row.get("target_achieved", 0))
-        allocated_lead_target = float(row.get("allocated_lead_target", 0))
-        lead_target_achieved = float(row.get("lead_target_achieved", 0))
-
-        # Check if today's date is in the list of target dates
-        if current_date in target_dates:
-            # Apply conditional formatting for Quantity Target
-            if allocated_target <= target_achieved:
-                row["target_achieved"] = f'<p style="color: green;">{target_achieved}</p>'
             else:
-                row["target_achieved"] = f'<p style="color: red;">{target_achieved}</p>'
-        else:
-            # If today's date is not in the target dates field, set the allocated_target and target_achieved to 0
-            row["allocated_target"] = 0
-            row["target_achieved"] = f'<p style="color: red;">0</p>'
+                total_target = 0
 
-        # Check if today's date is in the list of lead target dates
-        if current_date in lead_target_dates:
-            # Apply conditional formatting for Lead Target
-            if allocated_lead_target <= lead_target_achieved:
-                row["lead_target_achieved"] = f'<p style="color: green;">{lead_target_achieved}</p>'
-            else:
-                row["lead_target_achieved"] = f'<p style="color: red;">{lead_target_achieved}</p>'
-        else:
-            # If today's date is not in the lead target dates field, set the allocated_lead_target and lead_target_achieved to 0
-            row["allocated_lead_target"] = 0
-            row["lead_target_achieved"] = f'<p style="color: red;">0</p>'
+            row['daily_item_group_target_name'] = total_target
+            adjusted_data.append(row)
 
-    # Return columns and data
-    return columns, data
+        return adjusted_data
+
+    except Exception as e:
+        frappe.log_error(f"SQL Error: {e}", "Target Vs Achieved Report")
+
+    return []
+
+def get_employee_holidays(employee, start_date, end_date, included_sundays, consider_holiday_list):
+    print("\n\n\n\n\n\n","mdvemm")
+    holiday_list = frappe.db.get_value('Employee', employee, 'holiday_list')
+    if not holiday_list:
+        return []
+
+    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
+
+    sql_conditions = """
+        SELECT holiday_date
+        FROM `tabHoliday`
+        WHERE parent = %(holiday_list)s
+        AND holiday_date BETWEEN %(start_date)s AND %(end_date)s
+    """
+    filters = {
+        "holiday_list": holiday_list,
+        "start_date": start_date,
+        "end_date": end_date
+    }
+
+    if included_sundays == 1 and consider_holiday_list == 1:
+        sql_conditions += " AND (weekly_off = 1 OR weekly_off != 1)"
+    elif included_sundays != 1:
+        sql_conditions += " AND weekly_off = 1"
+    elif consider_holiday_list != 1:
+        sql_conditions += " AND weekly_off != 1"
+
+    holidays = frappe.db.sql(sql_conditions, filters, as_dict=True)
+    
+    return list({getdate(holiday['holiday_date']) for holiday in holidays})
+
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_subordinates(parent_name):
+        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
+        for sub in subordinates:
+            team_members.append(sub)
+            fetch_subordinates(sub.name)
+
+    fetch_subordinates(sales_person_name)
+    return team_members

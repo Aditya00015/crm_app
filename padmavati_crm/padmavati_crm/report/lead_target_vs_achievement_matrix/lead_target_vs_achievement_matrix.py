@@ -65,7 +65,7 @@ def get_employee_holidays(employee_id, filters):
     
     if not holiday_list:
         return []
-
+    
     week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
     
     holidays = frappe.db.sql("""
@@ -124,7 +124,6 @@ def get_data(filters):
     if not sales_person_list:
         return []
 
-    # Prepare a list of sales person names
     sales_person_names = [sp["name"] for sp in sales_person_list]
 
     # Initialize the sales person data dictionary
@@ -137,7 +136,6 @@ def get_data(filters):
         for person in sales_person_list
     }
 
-    # SQL query to get lead data
     query = """
         SELECT 
             sp.name AS sales_person_name, 
