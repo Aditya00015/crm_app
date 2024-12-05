@@ -20,55 +20,64 @@
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
-   "options": "Designation"
+   "options": "Designation",
+   "set_only_once": 1
   },
   {
    "fieldname": "per_day_lead_target",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Per day Lead Target"
+   "label": "Per day Lead Target",
+   "set_only_once": 1
   },
   {
    "fieldname": "per_day_revisit_target",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Per day Revisit Target"
+   "label": "Per day Revisit Target",
+   "set_only_once": 1
   },
   {
    "fieldname": "per_order_margin",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Per Order Margin"
+   "label": "Per Order Margin",
+   "precision": "2",
+   "set_only_once": 1
   },
   {
    "default": "0",
    "fieldname": "include_sundays",
    "fieldtype": "Check",
-   "label": "Include Sundays"
+   "label": "Include Sundays",
+   "set_only_once": 1
   },
   {
    "default": "0",
    "fieldname": "consider_holidays",
    "fieldtype": "Check",
-   "label": "Consider Holidays"
+   "label": "Consider Holidays",
+   "set_only_once": 1
   },
   {
    "fieldname": "default_item_group",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Default Item Group",
-   "options": "Item Group"
+   "options": "Item Group",
+   "set_only_once": 1
   },
   {
    "default": "0",
    "fieldname": "enable",
    "fieldtype": "Check",
+   "in_list_view": 1,
    "label": "Enable"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-25 12:40:04.939303",
+ "modified": "2024-12-05 11:22:45.505873",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Designation Wise Target",

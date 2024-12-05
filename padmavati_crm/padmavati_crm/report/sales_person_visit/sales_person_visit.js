@@ -39,7 +39,7 @@ frappe.query_reports["Sales Person Visit"] = {
 		},
 		{
 			fieldname: "team_details",
-			label: __("Team Members"),
+			label: __("Include Team Members"),
 			fieldtype: "Check",
 		},
 	],
