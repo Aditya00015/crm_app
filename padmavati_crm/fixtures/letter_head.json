@@ -1,6 +1,29 @@
 [
  {
   "align": "Left",
+  "content": "<img src=\"/files/offer_letter_header.png\">",
+  "disabled": 0,
+  "docstatus": 0,
+  "doctype": "Letter Head",
+  "footer": "<p style=\"padding: 0 0 0 6px !important; font-weight: bold !important;\">\n    303-305, Time Square Building, Opp - ISCON Arcade, C.G Road, Navrangpura, Ahmedabad, Gujarat-380009 Phone no: 7777932777 Email: alpeshdoshi2006@gmail.com\n</p>",
+  "footer_align": "Left",
+  "footer_image": null,
+  "footer_image_height": 0.0,
+  "footer_image_width": 0.0,
+  "footer_script": null,
+  "footer_source": "HTML",
+  "header_script": null,
+  "image": null,
+  "image_height": 0.0,
+  "image_width": 0.0,
+  "is_default": 0,
+  "letter_head_name": "Offer Letter Header",
+  "modified": "2024-11-27 18:58:23.567785",
+  "name": "Offer Letter Header",
+  "source": "Image"
+ },
+ {
+  "align": "Left",
   "content": "<table style=\"width: 100%; border-collapse: collapse; padding: 10px;\">\n    <tbody><tr style=\"vertical-align: middle;\">\n        <td style=\"width: 110px; text-align: left; padding: 10px;\">\n            <img src=\"/files/SB logo White final.png\" style=\"width: 40px; height: 40px;\">\n        </td>\n        <td style=\"text-align: center; padding: 10px;\">\n            <h2 style=\"margin: 0; text-transform: uppercase; font-size: 24px;\">{{doc.doctype}}</h2>\n        </td>\n        <td style=\"width: 110px; text-align: right; padding: 10px;\">\n            <img src=\"/files/Screenshot from 2024-11-22 12-50-54.png\" style=\"width: 110px; height: 40px;\">\n        </td>\n    </tr>\n</tbody></table>\n",
   "disabled": 0,
   "docstatus": 0,
@@ -21,28 +44,5 @@
   "modified": "2024-11-22 13:05:04.778608",
   "name": "Commom Header",
   "source": "Image"
- },
- {
-  "align": "Left",
-  "content": "<img src=\"/files/offer_letter_header.png\">",
-  "disabled": 0,
-  "docstatus": 0,
-  "doctype": "Letter Head",
-  "footer": "<p style=\"padding: 0 0 0 6px !important; font-weight: bold !important;\">\n    303-305, Time Square Building, Opp - ISCON Arcade, C.G Road, Navrangpura, Ahmedabad, Gujarat-380009 Phone no: 7777932777 Email: alpeshdoshi2006@gmail.com\n</p>",
-  "footer_align": "Left",
-  "footer_image": null,
-  "footer_image_height": 0.0,
-  "footer_image_width": 0.0,
-  "footer_script": null,
-  "footer_source": "HTML",
-  "header_script": null,
-  "image": null,
-  "image_height": 0.0,
-  "image_width": 0.0,
-  "is_default": 0,
-  "letter_head_name": "Offer Letter Header",
-  "modified": "2024-11-27 18:58:23.567785",
-  "name": "Offer Letter Header",
-  "source": "HTML"
  }
 ]
