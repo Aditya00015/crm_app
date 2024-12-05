@@ -255,6 +255,7 @@ override_whitelisted_methods = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
 
+
 fixtures = [
     {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
     {
