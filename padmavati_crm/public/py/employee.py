@@ -193,7 +193,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round   ((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 else:
                     self.append("custom_target_allocation", {
@@ -218,7 +218,7 @@ class CustomEmployee(Employee):
                         "total_working_days": total_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round(self.ctc / 12) / (total_days) / orderMargin
                     })
                 else:
                     self.append("custom_target_allocation", {
