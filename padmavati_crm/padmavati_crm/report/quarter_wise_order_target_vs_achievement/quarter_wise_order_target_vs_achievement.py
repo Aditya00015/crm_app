@@ -2,6 +2,7 @@ import frappe
 from frappe.utils import getdate
 import datetime
 from datetime import timedelta
+from datetime import date
 
 def execute(filters=None):
     columns = get_columns(filters)
@@ -40,27 +41,22 @@ def get_columns(filters):
         
         start, end = quarters[filters['quarter'] - 1]
         columns.append({
-            "label": f"Q{filters['quarter']} ({start.strftime('%d %b')} - {end.strftime('%d %b')})",
+            "label": f"Total Order For a Q{filters['quarter']} ({start.strftime('%d %b')} - {end.strftime('%d %b')})",
             "fieldname": f"quarter_{filters['quarter']}",
             "fieldtype": "float",
-            "width": 100
+            "width": 150
         })
     else:
         current_quarter = get_current_quarter()
         start, end = quarters[current_quarter - 1]
         columns.append({
-            "label": f"Q{current_quarter} ({start.strftime('%d %b')} - {end.strftime('%d %b')})",
+            "label": f"Total Order For a Q{current_quarter} ({start.strftime('%d %b')} - {end.strftime('%d %b')})",
             "fieldname": f"quarter_{current_quarter}",
             "fieldtype": "float",
-            "width": 100
+            "width": 150
         })
     
-    columns.append({
-        "label": "Total Leads of Quarter",
-        "fieldname": "total_leads_of_quarter",
-        "fieldtype": "Int",
-        "width": 100
-    })
+   
     
     return columns
 
@@ -176,10 +172,10 @@ def get_data(filters):
         holiday_list = row.get('holiday_list')
         holidays = get_employee_holidays(row['employee_id'], filters) if holiday_list else []
         holiday_dates = {holiday["holiday_date"] for holiday in holidays if holiday["status"] == "HO"}
-
         if daily_lead_target is None:
             daily_lead_target = 0
-
+        if lead_date == None:
+            lead_date =0
         for i, (start, end) in enumerate(quarters, 1):
             quarter_key = f"quarter_{i}"
             total_days = (min(end, to_date) - max(start, from_date)).days + 1
@@ -197,18 +193,19 @@ def get_data(filters):
             if quarter_key not in sales_person_data[sales_person]['quarter_leads']:
                 sales_person_data[sales_person]['quarter_leads'][quarter_key] = 0
 
-            if lead_date and start <= lead_date <= end:
+            lead_date_object = date(int(filters["year"]), start.month, lead_date) if lead_date else None
+            if lead_date_object and start <= lead_date_object <= end:
                 sales_person_data[sales_person]['quarter_leads'][quarter_key] += lead_count
-                sales_person_data[sales_person]['total_lead_count'] += lead_count
 
     final_data = []
+    total_leads_by_quarter = {f"quarter_{i}": 0 for i in range(1, len(quarters) + 1)}
+
     for person, data in sales_person_data.items():
         row_data = {
             "sales_person_name": person,
             "employee_id": data.get('employee_id'),
             "employee_name": data.get('employee_name'),
             "employee_designation": data.get('employee_designation'),
-            "total_leads_of_quarter": data['total_lead_count']
         }
 
         for i in range(1, len(quarters) + 1):
@@ -216,8 +213,23 @@ def get_data(filters):
             lead_count = data['quarter_leads'].get(quarter_key, 0)
             quarterly_target = data['quarter_targets'].get(quarter_key, 0)
             row_data[quarter_key] = f"{lead_count}/{quarterly_target}"
+            total_leads_by_quarter[quarter_key] += lead_count
 
         final_data.append(row_data)
+
+    total_row = {
+        "sales_person_name": "Total",
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+    }
+
+    for i in range(1, len(quarters) + 1):
+        quarter_key = f"quarter_{i}"
+        total_leads = total_leads_by_quarter[quarter_key]
+        total_row[quarter_key] = f"{total_leads}"
+
+    final_data.append(total_row)
 
     return final_data
 
@@ -227,11 +239,18 @@ def check_parent_sales_person(sales_person_name):
 
     team_members = []
 
-    def fetch_subordinate_sales_persons(parent_name):
-        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
-        for sub in subordinates:
-            team_members.append(sub)
-            fetch_subordinate_sales_persons(sub.name)
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
 
-    fetch_subordinate_sales_persons(sales_person_name)
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
     return team_members

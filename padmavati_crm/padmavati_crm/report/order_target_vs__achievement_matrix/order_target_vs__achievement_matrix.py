@@ -217,22 +217,42 @@ def get_data(filters):
             daily_target = data['daily_lead_target']
             from_date = data['from_date']
             to_date = data['to_date']
-
             holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
-            leave_status = day_date in data['leaves']  # Check if the day is a leave day
-            print("\n\n\n\n\n",day_date)
+            leave_status = day_date in data['leaves'] 
             if leave_status:
-                row_data[day_key] = '<span style="color: purple;">Leave</span>'  # Mark leave days
+                row_data[day_key] = '<span style="color: purple;">Leave</span>'
             elif holiday_status == "WO":
-                row_data[day_key] = '<span style="color: orange;">WO</span>'
+                if row_data.get("including_sundays") == 1:
+                    try:
+                        str(lead_count)  
+                        str(daily_target) 
+                        if lead_count >= daily_target:
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: orange;">WO</span>'
             elif holiday_status == "HO":
-                row_data[day_key] = '<span style="color: blue;">HO</span>'
+                if row_data.get("consider_holiday_list") == 0:
+                    try:
+                        str(lead_count) 
+                        str(daily_target)  
+                        if lead_count >= daily_target:
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: blue;">Ho</span>'
             else:
-                if daily_target is None or daily_target == 0:  # Check if no target is set
+                if daily_target is None or daily_target == 0:  
                     if lead_count > 0:
-                        row_data[day_key] = f'{lead_count}'  # Show lead count if leads created
+                        row_data[day_key] = f'{lead_count}' 
                     else:
-                        row_data[day_key] = "N/A"  # No leads created
+                        row_data[day_key] = "N/A"  
                 else:
                     if from_date and to_date and from_date <= day_date <= to_date:
                         if lead_count >= daily_target:

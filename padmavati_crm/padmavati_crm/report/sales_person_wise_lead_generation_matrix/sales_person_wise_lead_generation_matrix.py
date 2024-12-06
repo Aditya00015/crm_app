@@ -36,7 +36,6 @@ def get_columns(filters):
         weekday_name = day_date.strftime('%a')  # Get weekday abbreviation (Mon, Tue, etc.)
         week_num = day_date.strftime('%W')  # Get week number
 
-        # Check if it's a Sunday and mark it with the week number
         if weekday_name == 'Sun':
             columns.append({
                 "label": f"{day} {weekday_name} (W{week_num})",
@@ -52,7 +51,6 @@ def get_columns(filters):
                 "width": 80
             })
     
-    # Column for total leads in the month
     columns.append({
         "label": "Total Leads of Month",
         "fieldname": "total_leads",
@@ -112,6 +110,20 @@ def get_employee_leaves(employee_id, filters):
     return leave_dates
 
 def get_data(filters):
+    sales_person_list = []
+    
+    if filters.get("team_details") and filters.get("sales_person"):
+        team_members = check_parent_sales_person(filters["sales_person"])
+        sales_person_list = [member["name"] for member in team_members]
+    else:
+        if filters.get("sales_person"):
+            sales_person_list = [filters["sales_person"]]
+
+    if not sales_person_list:
+        sales_person_list = frappe.db.get_list("Sales Person", pluck="name")
+    
+    filters["sales_person_list"] = tuple(sales_person_list)
+
     query = """
         SELECT 
             sp.name AS sales_person_name, 
@@ -126,23 +138,23 @@ def get_data(filters):
         FROM `tabSales Person` sp
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
         LEFT JOIN `tabLead` l ON l.custom_sales_person = sp.name
+            AND MONTH(l.creation) = %(month)s 
+            AND YEAR(l.creation) = %(year)s
         LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
-        WHERE MONTH(l.creation) = %(month)s AND YEAR(l.creation) = %(year)s
+        WHERE sp.name IN %(sales_person_list)s
     """
     
     conditions = []
-    if filters.get('sales_person'):
-        conditions.append("sp.name = %(sales_person)s")
-    
     if filters.get('company'):
         conditions.append("l.company = %(company)s")
-
+    
     if conditions:
         query += " AND " + " AND ".join(conditions)
-    
-    query += " GROUP BY sp.name, DAY(l.creation)"
 
+    query += " GROUP BY sp.name, DAY(l.creation)"
+    
     lead_data = frappe.db.sql(query, filters, as_dict=1)
+    
 
     sales_person_data = {}
     day_totals = {} 
@@ -152,7 +164,6 @@ def get_data(filters):
             employee_holidays = get_employee_holidays(row['employee_id'], filters)
             employee_leaves = get_employee_leaves(row['employee_id'], filters)
             
-            # Initialize sales person data
             sales_person_data[row['sales_person_name']] = {
                 "sales_person_name": row['sales_person_name'],
                 "employee_id": row['employee_id'],
@@ -170,11 +181,9 @@ def get_data(filters):
         day_key = f"day_{row['day']}"
         lead_count = row['lead_count']
         
-        # Store lead count for the salesperson
         sales_person_data[row['sales_person_name']]["day_leads"][day_key] = lead_count
-        sales_person_data[row['sales_person_name']]["total_leads"] += lead_count  # Accumulate total leads
+        sales_person_data[row['sales_person_name']]["total_leads"] += lead_count 
         
-        # Accumulate day-wise totals
         if day_key not in day_totals:
             day_totals[day_key] = 0
         day_totals[day_key] += lead_count
@@ -201,9 +210,28 @@ def get_data(filters):
             if leave_status:
                 row_data[day_key] = '<span style="color: purple;">Leave</span>'  # Mark leave days
             elif holiday_status == "WO":
-                row_data[day_key] = '<span style="color: orange;">WO</span>'
+                if row_data.get("including_sundays") == 1:
+                    try:
+                        str(lead_count)  
+                        if lead_count :
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}</span>'
+
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: orange;">WO</span>'
             elif holiday_status == "HO":
-                row_data[day_key] = '<span style="color: blue;">HO</span>'
+                if row_data.get("consider_holiday_list") == 0:
+                    try:
+                        str(lead_count) 
+                        if lead_count :
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}</span>'
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: blue;">HO</span>'
             else:
                 if lead_count > 0:
                     row_data[day_key] = f'{lead_count}'  # Show lead count
@@ -228,3 +256,28 @@ def get_data(filters):
     final_data.append(total_row)  # Append total row to final data
 
     return final_data
+
+
+
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
+    return team_members

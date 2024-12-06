@@ -27,6 +27,11 @@ frappe.query_reports["Lead Vs Order Ratio"] = {
 			"fieldtype": "Link",
             "options": "Designation",
             "reqd": 0  
-        }
+        },
+        {
+            "fieldname": "team_details",
+            "label": __("Team Members"),
+            "fieldtype": "Check",
+        },
     ]
 };

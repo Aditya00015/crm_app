@@ -146,6 +146,8 @@ def get_data(filters):
             DAY(l.creation) AS day, 
             dlt.date AS from_date,
             dlt.to AS to_date,
+            dlt.including_sundays AS including_sundays,
+            dlt.consider_holiday_list AS consider_holiday_list,
             COUNT(DISTINCT l.name) AS lead_count
         FROM `tabSales Person` sp
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
@@ -180,6 +182,8 @@ def get_data(filters):
                 "daily_lead_target": row['daily_lead_target'],
                 "from_date": row['from_date'],
                 "to_date": row['to_date'],
+                "including_sundays": row['including_sundays'],
+                "consider_holiday_list": row['consider_holiday_list'],
                 "day_leads": {},
                 "holidays": employee_holidays,
                 "leaves": employee_leaves,
@@ -189,11 +193,9 @@ def get_data(filters):
         day_key = f"day_{row['day']}"
         lead_count = row['lead_count']
         
-        # Store lead count for the salesperson
         sales_person_data[row['sales_person_name']]["day_leads"][day_key] = lead_count
         sales_person_data[row['sales_person_name']]["total_leads"] += lead_count  # Accumulate total leads
         
-        # Accumulate day-wise totals
         if day_key not in day_totals:
             day_totals[day_key] = 0
         day_totals[day_key] += lead_count
@@ -205,7 +207,9 @@ def get_data(filters):
             "employee_id": data['employee_id'],
             "employee_name": data['employee_name'],
             "employee_designation": data['employee_designation'],
-            "total_leads_of_month": data["total_leads"],  # Add total leads to row data
+            "total_leads_of_month": data["total_leads"],  
+            "consider_holiday_list": data["consider_holiday_list"],
+            "including_sundays": data["including_sundays"],
         }
         
         for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
@@ -215,22 +219,44 @@ def get_data(filters):
             daily_target = data['daily_lead_target']
             from_date = data['from_date']
             to_date = data['to_date']
-
             holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
-            leave_status = day_date in data['leaves']  # Check if the day is a leave day
-
+            leave_status = day_date in data['leaves'] 
             if leave_status:
-                row_data[day_key] = '<span style="color: purple;">Leave</span>'  # Mark leave days
+                row_data[day_key] = '<span style="color: purple;">Leave</span>'
             elif holiday_status == "WO":
-                row_data[day_key] = '<span style="color: orange;">WO</span>'
+                if row_data.get("including_sundays") == 1:
+                    # Convert lead_count and daily_target to integers or floats as needed
+                    try:
+                        str(lead_count)  # Convert to float if decimals are expected
+                        str(daily_target)  # Convert to float if decimals are expected
+                        if lead_count >= daily_target:
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: orange;">WO</span>'
             elif holiday_status == "HO":
-                row_data[day_key] = '<span style="color: blue;">HO</span>'
+                if row_data.get("consider_holiday_list") == 0:
+                    # Convert lead_count and daily_target to integers or floats as needed
+                    try:
+                        lead_count_num = str(lead_count)  # Convert to float if decimals are expected
+                        daily_target_num = str(daily_target)  # Convert to float if decimals are expected
+                        if lead_count >= daily_target:
+                            row_data[day_key] = f'<span style="color: green;">{lead_count}/{daily_target}</span>'
+                        else:
+                            row_data[day_key] = f'<span style="color: red;">{lead_count}/{daily_target}</span>'
+                    except ValueError:
+                        row_data[day_key] = "Invalid data"
+                else:
+                    row_data[day_key] = '<span style="color: blue;">Ho</span>'
             else:
-                if daily_target is None or daily_target == 0:  # Check if no target is set
+                if daily_target is None or daily_target == 0:  
                     if lead_count > 0:
-                        row_data[day_key] = f'{lead_count}'  # Show lead count if leads created
+                        row_data[day_key] = f'{lead_count}' 
                     else:
-                        row_data[day_key] = "N/A"  # No leads created
+                        row_data[day_key] = "N/A"  
                 else:
                     if from_date and to_date and from_date <= day_date <= to_date:
                         if lead_count >= daily_target:
@@ -247,14 +273,13 @@ def get_data(filters):
         "employee_id": "",
         "employee_name": "",
         "employee_designation": "",
-        "total_leads_of_month": sum(day_totals.values()),  # Sum of all leads in the month
+        "total_leads_of_month": sum(day_totals.values()), 
     }
     
     for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
         day_key = f"day_{day}"
-        total_row[day_key] = day_totals.get(day_key, 0)  # Total leads for that day
-    
-    final_data.append(total_row)  # Append the totals row
+        total_row[day_key] = day_totals.get(day_key, 0) 
+    final_data.append(total_row) 
     return final_data
 
 

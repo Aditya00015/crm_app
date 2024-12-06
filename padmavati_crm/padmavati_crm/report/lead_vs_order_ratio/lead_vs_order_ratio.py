@@ -21,7 +21,14 @@ def get_data(filters):
     to_date = filters.get("to_date")
     sales_person = filters.get("sales_person")
     designation = filters.get("designation")
-    
+    team_details = filters.get("team_details")
+
+    sales_persons = [sales_person] if sales_person else []
+
+    if team_details and sales_person:
+        team_members = check_parent_sales_person(sales_person)
+        sales_persons = [member["name"] for member in team_members]
+
     query = """
         SELECT 
             l.custom_sales_person AS sales_person,
@@ -45,7 +52,6 @@ def get_data(filters):
             `tabSales Person` sp ON sp.name = l.custom_sales_person
         LEFT JOIN
             `tabEmployee` e ON e.name = sp.employee
-        
         WHERE 
             l.custom_sales_person IS NOT NULL
             AND l.creation >= %s
@@ -53,32 +59,26 @@ def get_data(filters):
     """
     
     query_args = [from_date, to_date]
-    
-    if sales_person:
-        query += " AND l.custom_sales_person = %s"
-        query_args.append(sales_person)
+
+    if sales_persons:
+        placeholders = ", ".join(["%s"] * len(sales_persons))
+        query += f" AND l.custom_sales_person IN ({placeholders})"
+        query_args.extend(sales_persons)
     
     if designation:
         query += " AND e.designation = %s"
         query_args.append(designation)
     
     query += " GROUP BY l.custom_sales_person"
-    
+
     data = frappe.db.sql(query, tuple(query_args), as_dict=True)
     
-    total_lead_count = 0
-    total_order_count = 0
-    total_conversion_percentage = 0
-    total_sales_persons = 0
-    
-    for row in data:
-        total_lead_count += row.get('lead_count', 0)
-        total_order_count += row.get('order_count', 0)
-        total_conversion_percentage += row.get('conversion_percentage', 0)
-        total_sales_persons += 1
-    
-    if total_sales_persons > 0:
-        total_conversion_percentage /= total_sales_persons 
+    total_lead_count = sum(row.get('lead_count', 0) for row in data)
+    total_order_count = sum(row.get('order_count', 0) for row in data)
+    total_conversion_percentage = (
+        sum(row.get('conversion_percentage', 0) for row in data) / len(data)
+        if data else 0
+    )
     
     total_row = {
         'sales_person': 'Total',
@@ -93,3 +93,26 @@ def get_data(filters):
     data.append(total_row)
     
     return data
+
+
+def check_parent_sales_person(sales_person_name):
+    if not sales_person_name:
+        return []
+
+    team_members = []
+
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
+
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
+    return team_members

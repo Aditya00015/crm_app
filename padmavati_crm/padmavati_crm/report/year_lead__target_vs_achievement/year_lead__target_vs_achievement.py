@@ -55,7 +55,6 @@ def get_employee_holidays(employee_id, filters):
         })
     
     return holiday_results
-
 def get_data(filters):
     sales_person_list = []
 
@@ -110,15 +109,18 @@ def get_data(filters):
         "sales_person_list": tuple(sales_person_names)
     }, as_dict=1)
 
+    total_leads = 0
+    total_target = 0
+
     for row in lead_data:
         sales_person = row['sales_person_name']
         sales_person_data[sales_person]['employee_id'] = row.get('employee_id')
         sales_person_data[sales_person]['employee_name'] = row.get('employee_name')
         sales_person_data[sales_person]['employee_designation'] = row.get('employee_designation')
-        lead_count = row['lead_count'] or 0 
+        lead_count = row['lead_count'] or 0
         from_date = getdate(row['from_date'])
         to_date = getdate(row['to_date'])
-        daily_lead_target = row['daily_lead_target'] or 0 
+        daily_lead_target = row['daily_lead_target'] or 0
         including_sundays = row.get('including_sundays', 0)
         consider_holiday_list = row.get('consider_holiday_list', 0)
         holiday_list = row.get('holiday_list')
@@ -129,16 +131,19 @@ def get_data(filters):
         to_date = min(to_date, datetime.date(filters['year'], 12, 31))
         total_days = (to_date - from_date).days + 1
         all_days_in_year = [from_date + timedelta(days=i) for i in range(total_days)]
-        
+
         weekdays_in_target_range = [
-                day for day in all_days_in_year 
-                if (including_sundays or day.weekday() != 6) 
-                and (day not in holiday_dates if consider_holiday_list else True)
-            ]
+            day for day in all_days_in_year 
+            if (including_sundays or day.weekday() != 6) 
+            and (day not in holiday_dates if consider_holiday_list else True)
+        ]
 
         annual_target = daily_lead_target * len(weekdays_in_target_range)
         sales_person_data[sales_person]['annual_target'] = annual_target
         sales_person_data[sales_person]['total_lead_count'] = lead_count
+
+        total_leads += lead_count
+        total_target += annual_target
 
     final_data = []
     for person, data in sales_person_data.items():
@@ -152,7 +157,19 @@ def get_data(filters):
         }
         final_data.append(row_data)
 
+    # Add total row
+    total_row = {
+        "sales_person_name": "Total",
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+        "total_leads_of_year": total_leads,
+        "annual_target": total_target
+    }
+    final_data.append(total_row)
+
     return final_data
+
 
 def check_parent_sales_person(sales_person_name):
     if not sales_person_name:
@@ -160,11 +177,18 @@ def check_parent_sales_person(sales_person_name):
 
     team_members = []
 
-    def fetch_subordinate_sales_persons(parent_name):
-        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
-        for sub in subordinates:
-            team_members.append(sub)
-            fetch_subordinate_sales_persons(sub.name)
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
 
-    fetch_subordinate_sales_persons(sales_person_name)
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
     return team_members

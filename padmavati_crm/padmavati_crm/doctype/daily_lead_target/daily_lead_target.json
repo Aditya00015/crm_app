@@ -62,14 +62,13 @@
    "columns": 2,
    "fieldname": "target_type",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Target Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-12-05 11:31:29.477654",
+ "modified": "2024-12-06 17:06:20.061685",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Daily Lead Target",

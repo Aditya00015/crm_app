@@ -177,7 +177,10 @@ def get_data(filters):
                 sales_person_data[sales_person]['weekly_leads'][week_key] += lead_count
                 sales_person_data[sales_person]['total_lead_count'] += lead_count
 
-    final_data = []
+        final_data = []
+    total_leads_of_month = 0
+    weekly_totals = {f"week_{i}": 0 for i in range(1, len(weeks) + 1)}
+
     for person, data in sales_person_data.items():
         row_data = {
             "sales_person_name": person,
@@ -187,13 +190,29 @@ def get_data(filters):
             "total_leads_of_month": data['total_lead_count']
         }
 
+        total_leads_of_month += data['total_lead_count']
+
         for i in range(1, len(weeks) + 1):
             week_key = f"week_{i}"
             lead_count = data['weekly_leads'].get(week_key, 0)
             weekly_target = data['weekly_targets'].get(week_key, 0)
+            weekly_totals[week_key] += lead_count
             row_data[week_key] = f"{lead_count}/{weekly_target}"
 
         final_data.append(row_data)
+
+    totals_row = {
+        "sales_person_name": "Total",
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+        "total_leads_of_month": total_leads_of_month
+    }
+    for i in range(1, len(weeks) + 1):
+        week_key = f"week_{i}"
+        totals_row[week_key] = weekly_totals[week_key]
+
+    final_data.append(totals_row)
 
     return final_data
 
@@ -212,11 +231,12 @@ def check_parent_sales_person(sales_person_name):
 
         for member in members:
             team_members.append(member)
-            fetch_team_members(member["name"])
+            fetch_team_members(member['name'])
 
     fetch_team_members(sales_person_name)
-    return team_members
+    team_members.append({"name": sales_person_name})
 
+    return team_members
 
 
 def get_week_start_day():

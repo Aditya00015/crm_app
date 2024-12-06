@@ -42,6 +42,7 @@ frappe.query_reports["Sales Person Wise Order Generation Matrix"] = {
 			fieldname: "team_details",
 			label: __("Team Members"),
 			fieldtype: "Check",
+			default: 1,
 		},
 	],
 	onload: function (report) {

@@ -70,6 +70,8 @@ class DesignationWiseTarget(Document):
 							compare_item['total_working_days'] = compare_item['total_working_days'] - item['total_working_days']
 				employeeRecord.set("custom_target_allocation", [])
 				for NewData in cleaned_data:
+					employeeRecord.set("custom_item_group_to_be_allocated", self.default_item_group)
+					employeeRecord.set("custom_per_order_margin", self.per_order_margin)
 					employeeRecord.append("custom_target_allocation", NewData)
 				employeeRecord.save()
 				frappe.db.commit()
@@ -82,7 +84,7 @@ def calculateDateRange(recordDate, current_year_end_date, include_sundays, consi
 			_, last_day = calendar.monthrange(recordDate.year, recordDate.month)
 			end_of_month = datetime(recordDate.year, recordDate.month, last_day).date() 
 			to_date = min(end_of_month, current_year_end_date)
-			working_days = sum(1 for day in range((to_date - recordDate).days + 1)
+			working_days = sum(1 for day in range((to_date - recordDate.replace(day=1)).days + 1)
 							if (recordDate + timedelta(days=day)).weekday() != 6)
 			result.append({
 				"from_date": recordDate,
@@ -109,7 +111,7 @@ def calculateDateRange(recordDate, current_year_end_date, include_sundays, consi
 			end_of_month = datetime(recordDate.year, recordDate.month, last_day).date()
 			to_date = min(end_of_month, current_year_end_date)
 			working_days = sum(
-				1 for day in range((to_date - recordDate).days + 1)
+				1 for day in range((to_date - recordDate.replace(day=1)).days + 1)
 				if (
 					(current_date := recordDate + timedelta(days=day)).weekday() == 6 or
 					current_date not in holiday_dates
@@ -140,7 +142,7 @@ def calculateDateRange(recordDate, current_year_end_date, include_sundays, consi
 			end_of_month = datetime(recordDate.year, recordDate.month, last_day).date()
 			to_date = min(end_of_month, current_year_end_date)
 			working_days = sum(
-				1 for day in range((to_date - recordDate).days + 1)
+				1 for day in range((to_date - recordDate.replace(day=1)).days + 1)
 				if (
 					(current_date := recordDate + timedelta(days=day)).weekday() != 6 and
 					current_date not in holiday_dates
@@ -161,7 +163,7 @@ def calculateDateRange(recordDate, current_year_end_date, include_sundays, consi
 			_, last_day = calendar.monthrange(recordDate.year, recordDate.month)
 			end_of_month = datetime(recordDate.year, recordDate.month, last_day).date()
 			to_date = min(end_of_month, current_year_end_date)
-			total_days = (to_date - recordDate).days + 1
+			total_days = (to_date - recordDate.replace(day=1)).days + 1
 			result.append({
 				"from_date": recordDate,
 				"to_date": to_date,

@@ -110,7 +110,8 @@ def get_data(filters):
         "year": filters["year"],
         "sales_person_list": tuple(sales_person_names)
     }, as_dict=1)
-
+    total_order = 0
+    total_target = 0
     for row in lead_data:
         sales_person = row['sales_person_name']
         sales_person_data[sales_person]['employee_id'] = row.get('employee_id')
@@ -143,7 +144,8 @@ def get_data(filters):
         annual_target = daily_lead_target * len(weekdays_in_target_range)
         sales_person_data[sales_person]['annual_target'] = annual_target
         sales_person_data[sales_person]['total_lead_count'] = lead_count
-
+        total_order += lead_count
+        total_target += annual_target
     final_data = []
     for person, data in sales_person_data.items():
         row_data = {
@@ -156,6 +158,16 @@ def get_data(filters):
         }
         final_data.append(row_data)
 
+    total_row = {
+        "sales_person_name": "Total",
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+        "total_leads_of_year": total_order,
+        "annual_target": total_target
+    }
+    final_data.append(total_row)
+
     return final_data
 
 def check_parent_sales_person(sales_person_name):
@@ -164,11 +176,18 @@ def check_parent_sales_person(sales_person_name):
 
     team_members = []
 
-    def fetch_subordinate_sales_persons(parent_name):
-        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
-        for sub in subordinates:
-            team_members.append(sub)
-            fetch_subordinate_sales_persons(sub.name)
+    def fetch_team_members(parent_name):
+        members = frappe.db.sql("""
+            SELECT name 
+            FROM `tabSales Person` 
+            WHERE parent_sales_person = %(parent_name)s
+        """, {"parent_name": parent_name}, as_dict=1)
 
-    fetch_subordinate_sales_persons(sales_person_name)
+        for member in members:
+            team_members.append(member)
+            fetch_team_members(member['name'])
+
+    fetch_team_members(sales_person_name)
+    team_members.append({"name": sales_person_name})
+
     return team_members

@@ -34,7 +34,7 @@ frappe.query_reports["Lead Target Vs Achieved"] = {
             }
         });
 
-        report.page.add_inner_button(__('Open Sales Order'), function() {
+        report.page.add_inner_button(__('Open Lead'), function() {
             let sales_person = report.get_filter_value('sales_person');
             let from_date = report.get_filter_value('from_date');
             let to_date = report.get_filter_value('to_date');
@@ -49,7 +49,7 @@ frappe.query_reports["Lead Target Vs Achieved"] = {
             let base_url = window.location.origin;
             let custom_sales_person = encodeURIComponent(sales_person);
 
-            let url = `${base_url}/app/sales-order?transaction_date=${encoded_date_range}&custom_sales_person=${custom_sales_person}`;
+            let url = `${base_url}/app/lead?creation=${encoded_date_range}&custom_sales_person=${custom_sales_person}`;
             console.log(url);
 
             window.location.href = url;

@@ -75,14 +75,13 @@
   {
    "fieldname": "target_type",
    "fieldtype": "Data",
-   "in_list_view": 1,
    "label": "Target Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-25 13:04:18.518409",
+ "modified": "2024-12-06 17:06:27.404688",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Daily Item Group Target",

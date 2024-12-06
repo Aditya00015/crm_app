@@ -36,7 +36,6 @@ def get_columns(filters):
         weekday_name = day_date.strftime('%a')  # Get weekday abbreviation (Mon, Tue, etc.)
         week_num = day_date.strftime('%W')  # Get week number
 
-        # Check if it's a Sunday and mark it with the week number
         if weekday_name == 'Sun':
             columns.append({
                 "label": f"{day} {weekday_name} (W{week_num})",
@@ -52,10 +51,9 @@ def get_columns(filters):
                 "width": 80
             })
     
-    # Column for total sales orders quantity in the month
     columns.append({
-        "label": "Total Quantity of Sales Orders",
-        "fieldname": "total_quantity",
+        "label": "Total Leads of Month",
+        "fieldname": "total_leads",
         "fieldtype": "Int",
         "width": 100
     })
@@ -112,63 +110,84 @@ def get_employee_leaves(employee_id, filters):
     return leave_dates
 
 def get_data(filters):
-    # Get all sales persons
-    sales_persons = frappe.db.sql("""
-        SELECT name, employee
-        FROM `tabSales Person`
-    """, as_dict=True)
+    sales_person_list = []
+    
+    if filters.get("team_details") and filters.get("sales_person"):
+        team_members = check_parent_sales_person(filters["sales_person"])
+        sales_person_list = [member["name"] for member in team_members]
+    else:
+        if filters.get("sales_person"):
+            sales_person_list = [filters["sales_person"]]
 
-    sales_person_data = {}
-    day_totals = {} 
+    if not sales_person_list:
+        sales_person_list = frappe.db.get_list("Sales Person", pluck="name")
+    
+    filters["sales_person_list"] = tuple(sales_person_list)
 
-    # Initialize data for each salesperson
-    for person in sales_persons:
-        employee_holidays = get_employee_holidays(person.employee, filters)
-        employee_leaves = get_employee_leaves(person.employee, filters)
-
-        sales_person_data[person.name] = {
-            "sales_person_name": person.name,
-            "employee_id": person.employee,
-            "employee_name": frappe.db.get_value('Employee', person.employee, 'employee_name'),
-            "employee_designation": frappe.db.get_value('Employee', person.employee, 'designation'),
-            "daily_order_target": 0,  # Initialize with zero or a relevant target
-            "holidays": employee_holidays,
-            "leaves": employee_leaves,
-            "day_orders": {},
-            "total_quantity": 0
-        }
-
-        # Initialize day orders to zero
-        for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
-            day_key = f"day_{day}"
-            sales_person_data[person.name]["day_orders"][day_key] = 0
-
-    # Query sales orders
     query = """
         SELECT 
             sp.name AS sales_person_name, 
             emp.name AS employee_id,
             emp.employee_name AS employee_name, 
             emp.designation AS employee_designation,
+            dlt.target AS daily_lead_target,
             DAY(so.creation) AS day, 
-            SUM(sod.qty) AS total_qty
+            dlt.date AS from_date,
+            dlt.to AS to_date,
+            SUM(sod.qty) AS lead_count
         FROM `tabSales Person` sp
         LEFT JOIN `tabEmployee` emp ON sp.employee = emp.name
         LEFT JOIN `tabSales Order` so ON so.custom_sales_person = sp.name
+            AND MONTH(so.creation) = %(month)s 
+            AND YEAR(so.creation) = %(year)s
         LEFT JOIN `tabSales Order Item` sod ON sod.parent = so.name
-        WHERE MONTH(so.creation) = %(month)s AND YEAR(so.creation) = %(year)s
-        GROUP BY sp.name, DAY(so.creation)
+        LEFT JOIN `tabDaily Lead Target` dlt ON dlt.parent = sp.name
+        WHERE sp.name IN %(sales_person_list)s
     """
-    
-    sales_order_data = frappe.db.sql(query, filters, as_dict=1)
-	
-    for row in sales_order_data:
-        day_key = f"day_{row['day']}"
-        quantity = row['total_qty']
 
-        # Store quantity for the salesperson
-        sales_person_data[row['sales_person_name']]["day_orders"][day_key] += quantity
-        sales_person_data[row['sales_person_name']]["total_quantity"] += quantity  # Accumulate total quantity
+    conditions = []
+    if filters.get('company'):
+        conditions.append("so.company = %(company)s")
+        
+    if conditions:
+        query += " AND " + " AND ".join(conditions)
+
+    query += " GROUP BY sp.name, DAY(so.creation)"
+
+    lead_data = frappe.db.sql(query, filters, as_dict=1)
+
+    sales_person_data = {}
+    day_totals = {} 
+    
+    for row in lead_data:
+        if row['sales_person_name'] not in sales_person_data:
+            employee_holidays = get_employee_holidays(row['employee_id'], filters)
+            employee_leaves = get_employee_leaves(row['employee_id'], filters)
+            
+            sales_person_data[row['sales_person_name']] = {
+                "sales_person_name": row['sales_person_name'],
+                "employee_id": row['employee_id'],
+                "employee_name": row['employee_name'],
+                "employee_designation": row['employee_designation'],
+                "daily_lead_target": row['daily_lead_target'],
+                "from_date": row['from_date'],
+                "to_date": row['to_date'],
+                "day_leads": {},
+                "holidays": employee_holidays,
+                "leaves": employee_leaves,
+                "total_leads": 0  
+            }
+        
+        day_key = f"day_{row['day']}"
+        lead_count = row['lead_count']
+        if lead_count== None:
+            lead_count = 0 
+        sales_person_data[row['sales_person_name']]["day_leads"][day_key] = lead_count
+        sales_person_data[row['sales_person_name']]["total_leads"] += lead_count 
+        
+        if day_key not in day_totals:
+            day_totals[day_key] = 0
+        day_totals[day_key] += lead_count
 
     final_data = []
     for person, data in sales_person_data.items():
@@ -177,15 +196,14 @@ def get_data(filters):
             "employee_id": data['employee_id'],
             "employee_name": data['employee_name'],
             "employee_designation": data['employee_designation'],
-            "total_quantity": data["total_quantity"],  # Add total quantity to row data
+            "total_leads": data["total_leads"],  
         }
         
         for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
             day_date = getdate(f"{filters['year']}-{filters['month']}-{day}")
             day_key = f"day_{day}"
-            quantity = data["day_orders"].get(day_key, 0)
+            lead_count = data["day_leads"].get(day_key, 0)
 
-            # Check holiday or leave status
             holiday_status = next((h['status'] for h in data["holidays"] if h["holiday_date"] == day_date), None)
             leave_status = day_date in data['leaves']  # Check if the day is a leave day
 
@@ -196,71 +214,51 @@ def get_data(filters):
             elif holiday_status == "HO":
                 row_data[day_key] = '<span style="color: blue;">HO</span>'
             else:
-                if quantity > 0:
-                    row_data[day_key] = f'{quantity}'  # Show quantity
+                if lead_count > 0:
+                    row_data[day_key] = f'{lead_count}'  # Show lead count
                 else:
-                    row_data[day_key] = 0  # Show zero quantity
+                    row_data[day_key] = 0  # Show zero leads
         
         final_data.append(row_data)
 
-    # Add the total quantity row at the end
+    # Add the total leads row at the end
     total_row = {
         "sales_person_name": "Total",
         "employee_id": "",
         "employee_name": "",
         "employee_designation": "",
-        "total_quantity": sum(item['total_quantity'] for item in final_data),
+        "total_leads": sum(data["total_leads"] for data in sales_person_data.values()),
     }
     
     for day in range(1, calendar.monthrange(filters['year'], filters['month'])[1] + 1):
         day_key = f"day_{day}"
-        total_row[day_key] = sum(item["day_orders"].get(day_key, 0) for item in sales_person_data.values())
+        total_row[day_key] = day_totals.get(day_key, 0)  # Total count for each day
     
-    final_data.append(total_row)
-    
+    final_data.append(total_row)  # Append total row to final data
+
     return final_data
 
 
 
 
 def check_parent_sales_person(sales_person_name):
-    # This function returns a list of sales persons under the given sales_person
     if not sales_person_name:
         return []
 
     team_members = []
-    
-    # Fetch the employee associated with the given sales_person_name
-    employee = frappe.db.sql("""
-        SELECT employee
-        FROM `tabSales Person`
-        WHERE name = %(sales_person_name)s
-    """, {"sales_person_name": sales_person_name}, as_dict=1)
-
-    # If no employee found, return empty list
-    if not employee:
-        return []
-
-    employee_name = employee[0]['employee']  # Get the employee name from the result
 
     def fetch_team_members(parent_name):
-        # Query to get child sales persons (team members) under the parent sales person
         members = frappe.db.sql("""
-            SELECT name, employee
+            SELECT name 
             FROM `tabSales Person` 
             WHERE parent_sales_person = %(parent_name)s
         """, {"parent_name": parent_name}, as_dict=1)
 
         for member in members:
             team_members.append(member)
-            # Recursive call to fetch sub-team members
             fetch_team_members(member['name'])
 
-    # Start the recursive fetching
     fetch_team_members(sales_person_name)
-    
-    # Include the parent sales person in the list as well
-    team_members.append({"name": sales_person_name, "employee": employee_name})
+    team_members.append({"name": sales_person_name})
 
     return team_members
-

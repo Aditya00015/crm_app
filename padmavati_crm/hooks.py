@@ -260,7 +260,7 @@ fixtures = [
     {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
     {
         "dt": "Workspace",
-        "filters": [["module", "=", "Padmavati_CRM"]],
+        "filters": [["title", "=", "Target"]],
     },
     {
         "dt": "Property Setter",

@@ -39,7 +39,6 @@ class CustomEmployee(Employee):
                 self.custom_per_order_margin = orderMargin
             if len(self.custom_target_allocation) == 0:
                 for data in self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin):
-                    print("\n\n\n", data)
                     self.append("custom_target_allocation", {
                         "from_date": data.get("from_date"),
                         "to_date": data["to_date"],
@@ -105,8 +104,9 @@ class CustomEmployee(Employee):
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
                 to_date = min(end_of_month, current_year_end_date)
-                working_days = sum(1 for day in range((to_date - start_date).days + 1)
+                working_days = sum(1 for day in range((to_date - start_date.replace(day=1)).days)
                                 if (start_date + timedelta(days=day)).weekday() != 6)
+                print(working_days)
                 if not self.is_new():
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
@@ -123,9 +123,8 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
-                    print("\n\n\n", round(((self.ctc / 12))))
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and self.custom_include_sundays:
             Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
@@ -142,7 +141,7 @@ class CustomEmployee(Employee):
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date()
                 to_date = min(end_of_month, current_year_end_date)
                 working_days = sum(
-                    1 for day in range((to_date - start_date).days + 1)
+                    1 for day in range((to_date - start_date.replace(day=1)).days + 1)
                     if (
                         (current_date := start_date + timedelta(days=day)).weekday() == 6 or
                         current_date not in holiday_dates
@@ -164,7 +163,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and not self.custom_include_sundays:
@@ -182,7 +181,7 @@ class CustomEmployee(Employee):
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date()
                 to_date = min(end_of_month, current_year_end_date)
                 working_days = sum(
-                    1 for day in range((to_date - start_date).days + 1)
+                    1 for day in range((to_date - start_date.replace(day=1)).days)
                     if (
                         (current_date := start_date + timedelta(days=day)).weekday() != 6 and
                         current_date not in holiday_dates
@@ -204,7 +203,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 start_date = to_date + timedelta(days=1)
         else:
@@ -212,7 +211,7 @@ class CustomEmployee(Employee):
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date()
                 to_date = min(end_of_month, current_year_end_date)
-                total_days = (to_date - start_date).days + 1
+                total_days = (to_date - start_date.replace(day=1)).days + 1
                 if not self.is_new():
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
@@ -229,7 +228,7 @@ class CustomEmployee(Employee):
                         "total_working_days": total_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (total_days)) / orderMargin
                     })
                 start_date = to_date + timedelta(days=1)
         return result
@@ -341,7 +340,7 @@ def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, De
             _, last_day = calendar.monthrange(startDate.year, startDate.month)
             end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
             to_date = min(end_of_month, endDate)
-            working_days = sum(1 for day in range((to_date - startDate).days + 1)
+            working_days = sum(1 for day in range((to_date - startDate.replace(day=1)).days + 1)
                             if (startDate + timedelta(days=day)).weekday() != 6)
             result.append({
                 "from_date": startDate.strftime("%Y-%m-%d"),
@@ -358,7 +357,7 @@ def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, De
                 _, last_day = calendar.monthrange(startDate.year, startDate.month)
                 end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
                 to_date = min(end_of_month, endDate)
-                total_days = (to_date - startDate).days + 1 
+                total_days = (to_date - startDate.replace(day=1)).days + 1 
                 result.append({
                     "from_date": startDate.strftime("%Y-%m-%d"),
                     "to_date": to_date.strftime("%Y-%m-%d"),

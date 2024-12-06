@@ -117,7 +117,7 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                 sales_person_data['holidays'] = holiday_dates
                 sales_person_data['wo_dates'] = wo_dates
             if employee_record.get("ctc"):
-                sales_person_data["Per Day Salary"] = (employee_record.get("ctc") / 12) / len(dates)
+                sales_person_data["Per Day Salary"] = employee_record.get("custom_per_order_margin")
                 sales_person_data["DOJ"] = employee_record.get("date_of_joining")
         if sales_person_record.get("custom_daily_item_group_details"):
             if fromDate is not None and toDate is not None:
@@ -139,7 +139,7 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                                         "salary" : round((boxCount(
                                             sales_person_record.get("name"),
                                             date,
-                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"])
+                                            targetRecord.get("item_group")) * sales_person_data["Per Day Salary"]))
                                     }
                                 )
             else:
@@ -161,7 +161,7 @@ def fetchSalesPersonDetails(MonthName=current_month_name, Year=current_year, des
                                         "salary" : round((boxCount(
                                             sales_person_record.get("name"),
                                             date,
-                                            targetRecord.get("item_group")) / targetRecord.get("target")) * sales_person_data["Per Day Salary"])
+                                            targetRecord.get("item_group"))) * sales_person_data["Per Day Salary"])
                                     }
                                 )
                         else:

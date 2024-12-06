@@ -152,7 +152,7 @@ def get_data(filters):
         sales_person_data[person["name"]]["leaves"] = leaves
 
     event_filters = {
-        "status": "Completed",
+        "status": "Closed",
         "starts_on": [
             "between",
             [
@@ -211,11 +211,14 @@ def get_data(filters):
         "employee": "",
         "total_sales": sum(day_event_counts.values()),
     }
+
     for day in range(1, 32):
         day_key = f"day_{day}"
         summary_row[day_key] = day_event_counts[day_key]
+
     sales_person_data_list = list(sales_person_data.values())
     sales_person_data_list.append(summary_row)
+
     return sales_person_data_list
 
 
@@ -223,15 +226,19 @@ def check_parent_sales_person(sales_person):
     final_record = []
     current_sales_person = frappe.get_list("Sales Person", filters={"name" : sales_person}, fields=["name", "custom_employee_designation", "employee"])
     final_record.append(current_sales_person[0])
+
     def recursive_check(current_sales_person):
         sales_person_list = frappe.get_list(
             "Sales Person",
             filters={"parent_sales_person": current_sales_person},
             fields=["name", "custom_employee_designation", "employee"]
         )
+        
         for sp in sales_person_list:
             if sp not in final_record:  
                 final_record.append(sp)
                 recursive_check(sp["name"])  
+
     recursive_check(sales_person)
+
     return final_record

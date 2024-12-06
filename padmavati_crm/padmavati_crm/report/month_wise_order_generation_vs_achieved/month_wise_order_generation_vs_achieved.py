@@ -30,17 +30,16 @@ def get_columns(filters):
         {"label": "Designation", "fieldname": "employee_designation", "fieldtype": "Data", "width": 180},
         {"label": "Order Target", "fieldname": "monthly_target", "fieldtype": "Int", "width": 180},
 
-        # {"label": "Total Order of Month", "fieldname": "total_leads_of_month", "fieldtype": "Int", "width": 100},
     ]
 
     month_start_date = datetime.date(filters['year'], filters['month'], 1)
     month_end_date = datetime.date(filters['year'], filters['month'], calendar.monthrange(filters['year'], filters['month'])[1])
     
     columns.append({
-        "label": f"Order ({month_start_date.strftime('%d %b')} - {month_end_date.strftime('%d %b')})",
+        "label": f"Total Order of Month({month_start_date.strftime('%d %b')} - {month_end_date.strftime('%d %b')})",
         "fieldname": "month_leads",
         "fieldtype": "Float",
-        "width": 180
+        "width": 120
     })
     
     return columns
@@ -131,7 +130,10 @@ def get_data(filters):
         "year": filters["year"],
         "sales_person_list": tuple(sales_person_names)
     }, as_dict=1)
+    total_monthly_target = 0
+    total_leads_of_month = 0
 
+    processed_sales_persons = set()
     for row in lead_data:
         sales_person = row['sales_person_name']
         sales_person_data[sales_person]['employee_id'] = row.get('employee_id')
@@ -155,15 +157,21 @@ def get_data(filters):
 
         month_days = [max(month_start_date, from_date) + timedelta(days=i) for i in range(total_days)]
         weekdays_in_target_range = [
-            day for day in month_days if (including_sundays or day.weekday() != 6) and day not in holiday_dates
-        ]
+                day for day in month_days 
+                if (including_sundays or day.weekday() != 6) 
+                and (day not in holiday_dates if consider_holiday_list else True)
+            ]
 
         monthly_target = daily_lead_target * len(weekdays_in_target_range)
-        if consider_holiday_list == 0:
-            monthly_target += len(holiday_dates)
         sales_person_data[sales_person]['total_leads_of_month'] += lead_count
         sales_person_data[sales_person]['monthly_target']=monthly_target
-        print(monthly_target)
+        if sales_person not in processed_sales_persons:
+            if monthly_target:
+                total_monthly_target += monthly_target
+            processed_sales_persons.add(sales_person)
+
+        if lead_count:
+            total_leads_of_month += lead_count
 
     final_data = []
     for person, data in sales_person_data.items():
@@ -177,6 +185,16 @@ def get_data(filters):
             "monthly_target":data['monthly_target']
         }
         final_data.append(row_data)
+
+    total_row = {
+        "sales_person_name": "Total",
+        "employee_id": "",
+        "employee_name": "",
+        "employee_designation": "",
+        "monthly_target": total_monthly_target,
+        "month_leads": total_leads_of_month,
+    }
+    final_data.append(total_row)
 
     return final_data
 
@@ -195,7 +213,12 @@ def check_parent_sales_person(sales_person_name):
 
         for member in members:
             team_members.append(member)
-            fetch_team_members(member["name"])
+            # Recursive call to fetch sub-team members
+            fetch_team_members(member['name'])
 
+    # Start the recursive fetching
     fetch_team_members(sales_person_name)
+    # Include the parent sales person in the list as well
+    team_members.append({"name": sales_person_name})
+
     return team_members
