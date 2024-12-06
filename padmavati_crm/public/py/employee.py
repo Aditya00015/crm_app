@@ -106,7 +106,6 @@ class CustomEmployee(Employee):
                 to_date = min(end_of_month, current_year_end_date)
                 working_days = sum(1 for day in range((to_date - start_date.replace(day=1)).days)
                                 if (start_date + timedelta(days=day)).weekday() != 6)
-                print(working_days)
                 if not self.is_new():
                     result.append({
                         "from_date": start_date.strftime("%Y-%m-%d"),
@@ -114,7 +113,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 else:  
                     self.append("custom_target_allocation", {
@@ -154,7 +153,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 else:
                     self.append("custom_target_allocation", {
@@ -194,7 +193,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(((self.ctc / 12) / ((to_date - start_date.replace(day=1)).days + 1))) / orderMargin
+                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
                     })
                 else:
                     self.append("custom_target_allocation", {
