@@ -52,8 +52,8 @@ class CustomEmployee(Employee):
                     Data = []
                     for data in self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin):
                         Data.append({
-                            "from_date": datetime.strptime(data.get("from_date"), '%Y-%m-%d'),  
-                            "to_date": datetime.strptime(data["to_date"], '%Y-%m-%d'),  
+                            "from_date": datetime.strptime(data.get("from_date"), '%Y-%m-%d').date(),  
+                            "to_date": datetime.strptime(data["to_date"], '%Y-%m-%d').date(),  
                             "total_working_days": data["total_working_days"], 
                             "per_day_lead_target": data["per_day_lead_target"],  
                             "per_day_re_visit_target": data["per_day_re_visit_target"], 
@@ -62,8 +62,8 @@ class CustomEmployee(Employee):
                         })
                     for targetData in self.custom_target_allocation:
                         Data.append({
-                            "from_date": datetime.strptime(targetData.get("from_date"), '%Y-%m-%d'),  
-                            "to_date": datetime.strptime(targetData.get("to_date"), '%Y-%m-%d'),  
+                            "from_date": datetime.strptime(targetData.get("from_date"), '%Y-%m-%d').date(),  
+                            "to_date": datetime.strptime(targetData.get("to_date"), '%Y-%m-%d').date(),  
                             "total_working_days": targetData.get("total_working_days"), 
                             "per_day_lead_target": targetData.get("per_day_lead_target"),  
                             "per_day_re_visit_target": targetData.get("per_day_re_visit_target"), 
@@ -113,7 +113,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 else:  
                     self.append("custom_target_allocation", {
@@ -122,11 +122,12 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and self.custom_include_sundays:
             Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
+            print(Employee_holiday_list)
             holiday_dates = set()
             sunday_dates = set()
             for data in Employee_holiday_list.get("holidays"):
@@ -153,7 +154,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 else:
                     self.append("custom_target_allocation", {
@@ -162,7 +163,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and not self.custom_include_sundays:
@@ -193,7 +194,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round   ((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 else:
                     self.append("custom_target_allocation", {
@@ -202,7 +203,7 @@ class CustomEmployee(Employee):
                         "total_working_days": working_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (working_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
                     })
                 start_date = to_date + timedelta(days=1)
         else:
@@ -218,7 +219,7 @@ class CustomEmployee(Employee):
                         "total_working_days": total_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(self.ctc / 12) / (total_days) / orderMargin
+                        "per_day_order_target": round(round(self.ctc / 12) / (total_days) / orderMargin)
                     })
                 else:
                     self.append("custom_target_allocation", {
@@ -227,7 +228,7 @@ class CustomEmployee(Employee):
                         "total_working_days": total_days,
                         "per_day_lead_target": LeadTarget,
                         "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round((self.ctc / 12) / (total_days)) / orderMargin
+                        "per_day_order_target": round(round((self.ctc / 12) / (total_days)) / orderMargin)
                     })
                 start_date = to_date + timedelta(days=1)
         return result
@@ -347,7 +348,7 @@ def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, De
                 "total_working_days": working_days,
                 "per_day_lead_target": LeadTarget,
                 "per_day_re_visit_target": RevisitTarget,
-                "per_day_order_target": round((ctc / 12) / working_days) / orderMargin,
+                "per_day_order_target": round(round((ctc / 12) / working_days) / orderMargin),
                 "item_group" : DefaultItemGroup
             })  
             startDate = to_date + timedelta(days=1)
@@ -363,7 +364,7 @@ def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, De
                     "total_working_days": total_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round((ctc / 12) / total_days) / orderMargin,
+                    "per_day_order_target": round(round((ctc / 12) / total_days) / orderMargin),
                     "item_group" : DefaultItemGroup
                 })  
                 startDate = to_date + timedelta(days=1)   
