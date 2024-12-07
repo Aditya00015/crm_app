@@ -94,6 +94,7 @@ class CustomEmployee(Employee):
             pass 
         return final_result
     
+    
     def calculateDateRange(self, LeadTarget, RevisitTarget, orderMargin):
         current_year = datetime.now().strftime("%Y")
         current_year_end_date = get_year_ending(current_year)  
@@ -104,7 +105,7 @@ class CustomEmployee(Employee):
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
                 to_date = min(end_of_month, current_year_end_date)
-                working_days = sum(1 for day in range((to_date - start_date.replace(day=1)).days)
+                working_days = sum(1 for day in range((to_date - start_date.replace(day=1)).days + 1)
                                 if (start_date + timedelta(days=day)).weekday() != 6)
                 if not self.is_new():
                     result.append({
@@ -181,7 +182,7 @@ class CustomEmployee(Employee):
                 end_of_month = datetime(start_date.year, start_date.month, last_day).date()
                 to_date = min(end_of_month, current_year_end_date)
                 working_days = sum(
-                    1 for day in range((to_date - start_date.replace(day=1)).days)
+                    1 for day in range((to_date - start_date.replace(day=1)).days + 1)
                     if (
                         (current_date := start_date + timedelta(days=day)).weekday() != 6 and
                         current_date not in holiday_dates
