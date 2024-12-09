@@ -1,7 +1,7 @@
 {
  "charts": [],
- "content": "[{\"id\":\"EMRas_3sj1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">Location wise Code</span>\",\"col\":12}},{\"id\":\"nHW_Jibers\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Location</span>\",\"col\":12}},{\"id\":\"NZasrFEEn3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country\",\"col\":3}},{\"id\":\"reKxjDZfbz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Zone\",\"col\":3}},{\"id\":\"X91gr7X84l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"States\",\"col\":3}},{\"id\":\"QWyXXWdCP2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"State Zone\",\"col\":3}},{\"id\":\"s99-DGOhUw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Districts\",\"col\":3}},{\"id\":\"RadM9FI4K2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"District Zone\",\"col\":3}},{\"id\":\"LGhgr0LEV3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area\",\"col\":3}},{\"id\":\"QmI323Kj-S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Zone\",\"col\":3}},{\"id\":\"1QbhY6UEdR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Society\",\"col\":3}},{\"id\":\"pfypmwUzpZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sub Society\",\"col\":3}},{\"id\":\"ExChqL9W0W\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Street\",\"col\":3}},{\"id\":\"_f_zWxU4Qc\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Other</b></span>\",\"col\":12}},{\"id\":\"448THiQhiL\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Allocation\",\"col\":3}},{\"id\":\"0EIIHUlr79\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Code Logic\",\"col\":3}},{\"id\":\"F7c0EOJNWi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Person Target Allocation\",\"col\":3}},{\"id\":\"9Das66Sy6Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Target Distribution\",\"col\":3}},{\"id\":\"woDkx7tEsN\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Setup</b></span>\",\"col\":12}},{\"id\":\"Y0RAIHCeIj\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Months Master\",\"col\":3}},{\"id\":\"h-x4AUCFA0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Weeks Master\",\"col\":3}},{\"id\":\"Pbldj3uPJy\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Report</b></span>\",\"col\":12}},{\"id\":\"lNVzqJKH7I\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Group Target Vs Achieved\",\"col\":3}},{\"id\":\"jPnkHcI0BY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Lead Target Vs Achieved\",\"col\":3}}]",
- "creation": "2024-10-22 12:46:42.348289",
+ "content": "[{\"id\":\"EMRas_3sj1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">Location wise Code</span>\",\"col\":12}},{\"id\":\"nHW_Jibers\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Location</span>\",\"col\":12}},{\"id\":\"NZasrFEEn3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country\",\"col\":3}},{\"id\":\"reKxjDZfbz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Zone\",\"col\":3}},{\"id\":\"X91gr7X84l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"States\",\"col\":3}},{\"id\":\"QWyXXWdCP2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"State Zone\",\"col\":3}},{\"id\":\"s99-DGOhUw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Districts\",\"col\":3}},{\"id\":\"RadM9FI4K2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"District Zone\",\"col\":3}},{\"id\":\"LGhgr0LEV3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area\",\"col\":3}},{\"id\":\"QmI323Kj-S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Zone\",\"col\":3}},{\"id\":\"1QbhY6UEdR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Society\",\"col\":3}},{\"id\":\"pfypmwUzpZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sub Society\",\"col\":3}},{\"id\":\"ExChqL9W0W\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Street\",\"col\":3}},{\"id\":\"_f_zWxU4Qc\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Other</b></span>\",\"col\":12}},{\"id\":\"448THiQhiL\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Allocation\",\"col\":3}},{\"id\":\"0EIIHUlr79\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Code Logic\",\"col\":3}},{\"id\":\"F7c0EOJNWi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Person Target Allocation\",\"col\":3}},{\"id\":\"9Das66Sy6Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Target Distribution\",\"col\":3}},{\"id\":\"Pbldj3uPJy\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Report</b></span>\",\"col\":12}},{\"id\":\"b20Q1c1s7f\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Allocation To Sales Person\",\"col\":3}},{\"id\":\"lNVzqJKH7I\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Group Target Vs Achieved\",\"col\":3}},{\"id\":\"jPnkHcI0BY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Lead Target Vs Achieved\",\"col\":3}}]",
+ "creation": "2024-12-05 16:40:05.332766",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -13,8 +13,8 @@
  "is_hidden": 0,
  "label": "Location wise Code",
  "links": [],
- "modified": "2024-10-22 13:24:03.007750",
- "modified_by": "karan@gmail.com",
+ "modified": "2024-12-09 15:42:06.863451",
+ "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Location wise Code",
  "number_cards": [],
@@ -43,14 +43,6 @@
   {
    "color": "Grey",
    "doc_view": "List",
-   "label": "Months Master",
-   "link_to": "Months Master",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
    "label": "Country Zone",
    "type": "URL",
    "url": "/app/country-zone"
@@ -60,14 +52,6 @@
    "doc_view": "List",
    "label": "Country Code Logic",
    "link_to": "Country Code Logic",
-   "stats_filter": "[]",
-   "type": "DocType"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "List",
-   "label": "Weeks Master",
-   "link_to": "Weeks Master",
    "stats_filter": "[]",
    "type": "DocType"
   },
@@ -85,6 +69,13 @@
    "link_to": "Sales Person Target Allocation",
    "stats_filter": "[]",
    "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area Allocation To Sales Person",
+   "link_to": "Area Allocation To Sales Person",
+   "type": "Report"
   },
   {
    "color": "Grey",

@@ -93,105 +93,46 @@ class TargetDistribution(Document):
             current_date += timedelta(days=1)
         return total_days_list
 
-    def before_submit(self):
-        # if self.target_priority == "Urgent":
-        #     distribution_quantities = {}
-        #     for dist_row in self.distribution_table:
-        #         key = (dist_row.brand, dist_row.item_group)
-        #         if key in distribution_quantities:
-        #             distribution_quantities[key] += dist_row.quantity
-        #         else:
-        #             distribution_quantities[key] = dist_row.quantity
-        #     for target_row in self.item_group:
-        #         key = (target_row.brand, target_row.item_group)
-        #         total_distributed_quantity = distribution_quantities.get(key, 0)
+    # def validate(self):
+    #     if self.target_priority == "Urgent":
+    #         distribution_quantities = {}
+    #         for dist_row in self.distribution_table:
+    #             key = (dist_row.brand, dist_row.item_group)
+    #             if key in distribution_quantities:
+    #                 distribution_quantities[key] += dist_row.quantity
+    #             else:
+    #                 distribution_quantities[key] = dist_row.quantity
+    #         for target_row in self.item_group:
+    #             key = (target_row.brand, target_row.item_group)
+    #             total_distributed_quantity = distribution_quantities.get(key, 0)
 
-        #         if total_distributed_quantity == 0:
-        #             frappe.throw(
-        #                 f"{target_row.brand}'s {target_row.item_group} isn't distributed to any Sales Person."
-        #             )
-        #         elif total_distributed_quantity < target_row.quantity:
-        #             frappe.throw(
-        #                 f"Total quantity for {target_row.brand} in {target_row.item_group} "
-        #                 f"({total_distributed_quantity}) is less than required ({target_row.quantity})."
-        #             )
-        #         elif total_distributed_quantity > target_row.quantity:
-        #             frappe.throw(
-        #                 f"Total quantity for {target_row.brand} in {target_row.item_group} "
-        #                 f"({total_distributed_quantity}) is greater than required ({target_row.quantity})."
-        #             )
-        #     total_distribution = sum(
-        #         row.target for row in self.sales_person_lead_distribution
-        #     )
-        #     target_value = sum(row.target for row in self.target)
+    #             if total_distributed_quantity == 0:
+    #                 frappe.throw(
+    #                     f"{target_row.brand}'s {target_row.item_group} isn't distributed to any Sales Person."
+    #                 )
+    #             if abs(total_distributed_quantity - target_row.quantity) > 1:
+    #                 if total_distributed_quantity < target_row.quantity:
+    #                     frappe.throw(
+    #                         f"Total quantity for {target_row.brand} in {target_row.item_group} "
+    #                         f"({total_distributed_quantity}) is less than required ({target_row.quantity}) "
+    #                         "by more than 1."
+    #                     )
+    #                 elif total_distributed_quantity > target_row.quantity:
+    #                     frappe.throw(
+    #                         f"Total quantity for {target_row.brand} in {target_row.item_group} "
+    #                         f"({total_distributed_quantity}) is greater than required ({target_row.quantity}) "
+    #                         "by more than 1."
+    #                     )
+    #         total_distribution = sum(
+    #             row.target for row in self.sales_person_lead_distribution
+    #         )
+    #         target_value = sum(row.target for row in self.target)
+    #         if abs(total_distribution - target_value) > 1:
+    #             frappe.throw(
+    #                 f"Total distributed value ({total_distribution}) does not match target value ({target_value}) "
+    #                 "within a tolerance of ±1."
+    #             )
 
-        #     if total_distribution != target_value:
-        #         frappe.throw(
-        #             f"Total distributed value ({total_distribution}) does not match target value ({target_value})."
-        #         )
-        if self.target_priority == "Regular":
-            final_records = {}
-            final_spta_records = []
-            for item_group_data in self.distribution_table:
-                sales_person = item_group_data.get("sales_person")
-                item_group = item_group_data.get("item_group")
-                brand = item_group_data.get("brand")
-                quantity = item_group_data.get("quantity")
-                uom = item_group_data.get("uom")
-                designation = item_group_data.get("designation")
-                if sales_person not in final_records:
-                    final_records[sales_person] = {
-                        "sales_person": sales_person,
-                        "item_data": [],
-                        "lead_data": 0,
-                        "designation": designation,
-                        "from_date": self.from_date,
-                        "to_date": self.to_date,
-                        "target_priority": self.target_priority,
-                    }
-                final_records[sales_person]["item_data"].append(
-                    {
-                        "brand": brand,
-                        "item_group": item_group,
-                        "quantity": quantity,
-                        "uom": uom,
-                    }
-                )
-            final_records = list(final_records.values())
-            for lead_data in self.sales_person_lead_distribution:
-                sales_person = lead_data.get("sales_person")
-                for record in final_records:
-                    if record["sales_person"] == sales_person:
-                        record["lead_data"] = lead_data.get("target")
-                        record["designation"] = lead_data.get("designation")
-                        break
-                else:
-                    final_records.append(
-                        {
-                            "sales_person": sales_person,
-                            "item_data": [],
-                            "lead_data": lead_data.get("target"),
-                            "designation": lead_data.get("designation"),
-                        }
-                    )
-            for sales_persons in final_records:
-                spta_records = frappe.get_list(
-                    "Sales Person Target Allocation",
-                    filters={"sales_person": sales_persons.get("sales_person"), "type" : sales_persons.get("target_priority")},
-                    fields=["name" ,"from_date", "to_date", "sales_person"]
-                )
-                if len(spta_records) > 0:
-                    for data in spta_records:
-                        from_date = data.get("from_date")
-                        if datetime.datetime.strptime(self.from_date, "%Y-%m-%d").date() >= from_date:
-                            final_spta_records.append(data)
-                error_messages = []
-                for data in final_spta_records:
-                    if data.get('sales_person'):
-                        error_message = f"Sales Person {data.get('sales_person')} is already allocated a target from {data.get('from_date')} to {data.get('to_date')}"
-                        error_messages.append(error_message)
-                if error_messages:
-                    frappe.throw("<br>".join(error_messages))
 
 
     def on_submit(self):
@@ -243,10 +184,7 @@ class TargetDistribution(Document):
             to_date=self.to_date,
             include_sundays=self.include_sundays,
             consider_holiday_list=self.consider_holiday_list,
-            distribution_duration_days=self.distribution_duration_days,
-            distribution_frequency=self.distribution_frequency,
             priority=self.target_priority,
-            repeats=self.number_of_repeats,
             holiday_list=self.holiday_list,
         )
     
@@ -258,10 +196,7 @@ def create_sales_person_target_allocation(
     to_date,
     include_sundays,
     consider_holiday_list,
-    distribution_duration_days,
-    distribution_frequency,
     priority,
-    repeats,
     holiday_list,
 ):
     for records in final_dict:
@@ -277,17 +212,13 @@ def create_sales_person_target_allocation(
                 "state": state,
                 "sales_person": records["sales_person"],
                 "designation": records["designation"],
-                "designation": records["designation"],
                 "from_date": from_date,
                 "to_date": to_date,
                 "include_sundays": include_sundays,
                 "consider_holiday_list": consider_holiday_list,
                 "lead_target": records["lead_data"],
                 "status": status,
-                "distribution_frequency": distribution_frequency,
-                "total_distribution_days": distribution_duration_days,
                 "type": priority,
-                "number_of_repeats": repeats,
                 "holiday_list": holiday_list,
             },
         )

@@ -42,10 +42,14 @@ def get_columns():
             'width': 200
         },
     ]
-
 def get_data(filters):
-    from_date = getdate(filters.get('from_date', today()))
-    to_date = getdate(filters.get('to_date', today()))
+    today_date = today()
+    from_date = filters.get('from_date', today_date)
+    to_date = filters.get('to_date', today_date)
+
+    from_date = f"{from_date} 00:00:00"
+    to_date = f"{to_date} 23:59:59"
+
     sales_person = filters.get('sales_person')
     include_team = filters.get('team_details', False)
 
@@ -99,24 +103,25 @@ def get_data(filters):
             target_from_date = getdate(row.get('from_date'))
             target_to_date = getdate(row.get('to_date'))
 
-            overlap_start =  target_from_date
-            overlap_end = min(to_date, target_to_date)
+            overlap_start = target_from_date
+            overlap_end = min(getdate(to_date), target_to_date)
 
             if overlap_start <= overlap_end:
                 overlap_days = date_diff(overlap_end, overlap_start) + 1
                 total_target = row['daily_item_group_target'] * overlap_days
 
                 if not (row['included_sundays'] and row['consider_holiday_list']):
-                    holidays = get_employee_holidays(row['employee'], overlap_start, overlap_end,row['included_sundays'],row['consider_holiday_list'])
+                    holidays = get_employee_holidays(
+                        row['employee'], overlap_start, overlap_end,
+                        row['included_sundays'], row['consider_holiday_list']
+                    )
                     overlap_days -= len(holidays)
                     total_target = row['daily_item_group_target'] * max(overlap_days, 0)
-
             else:
                 total_target = 0
 
             row['daily_item_group_target_name'] = total_target
             adjusted_data.append(row)
-            print(adjusted_data)
             total_sales_order_count += row.get('sales_order_count', 0)
             total_daily_target += total_target
 
@@ -135,6 +140,7 @@ def get_data(filters):
         frappe.log_error(f"SQL Error: {e}", "Target Vs Achieved Report")
 
     return []
+
 
 def get_employee_holidays(employee, start_date, end_date, included_sundays, consider_holiday_list):
     holiday_list = frappe.db.get_value('Employee', employee, 'holiday_list')

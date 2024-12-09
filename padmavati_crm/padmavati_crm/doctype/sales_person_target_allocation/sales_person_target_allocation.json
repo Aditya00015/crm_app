@@ -21,12 +21,9 @@
   "include_sundays",
   "consider_holiday_list",
   "type",
-  "total_distribution_days",
   "column_break_gldj",
   "to_date",
   "holiday_list",
-  "distribution_frequency",
-  "number_of_repeats",
   "section_break_aafo",
   "item_target_table",
   "lead_target"
@@ -149,29 +146,14 @@
    "read_only": 1
   },
   {
-   "fieldname": "total_distribution_days",
-   "fieldtype": "Int",
-   "label": "Total Distribution Days"
-  },
-  {
-   "fieldname": "distribution_frequency",
-   "fieldtype": "Data",
-   "label": "Distribution Frequency "
-  },
-  {
    "fieldname": "type",
    "fieldtype": "Data",
    "label": "Type"
-  },
-  {
-   "fieldname": "number_of_repeats",
-   "fieldtype": "Data",
-   "label": "Number of repeats"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-10-04 17:05:12.365083",
+ "modified": "2024-12-09 12:30:55.751159",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Person Target Allocation",

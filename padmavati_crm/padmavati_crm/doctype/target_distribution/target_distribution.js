@@ -222,7 +222,6 @@ function fetch_sales_person_common(frm, method, detailsKey, tableName, childData
 		},
 		primary_action_label: "Set Sales Persons",
 		action(selections) {
-			console.log(selections);
 			let selected_sales_persons = selections.map(selection => selection);
 
 			frappe.call({
@@ -245,11 +244,11 @@ function fetch_sales_person_common(frm, method, detailsKey, tableName, childData
 									frm.add_child(tableName, {
 										designation: data.designation,
 										sales_person: data.name,
-										target: item.target || undefined,
+										target: item.per_day_target || undefined,
 										brand: item.brand || undefined,
 										item_group: item.item_group || undefined,
 										uom: item.uom || undefined,
-										quantity: item.quantity || undefined
+										quantity: item.quantity_per_day || undefined
 									});
 								});
 							});
@@ -283,7 +282,7 @@ frappe.ui.form.on("Target Distribution Table", {
 		frm.fields_dict['item_group'].grid.get_field('uom').get_query = function () {
 			return {
 				filters: [
-					["UOM", "name", "in", ["Nos", "Box"]],
+					["UOM", "name", "in", ["Box"]],
 				]
 			};
 		};
