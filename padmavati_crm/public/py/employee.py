@@ -1,175 +1,228 @@
 import frappe
 import calendar
 from datetime import datetime, timedelta
-from frappe.utils import get_year_ending , get_year_start
+from frappe.utils import get_year_ending, get_year_start
 from frappe.model.document import Document
 from erpnext.setup.doctype.employee.employee import Employee
+
 
 class CustomEmployee(Employee):
     def on_update(self):
         super().on_update()
-        
+
     @frappe.whitelist()
     def updateEmployeeTarget(self):
-        updateTarget(self.custom_target_allocation, self.name, self.custom_include_sundays, self.custom_consider_holidays, self.holiday_list, self.custom_item_group_to_be_allocated)
+        updateTarget(
+            self.custom_target_allocation,
+            self.name,
+            self.custom_include_sundays,
+            self.custom_consider_holidays,
+            self.holiday_list,
+            self.custom_item_group_to_be_allocated,
+        )
 
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
-        isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
+        isSalesOfficer = frappe.db.get_value(
+            "Designation", self.designation, "custom_is_salesperson"
+        )
         if isSalesOfficer:
-            self.custom_include_sundays = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "include_sundays")
-            self.custom_consider_holidays = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "consider_holidays")
+            self.custom_include_sundays = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "include_sundays",
+            )
+            self.custom_consider_holidays = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "consider_holidays",
+            )
         else:
             self.custom_include_sundays = 0
             self.custom_consider_holidays = 0
-        
-
 
     @frappe.whitelist()
     def salesPersonOrderTarget(self):
         final_result = {}
-        isSalesOfficer = frappe.db.get_value("Designation", self.designation, "custom_is_salesperson")
+        isSalesOfficer = frappe.db.get_value(
+            "Designation", self.designation, "custom_is_salesperson"
+        )
         if isSalesOfficer:
-            orderMargin = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "per_order_margin")
-            LeadTarget = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "per_day_lead_target")
-            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "per_day_lead_target")
-            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"designation" : self.designation, "enable" : 1}, "default_item_group")
+            orderMargin = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "per_order_margin",
+            )
+            LeadTarget = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "per_day_lead_target",
+            )
+            RevisitTarget = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "per_day_lead_target",
+            )
+            DefaultItemGroup = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": self.designation, "enable": 1},
+                "default_item_group",
+            )
             self.custom_item_group_to_be_allocated = DefaultItemGroup
             if not self.custom_per_order_margin:
                 self.custom_per_order_margin = orderMargin
             if len(self.custom_target_allocation) == 0:
-                for data in self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin):
-                    self.append("custom_target_allocation", {
-                        "from_date": data.get("from_date"),
-                        "to_date": data["to_date"],
-                        "total_working_days": data["total_working_days"],
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": data["per_day_order_target"],
-                    })
+                for data in self.calculateDateRange(
+                    LeadTarget, RevisitTarget, orderMargin
+                ):
+                    self.append(
+                        "custom_target_allocation",
+                        {
+                            "from_date": data.get("from_date"),
+                            "to_date": data["to_date"],
+                            "total_working_days": data["total_working_days"],
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": data["per_day_order_target"],
+                        },
+                    )
             else:
                 if not self.is_new():
                     Data = []
-                    for data in self.calculateDateRange(LeadTarget, RevisitTarget, orderMargin):
-                        Data.append({
-                            "from_date": datetime.strptime(data.get("from_date"), '%Y-%m-%d').date(),  
-                            "to_date": datetime.strptime(data["to_date"], '%Y-%m-%d').date(),  
-                            "total_working_days": data["total_working_days"], 
-                            "per_day_lead_target": data["per_day_lead_target"],  
-                            "per_day_re_visit_target": data["per_day_re_visit_target"], 
-                            "per_day_order_target": data["per_day_order_target"], 
-                            "type" : "Updated"
-                        })
+                    for data in self.calculateDateRange(
+                        LeadTarget, RevisitTarget, orderMargin
+                    ):
+                        Data.append(
+                            {
+                                "from_date": datetime.strptime(
+                                    data.get("from_date"), "%Y-%m-%d"
+                                ).date(),
+                                "to_date": datetime.strptime(
+                                    data["to_date"], "%Y-%m-%d"
+                                ).date(),
+                                "total_working_days": data["total_working_days"],
+                                "per_day_lead_target": data["per_day_lead_target"],
+                                "per_day_re_visit_target": data[
+                                    "per_day_re_visit_target"
+                                ],
+                                "per_day_order_target": data["per_day_order_target"],
+                                "type": "Updated",
+                            }
+                        )
                     for targetData in self.custom_target_allocation:
-                        Data.append({
-                            "from_date": datetime.strptime(targetData.get("from_date"), '%Y-%m-%d').date(),  
-                            "to_date": datetime.strptime(targetData.get("to_date"), '%Y-%m-%d').date(),  
-                            "total_working_days": targetData.get("total_working_days"), 
-                            "per_day_lead_target": targetData.get("per_day_lead_target"),  
-                            "per_day_re_visit_target": targetData.get("per_day_re_visit_target"), 
-                            "per_day_order_target": targetData.get("per_day_order_target"), 
-                        })
+                        Data.append(
+                            {
+                                "from_date": datetime.strptime(
+                                    targetData.get("from_date"), "%Y-%m-%d"
+                                ).date(),
+                                "to_date": datetime.strptime(
+                                    targetData.get("to_date"), "%Y-%m-%d"
+                                ).date(),
+                                "total_working_days": targetData.get(
+                                    "total_working_days"
+                                ),
+                                "per_day_lead_target": targetData.get(
+                                    "per_day_lead_target"
+                                ),
+                                "per_day_re_visit_target": targetData.get(
+                                    "per_day_re_visit_target"
+                                ),
+                                "per_day_order_target": targetData.get(
+                                    "per_day_order_target"
+                                ),
+                            }
+                        )
                     cleaned_data = []
                     for i, current_item in enumerate(Data):
                         match_found = False
                         for j, comparison_item in enumerate(Data):
-                            if i != j and current_item['from_date'] == comparison_item['from_date'] and current_item['to_date'] == comparison_item['to_date']:
-                                if 'type' not in current_item:
+                            if (
+                                i != j
+                                and current_item["from_date"]
+                                == comparison_item["from_date"]
+                                and current_item["to_date"]
+                                == comparison_item["to_date"]
+                            ):
+                                if "type" not in current_item:
                                     match_found = True
                                     break
                         if not match_found:
-                            cleaned_data.append(current_item)                   
+                            cleaned_data.append(current_item)
                     for i, item in enumerate(cleaned_data):
                         for j, compare_item in enumerate(cleaned_data):
                             if i == j:
                                 continue
-                            if compare_item['from_date'] <= item['from_date'] <= compare_item['to_date']:
-                                compare_item['to_date'] = item['from_date'] - timedelta(days=1)
-                                compare_item['total_working_days'] = compare_item['total_working_days'] - item['total_working_days']
+                            if (
+                                compare_item["from_date"]
+                                <= item["from_date"]
+                                <= compare_item["to_date"]
+                            ):
+                                compare_item["to_date"] = item["from_date"] - timedelta(
+                                    days=1
+                                )
+                                compare_item["total_working_days"] = compare_item[
+                                    "total_working_days"
+                                ]
                     # Empty the child table
                     self.custom_target_allocation = []
                     for data in cleaned_data:
                         self.append("custom_target_allocation", data)
         else:
-            pass 
+            pass
         return final_result
-    
-    
+
     def calculateDateRange(self, LeadTarget, RevisitTarget, orderMargin):
         current_year = datetime.now().strftime("%Y")
-        current_year_end_date = get_year_ending(current_year)  
-        start_date = datetime.now().date() if not self.is_new() else datetime.strptime(self.date_of_joining, "%Y-%m-%d").date()
+        current_year_end_date = get_year_ending(current_year)
+        start_date = (
+            datetime.now().date()
+            if not self.is_new()
+            else datetime.strptime(self.date_of_joining, "%Y-%m-%d").date()
+        )
         result = []
         if not self.custom_include_sundays and not self.custom_consider_holidays:
             while start_date <= current_year_end_date:
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
-                end_of_month = datetime(start_date.year, start_date.month, last_day).date() 
+                end_of_month = datetime(
+                    start_date.year, start_date.month, last_day
+                ).date()
                 to_date = min(end_of_month, current_year_end_date)
-                working_days = sum(1 for day in range((to_date - start_date.replace(day=1)).days + 1)
-                                if (start_date + timedelta(days=day)).weekday() != 6)
+                working_days = sum(
+                    1
+                    for day in range((to_date - start_date.replace(day=1)).days + 1)
+                    if (start_date + timedelta(days=day)).weekday() != 6
+                )
                 if not self.is_new():
-                    result.append({
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
-                else:  
-                    self.append("custom_target_allocation", {
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
+                    result.append(
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": (working_days - 1),
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                            ),
+                        }
+                    )
+                else:
+                    self.append(
+                        "custom_target_allocation",
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": (working_days - 1),
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                            ),
+                        },
+                    )
                 start_date = to_date + timedelta(days=1)
         elif self.custom_consider_holidays and self.custom_include_sundays:
             Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
-            print(Employee_holiday_list)
             holiday_dates = set()
-            sunday_dates = set()
-            for data in Employee_holiday_list.get("holidays"):
-                holiday_date = (data.get("holiday_date"))
-                if data.get("weekly_off"):
-                    sunday_dates.add(holiday_date)
-                else:
-                    holiday_dates.add(holiday_date)
-            while start_date <= current_year_end_date:
-                _, last_day = calendar.monthrange(start_date.year, start_date.month)
-                end_of_month = datetime(start_date.year, start_date.month, last_day).date()
-                to_date = min(end_of_month, current_year_end_date)
-                working_days = sum(
-                    1 for day in range((to_date - start_date.replace(day=1)).days + 1)
-                    if (
-                        (current_date := start_date + timedelta(days=day)).weekday() == 6 or
-                        current_date not in holiday_dates
-                    )
-                )
-                if not self.is_new():
-                    result.append({
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
-                else:
-                    self.append("custom_target_allocation", {
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
-                start_date = to_date + timedelta(days=1)
-        elif self.custom_consider_holidays and not self.custom_include_sundays:
-            Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
-            holiday_dates = set() 
             sunday_dates = set()
             for data in Employee_holiday_list.get("holidays"):
                 holiday_date = data.get("holiday_date")
@@ -179,66 +232,145 @@ class CustomEmployee(Employee):
                     holiday_dates.add(holiday_date)
             while start_date <= current_year_end_date:
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
-                end_of_month = datetime(start_date.year, start_date.month, last_day).date()
+                end_of_month = datetime(
+                    start_date.year, start_date.month, last_day
+                ).date()
                 to_date = min(end_of_month, current_year_end_date)
                 working_days = sum(
-                    1 for day in range((to_date - start_date.replace(day=1)).days + 1)
+                    1
+                    for day in range((to_date - start_date.replace(day=1)).days + 1)
                     if (
-                        (current_date := start_date + timedelta(days=day)).weekday() != 6 and
-                        current_date not in holiday_dates
+                        (current_date := start_date + timedelta(days=day)).weekday()
+                        == 6
+                        or current_date not in holiday_dates
                     )
                 )
                 if not self.is_new():
-                    result.append({
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
+                    result.append(
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": working_days,
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days)) / orderMargin
+                            ),
+                        }
+                    )
                 else:
-                    self.append("custom_target_allocation", {
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": working_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (working_days)) / orderMargin)
-                    })
+                    self.append(
+                        "custom_target_allocation",
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": working_days,
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days)) / orderMargin
+                            ),
+                        },
+                    )
+                start_date = to_date + timedelta(days=1)
+        elif self.custom_consider_holidays and not self.custom_include_sundays:
+            Employee_holiday_list = frappe.get_doc("Holiday List", self.holiday_list)
+            holiday_dates = set()
+            sunday_dates = set()
+            for data in Employee_holiday_list.get("holidays"):
+                holiday_date = data.get("holiday_date")
+                if data.get("weekly_off"):
+                    sunday_dates.add(holiday_date)
+                else:
+                    holiday_dates.add(holiday_date)
+            while start_date <= current_year_end_date:
+                _, last_day = calendar.monthrange(start_date.year, start_date.month)
+                end_of_month = datetime(
+                    start_date.year, start_date.month, last_day
+                ).date()
+                to_date = min(end_of_month, current_year_end_date)
+                working_days = sum(
+                    1
+                    for day in range((to_date - start_date.replace(day=1)).days + 1)
+                    if (
+                        (current_date := start_date + timedelta(days=day)).weekday()
+                        != 6
+                        and current_date not in holiday_dates
+                    )
+                )
+                if not self.is_new():
+                    result.append(
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": (working_days - 1),
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                            ),
+                        }
+                    )
+                else:
+                    self.append(
+                        "custom_target_allocation",
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": (working_days - 1),
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                            ),
+                        },
+                    )
                 start_date = to_date + timedelta(days=1)
         else:
             while start_date <= current_year_end_date:
                 _, last_day = calendar.monthrange(start_date.year, start_date.month)
-                end_of_month = datetime(start_date.year, start_date.month, last_day).date()
+                end_of_month = datetime(
+                    start_date.year, start_date.month, last_day
+                ).date()
                 to_date = min(end_of_month, current_year_end_date)
                 total_days = (to_date - start_date.replace(day=1)).days + 1
                 if not self.is_new():
-                    result.append({
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": total_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round(self.ctc / 12) / (total_days) / orderMargin)
-                    })
+                    result.append(
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": total_days,
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round(self.ctc / 12) / (total_days) / orderMargin
+                            ),
+                        }
+                    )
                 else:
-                    self.append("custom_target_allocation", {
-                        "from_date": start_date.strftime("%Y-%m-%d"),
-                        "to_date": to_date.strftime("%Y-%m-%d"),
-                        "total_working_days": total_days,
-                        "per_day_lead_target": LeadTarget,
-                        "per_day_re_visit_target": RevisitTarget,
-                        "per_day_order_target": round(round((self.ctc / 12) / (total_days)) / orderMargin)
-                    })
+                    self.append(
+                        "custom_target_allocation",
+                        {
+                            "from_date": start_date.strftime("%Y-%m-%d"),
+                            "to_date": to_date.strftime("%Y-%m-%d"),
+                            "total_working_days": total_days,
+                            "per_day_lead_target": LeadTarget,
+                            "per_day_re_visit_target": RevisitTarget,
+                            "per_day_order_target": round(
+                                round((self.ctc / 12) / (total_days)) / orderMargin
+                            ),
+                        },
+                    )
                 start_date = to_date + timedelta(days=1)
         return result
 
 
 # Scheduler for Employee Update
-'''
+"""
 This updates the Employee Target Allocation table at the end of the year for Active Employees
-'''
+"""
+
+
 @frappe.whitelist()
 def update_employee_target():
     todays_date = datetime.now().date()
@@ -249,13 +381,33 @@ def update_employee_target():
     current_year_end_date = get_year_ending(current_year)
 
     if todays_date == current_year_end_date:
-        employee_records = frappe.db.get_list("Employee", filters={"status": "Active"}, fields=["*"])
+        employee_records = frappe.db.get_list(
+            "Employee", filters={"status": "Active"}, fields=["*"]
+        )
         for data in employee_records:
-            isSalesPersonDesignation = frappe.db.get_value("Designation", data.designation, "custom_is_salesperson")
-            orderMargin = frappe.db.get_value("Designation Wise Target", {"designation": data.designation, "enable" : 1}, "per_order_margin")
-            LeadTarget = frappe.db.get_value("Designation Wise Target", {"designation": data.designation, "enable" : 1}, "per_day_lead_target")
-            RevisitTarget = frappe.db.get_value("Designation Wise Target", {"designation": data.designation, "enable" : 1}, "per_day_lead_target")
-            DefaultItemGroup = frappe.db.get_value("Designation Wise Target", {"designation": data.designation, "enable" : 1}, "default_item_group")
+            isSalesPersonDesignation = frappe.db.get_value(
+                "Designation", data.designation, "custom_is_salesperson"
+            )
+            orderMargin = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": data.designation, "enable": 1},
+                "per_order_margin",
+            )
+            LeadTarget = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": data.designation, "enable": 1},
+                "per_day_lead_target",
+            )
+            RevisitTarget = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": data.designation, "enable": 1},
+                "per_day_lead_target",
+            )
+            DefaultItemGroup = frappe.db.get_value(
+                "Designation Wise Target",
+                {"designation": data.designation, "enable": 1},
+                "default_item_group",
+            )
 
             if isSalesPersonDesignation:
                 employee_doc = frappe.get_doc("Employee", data.name)
@@ -271,18 +423,24 @@ def update_employee_target():
                     DefaultItemGroup=DefaultItemGroup,
                     orderMargin=orderMargin,
                     includeSundays=includeSundays,
-                    ctc=ctc
+                    ctc=ctc,
                 )
 
                 frappe.enqueue(
                     add_custom_target_allocation,
                     employee_doc=employee_doc,
-                    next_year_targets=next_year_targets
+                    next_year_targets=next_year_targets,
                 )
 
-                sales_person_filter = frappe.db.get_list("Sales Person", filters={"employee": employee_doc.get("name")}, fields=["*"])
+                sales_person_filter = frappe.db.get_list(
+                    "Sales Person",
+                    filters={"employee": employee_doc.get("name")},
+                    fields=["*"],
+                )
                 if sales_person_filter:
-                    sales_person_doc = frappe.get_doc("Sales Person", sales_person_filter[0].get("name"))
+                    sales_person_doc = frappe.get_doc(
+                        "Sales Person", sales_person_filter[0].get("name")
+                    )
 
                     frappe.enqueue(
                         add_sales_person_targets,
@@ -290,8 +448,9 @@ def update_employee_target():
                         next_year_targets=next_year_targets,
                         includeSundays=includeSundays,
                         considerHoliday=considerHoliday,
-                        holiday_list=holiday_list
+                        holiday_list=holiday_list,
                     )
+
 
 def add_custom_target_allocation(employee_doc, next_year_targets):
     for data in next_year_targets:
@@ -299,83 +458,118 @@ def add_custom_target_allocation(employee_doc, next_year_targets):
     employee_doc.save()
     frappe.db.commit()
 
-def add_sales_person_targets(sales_person_doc, next_year_targets, includeSundays, considerHoliday, holiday_list):
+
+def add_sales_person_targets(
+    sales_person_doc, next_year_targets, includeSundays, considerHoliday, holiday_list
+):
     for data in next_year_targets:
         if data.get("per_day_lead_target"):
-            sales_person_doc.append("custom_lead", {
-                "date": data.get("from_date"),
-                "to": data.get("to_date"),
-                "target": data.get("per_day_lead_target"),
-                "including_sundays": includeSundays,
-                "consider_holiday_list": considerHoliday,
-                "holiday_list": holiday_list
-            })
+            sales_person_doc.append(
+                "custom_lead",
+                {
+                    "date": data.get("from_date"),
+                    "to": data.get("to_date"),
+                    "target": data.get("per_day_lead_target"),
+                    "including_sundays": includeSundays,
+                    "consider_holiday_list": considerHoliday,
+                    "holiday_list": holiday_list,
+                },
+            )
         if data.get("per_day_re_visit_target"):
-            sales_person_doc.append("custom_daily_visit_details", {
-                "from": data.get("from_date"),
-                "to": data.get("to_date"),
-                "target": data.get("per_day_re_visit_target"),
-                "including_sundays": includeSundays,
-                "consider_holiday_list": considerHoliday,
-                "holiday_list": holiday_list
-            })
+            sales_person_doc.append(
+                "custom_daily_visit_details",
+                {
+                    "from": data.get("from_date"),
+                    "to": data.get("to_date"),
+                    "target": data.get("per_day_re_visit_target"),
+                    "including_sundays": includeSundays,
+                    "consider_holiday_list": considerHoliday,
+                    "holiday_list": holiday_list,
+                },
+            )
         if data.get("per_day_order_target"):
-            sales_person_doc.append("custom_daily_item_group_details", {
-                "item_group": data.get("item_group"),
-                "uom": "Box",
-                "date": data.get("from_date"),
-                "to_date": data.get("to_date"),
-                "included_sundays": includeSundays,
-                "consider_holiday_list": considerHoliday,
-                "holiday_list": holiday_list,
-                "target": data.get("per_day_order_target"),
-            })
+            sales_person_doc.append(
+                "custom_daily_item_group_details",
+                {
+                    "item_group": data.get("item_group"),
+                    "uom": "Box",
+                    "date": data.get("from_date"),
+                    "to_date": data.get("to_date"),
+                    "included_sundays": includeSundays,
+                    "consider_holiday_list": considerHoliday,
+                    "holiday_list": holiday_list,
+                    "target": data.get("per_day_order_target"),
+                },
+            )
     sales_person_doc.save()
     frappe.db.commit()
-             
 
-def calculateNextYearDateRange(startDate, endDate, LeadTarget, RevisitTarget, DefaultItemGroup, orderMargin, includeSundays, ctc):
+
+def calculateNextYearDateRange(
+    startDate,
+    endDate,
+    LeadTarget,
+    RevisitTarget,
+    DefaultItemGroup,
+    orderMargin,
+    includeSundays,
+    ctc,
+):
     result = []
     if not includeSundays:
         while startDate <= endDate:
             _, last_day = calendar.monthrange(startDate.year, startDate.month)
-            end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
+            end_of_month = datetime(startDate.year, startDate.month, last_day).date()
             to_date = min(end_of_month, endDate)
-            working_days = sum(1 for day in range((to_date - startDate.replace(day=1)).days + 1)
-                            if (startDate + timedelta(days=day)).weekday() != 6)
-            result.append({
-                "from_date": startDate.strftime("%Y-%m-%d"),
-                "to_date": to_date.strftime("%Y-%m-%d"),
-                "total_working_days": working_days,
-                "per_day_lead_target": LeadTarget,
-                "per_day_re_visit_target": RevisitTarget,
-                "per_day_order_target": round(round((ctc / 12) / working_days) / orderMargin),
-                "item_group" : DefaultItemGroup
-            })  
+            working_days = sum(
+                1
+                for day in range((to_date - startDate.replace(day=1)).days + 1)
+                if (startDate + timedelta(days=day)).weekday() != 6
+            )
+            result.append(
+                {
+                    "from_date": startDate.strftime("%Y-%m-%d"),
+                    "to_date": to_date.strftime("%Y-%m-%d"),
+                    "total_working_days": working_days,
+                    "per_day_lead_target": LeadTarget,
+                    "per_day_re_visit_target": RevisitTarget,
+                    "per_day_order_target": round(
+                        round((ctc / 12) / working_days) / orderMargin
+                    ),
+                    "item_group": DefaultItemGroup,
+                }
+            )
             startDate = to_date + timedelta(days=1)
     else:
         while startDate <= endDate:
-                _, last_day = calendar.monthrange(startDate.year, startDate.month)
-                end_of_month = datetime(startDate.year, startDate.month, last_day).date() 
-                to_date = min(end_of_month, endDate)
-                total_days = (to_date - startDate.replace(day=1)).days + 1 
-                result.append({
+            _, last_day = calendar.monthrange(startDate.year, startDate.month)
+            end_of_month = datetime(startDate.year, startDate.month, last_day).date()
+            to_date = min(end_of_month, endDate)
+            total_days = (to_date - startDate.replace(day=1)).days + 1
+            result.append(
+                {
                     "from_date": startDate.strftime("%Y-%m-%d"),
                     "to_date": to_date.strftime("%Y-%m-%d"),
                     "total_working_days": total_days,
                     "per_day_lead_target": LeadTarget,
                     "per_day_re_visit_target": RevisitTarget,
-                    "per_day_order_target": round(round((ctc / 12) / total_days) / orderMargin),
-                    "item_group" : DefaultItemGroup
-                })  
-                startDate = to_date + timedelta(days=1)   
-    return result   
-
+                    "per_day_order_target": round(
+                        round((ctc / 12) / total_days) / orderMargin
+                    ),
+                    "item_group": DefaultItemGroup,
+                }
+            )
+            startDate = to_date + timedelta(days=1)
+    return result
 
 
 # Updating Employee will also update Sales Person target
-def updateTarget(targetSummary, employeeId, includeSundays, considerHolidays, HolidayList, itemGroup):
-    salesPersonname = frappe.db.get_value("Sales Person", {"employee" : employeeId}, "name")
+def updateTarget(
+    targetSummary, employeeId, includeSundays, considerHolidays, HolidayList, itemGroup
+):
+    salesPersonname = frappe.db.get_value(
+        "Sales Person", {"employee": employeeId}, "name"
+    )
     if salesPersonname:
         salesPersonDoc = frappe.get_doc("Sales Person", salesPersonname)
         if salesPersonDoc:
@@ -384,81 +578,116 @@ def updateTarget(targetSummary, employeeId, includeSundays, considerHolidays, Ho
             salesPersonDoc.custom_daily_item_group_details = []
             for data in targetSummary:
                 if data.get("per_day_lead_target"):
-                    salesPersonDoc.append("custom_lead", {
-                        "date" : data.get("from_date"),
-                        "to" : data.get("to_date"),
-                        "target" : data.get("per_day_lead_target"),
-                        "target_type" : "Updated CTC Based",
-                        "including_sundays" : includeSundays,
-                        "consider_holiday_list" : considerHolidays,
-                        "holiday_list" : HolidayList
-                    })
+                    salesPersonDoc.append(
+                        "custom_lead",
+                        {
+                            "date": data.get("from_date"),
+                            "to": data.get("to_date"),
+                            "target": data.get("per_day_lead_target"),
+                            "target_type": "Updated CTC Based",
+                            "including_sundays": includeSundays,
+                            "consider_holiday_list": considerHolidays,
+                            "holiday_list": HolidayList,
+                        },
+                    )
                 if data.get("per_day_re_visit_target"):
-                    salesPersonDoc.append("custom_daily_visit_details", {
-                        "from" : data.get("from_date"),
-                        "to" : data.get("to_date"),
-                        "target" : data.get("per_day_re_visit_target"),
-                        "target_type" : "Updated CTC Based",
-                        "including_sundays" : includeSundays,
-                        "consider_holiday_list" : considerHolidays,
-                        "holiday_list" : HolidayList
-                    })
+                    salesPersonDoc.append(
+                        "custom_daily_visit_details",
+                        {
+                            "from": data.get("from_date"),
+                            "to": data.get("to_date"),
+                            "target": data.get("per_day_re_visit_target"),
+                            "target_type": "Updated CTC Based",
+                            "including_sundays": includeSundays,
+                            "consider_holiday_list": considerHolidays,
+                            "holiday_list": HolidayList,
+                        },
+                    )
                 if data.get("per_day_order_target"):
-                    salesPersonDoc.append("custom_daily_item_group_details", {
-                        "item_group" : itemGroup,
-                        "uom" : "Box",
-                        "date" : data.get("from_date"),
-                        "to_date" : data.get("to_date"),
-                        "included_sundays" : includeSundays,
-                        "consider_holiday_list" : considerHolidays,
-                        "holiday_list" : HolidayList,
-                        "target" : data.get("per_day_order_target"),
-                        "target_type" : "Updated CTC Based",
-                    })
+                    salesPersonDoc.append(
+                        "custom_daily_item_group_details",
+                        {
+                            "item_group": itemGroup,
+                            "uom": "Box",
+                            "date": data.get("from_date"),
+                            "to_date": data.get("to_date"),
+                            "included_sundays": includeSundays,
+                            "consider_holiday_list": considerHolidays,
+                            "holiday_list": HolidayList,
+                            "target": data.get("per_day_order_target"),
+                            "target_type": "Updated CTC Based",
+                        },
+                    )
             salesPersonDoc.save()
             frappe.db.commit()
+
 
 @frappe.whitelist()
 def employee_details(employee_name):
     employee_record = frappe.get_doc("Employee", employee_name)
-    sales_person = frappe.get_list("Sales Person", filters={"employee" : employee_name}, fields=["name"])
+    sales_person = frappe.get_list(
+        "Sales Person", filters={"employee": employee_name}, fields=["name"]
+    )
     sales_person_doc = frappe.get_doc("Sales Person", sales_person[0].get("name"))
     if employee_record.get("custom_target_allocation"):
         for data in employee_record.get("custom_target_allocation"):
             if data.get("per_day_lead_target"):
                 sales_person_doc.set("custom_lead", [])
-                sales_person_doc.append("custom_lead", {
-                    "date" : data.get("from_date"),
-                    "to" : data.get("to_date"),
-                    "target" : data.get("per_day_lead_target"),
-                    "target_type" : "CTC Based",
-                    "including_sundays" : employee_record.get("custom_include_sundays"),
-                    "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
-                    "holiday_list" : employee_record.get("holiday_list")
-                })
+                sales_person_doc.append(
+                    "custom_lead",
+                    {
+                        "date": data.get("from_date"),
+                        "to": data.get("to_date"),
+                        "target": data.get("per_day_lead_target"),
+                        "target_type": "CTC Based",
+                        "including_sundays": employee_record.get(
+                            "custom_include_sundays"
+                        ),
+                        "consider_holiday_list": employee_record.get(
+                            "custom_consider_holidays"
+                        ),
+                        "holiday_list": employee_record.get("holiday_list"),
+                    },
+                )
             if data.get("per_day_re_visit_target"):
                 sales_person_doc.set("custom_daily_visit_details", [])
-                sales_person_doc.append("custom_daily_visit_details", {
-                    "from" : data.get("from_date"),
-                    "to" : data.get("to_date"),
-                    "target" : data.get("per_day_re_visit_target"),
-                    "target_type" : "CTC Based",
-                    "including_sundays" : employee_record.get("custom_include_sundays"),
-                    "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
-                    "holiday_list" : employee_record.get("holiday_list")
-                })
+                sales_person_doc.append(
+                    "custom_daily_visit_details",
+                    {
+                        "from": data.get("from_date"),
+                        "to": data.get("to_date"),
+                        "target": data.get("per_day_re_visit_target"),
+                        "target_type": "CTC Based",
+                        "including_sundays": employee_record.get(
+                            "custom_include_sundays"
+                        ),
+                        "consider_holiday_list": employee_record.get(
+                            "custom_consider_holidays"
+                        ),
+                        "holiday_list": employee_record.get("holiday_list"),
+                    },
+                )
             if data.get("per_day_order_target"):
                 sales_person_doc.set("custom_daily_item_group_details", [])
-                sales_person_doc.append("custom_daily_item_group_details", {
-                    "item_group" : employee_record.get("custom_item_group_to_be_allocated"),
-                    "uom" : "Box",
-                    "date" : data.get("from_date"),
-                    "to_date" : data.get("to_date"),
-                    "included_sundays" : employee_record.get("custom_include_sundays"),
-                    "consider_holiday_list" : employee_record.get("custom_consider_holidays"),
-                    "holiday_list" : employee_record.get("holiday_list"),
-                    "target" : data.get("per_day_order_target"),
-                    "target_type" : "CTC Based",
-                })
+                sales_person_doc.append(
+                    "custom_daily_item_group_details",
+                    {
+                        "item_group": employee_record.get(
+                            "custom_item_group_to_be_allocated"
+                        ),
+                        "uom": "Box",
+                        "date": data.get("from_date"),
+                        "to_date": data.get("to_date"),
+                        "included_sundays": employee_record.get(
+                            "custom_include_sundays"
+                        ),
+                        "consider_holiday_list": employee_record.get(
+                            "custom_consider_holidays"
+                        ),
+                        "holiday_list": employee_record.get("holiday_list"),
+                        "target": data.get("per_day_order_target"),
+                        "target_type": "CTC Based",
+                    },
+                )
     sales_person_doc.save()
     frappe.db.commit()

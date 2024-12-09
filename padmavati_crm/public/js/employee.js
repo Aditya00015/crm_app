@@ -23,6 +23,9 @@ frappe.ui.form.on("Employee", {
         }
       });
     });
+    frm.fields_dict.date_of_joining.datepicker.update({
+			minDate: new Date(frappe.datetime.get_today()),
+		});
     // Adding Custom Button
     if (!frm.is_new()) {
       frm.add_custom_button(__('Assign Target'), function () {
