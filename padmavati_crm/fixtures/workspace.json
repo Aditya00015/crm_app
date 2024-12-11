@@ -1,7 +1,7 @@
 [
  {
   "charts": [],
-  "content": "[{\"id\":\"cRTvjImGnZ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Target</span>\",\"col\":12}},{\"id\":\"HFuXM3bp7i\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today`s Lead Target\",\"col\":4}},{\"id\":\"nrqN3sc9iG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Todays Item Group Order Target\",\"col\":4}},{\"id\":\"xKm2R2hWSc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Todays Visit Target\",\"col\":4}},{\"id\":\"zm7jPEw57f\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Lead Target\",\"col\":4}},{\"id\":\"qkfBXz5LD0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Visit Target\",\"col\":4}},{\"id\":\"5fJlTtguSs\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Item Group Order Target\",\"col\":4}},{\"id\":\"KSZK2ZtF2k\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"bIuzny60YI\",\"type\":\"card\",\"data\":{\"card_name\":\"Lead Reports\",\"col\":4}},{\"id\":\"3Gnuz0iZSO\",\"type\":\"card\",\"data\":{\"card_name\":\"Order Reports\",\"col\":4}},{\"id\":\"RxtiDXIaKh\",\"type\":\"card\",\"data\":{\"card_name\":\"Revisit Reports\",\"col\":4}},{\"id\":\"spaNdKTVoj\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}},{\"id\":\"VaZJlWI7bS\",\"type\":\"card\",\"data\":{\"card_name\":\"Salary Calculation\",\"col\":4}}]",
+  "content": "[{\"id\":\"cRTvjImGnZ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Target</span>\",\"col\":12}},{\"id\":\"HFuXM3bp7i\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Today`s Lead Target\",\"col\":4}},{\"id\":\"nrqN3sc9iG\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Todays Item Group Order Target\",\"col\":4}},{\"id\":\"xKm2R2hWSc\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Todays Visit Target\",\"col\":4}},{\"id\":\"zm7jPEw57f\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Lead Target\",\"col\":4}},{\"id\":\"qkfBXz5LD0\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Visit Target\",\"col\":4}},{\"id\":\"5fJlTtguSs\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Week`s Item Group Order Target\",\"col\":4}},{\"id\":\"KSZK2ZtF2k\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"bIuzny60YI\",\"type\":\"card\",\"data\":{\"card_name\":\"Lead Reports\",\"col\":4}},{\"id\":\"3Gnuz0iZSO\",\"type\":\"card\",\"data\":{\"card_name\":\"Order Reports\",\"col\":4}},{\"id\":\"RxtiDXIaKh\",\"type\":\"card\",\"data\":{\"card_name\":\"Revisit Reports\",\"col\":4}},{\"id\":\"spaNdKTVoj\",\"type\":\"card\",\"data\":{\"card_name\":\"Setup\",\"col\":4}},{\"id\":\"VaZJlWI7bS\",\"type\":\"card\",\"data\":{\"card_name\":\"Salary Calculation\",\"col\":4}},{\"id\":\"q8jOp2eAy_\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Target Dashboard\",\"col\":3}}]",
   "custom_blocks": [],
   "docstatus": 0,
   "doctype": "Workspace",
@@ -409,7 +409,7 @@
     "type": "Link"
    }
   ],
-  "modified": "2024-12-06 18:01:49.929190",
+  "modified": "2024-12-11 12:08:14.020660",
   "module": null,
   "name": "Target",
   "number_cards": [
@@ -462,7 +462,24 @@
   "restrict_to_domain": null,
   "roles": [],
   "sequence_id": 42.0,
-  "shortcuts": [],
+  "shortcuts": [
+   {
+    "color": "Grey",
+    "doc_view": "List",
+    "format": null,
+    "icon": null,
+    "kanban_board": null,
+    "label": "Sales Target Dashboard",
+    "link_to": null,
+    "parent": "Target",
+    "parentfield": "shortcuts",
+    "parenttype": "Workspace",
+    "restrict_to_domain": null,
+    "stats_filter": null,
+    "type": "URL",
+    "url": "/panel/salesTarget"
+   }
+  ],
   "title": "Target"
  }
 ]
