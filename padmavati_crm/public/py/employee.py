@@ -197,11 +197,11 @@ class CustomEmployee(Employee):
                         {
                             "from_date": start_date.strftime("%Y-%m-%d"),
                             "to_date": to_date.strftime("%Y-%m-%d"),
-                            "total_working_days": (working_days - 1),
+                            "total_working_days": (working_days),
                             "per_day_lead_target": LeadTarget,
                             "per_day_re_visit_target": RevisitTarget,
                             "per_day_order_target": round(
-                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                                round((self.ctc / 12) / (working_days)) / orderMargin
                             ),
                         }
                     )
@@ -211,11 +211,11 @@ class CustomEmployee(Employee):
                         {
                             "from_date": start_date.strftime("%Y-%m-%d"),
                             "to_date": to_date.strftime("%Y-%m-%d"),
-                            "total_working_days": (working_days - 1),
+                            "total_working_days": (working_days),
                             "per_day_lead_target": LeadTarget,
                             "per_day_re_visit_target": RevisitTarget,
                             "per_day_order_target": round(
-                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                                round((self.ctc / 12) / (working_days)) / orderMargin
                             ),
                         },
                     )
@@ -303,11 +303,11 @@ class CustomEmployee(Employee):
                         {
                             "from_date": start_date.strftime("%Y-%m-%d"),
                             "to_date": to_date.strftime("%Y-%m-%d"),
-                            "total_working_days": (working_days - 1),
+                            "total_working_days": (working_days),
                             "per_day_lead_target": LeadTarget,
                             "per_day_re_visit_target": RevisitTarget,
                             "per_day_order_target": round(
-                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                                round((self.ctc / 12) / (working_days)) / orderMargin
                             ),
                         }
                     )
@@ -317,11 +317,11 @@ class CustomEmployee(Employee):
                         {
                             "from_date": start_date.strftime("%Y-%m-%d"),
                             "to_date": to_date.strftime("%Y-%m-%d"),
-                            "total_working_days": (working_days - 1),
+                            "total_working_days": (working_days),
                             "per_day_lead_target": LeadTarget,
                             "per_day_re_visit_target": RevisitTarget,
                             "per_day_order_target": round(
-                                round((self.ctc / 12) / (working_days - 1)) / orderMargin
+                                round((self.ctc / 12) / (working_days)) / orderMargin
                             ),
                         },
                     )

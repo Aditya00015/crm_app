@@ -229,7 +229,6 @@ def boxCount(salesPersonName, date, itemGroup):
         sales_order_record = frappe.get_doc("Sales Order", orderData["name"])
         if sales_order_record:
             for orderItem in sales_order_record.get("items"):
-                print(itemGroup)
                 if itemGroup in getParentGroups(orderItem.get("item_group")):
                     quantity += orderItem.get("qty", 0)
     return quantity
