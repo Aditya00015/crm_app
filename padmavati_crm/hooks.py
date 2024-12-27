@@ -55,6 +55,8 @@ doctype_js = {
     "Sales Person": "public/js/sales_person.js",
     "Customer": "public/js/customer.js",
     "Employee": "public/js/employee.js",
+        "Sales Invoice": "public/js/sales_invoice.js",
+
 }
 doctype_list_js = {"Employee" : "public/js/employeeList.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -176,7 +178,13 @@ scheduler_events = {
         "55 23 * * *" : [
             "padmavati_crm.public.py.employee.update_employee_target"
         ]
-    }
+    },
+    "update_credit_limit_enque" :{
+        "55 23 * * *" : [
+            "padmavati_crm.public.py.employee.update_credit_limit_valid_till"
+        ]
+    },
+    
 }
 
 # Testing

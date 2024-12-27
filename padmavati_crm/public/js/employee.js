@@ -26,17 +26,37 @@ frappe.ui.form.on("Employee", {
     frm.fields_dict.date_of_joining.datepicker.update({
 			minDate: new Date(frappe.datetime.get_today()),
 		});
-    // Adding Custom Button
     if (!frm.is_new()) {
       frm.add_custom_button(__('Assign Target'), function () {
-        frappe.confirm('Are you sure you want to proceed?',
-          () => {
-            frm.call("updateEmployeeTarget")
-          }, () => {
-            frappe.show_alert('You didn`t allocate the target', 5);
-          })
+          frappe.confirm(
+              'Are you sure you want to proceed?',
+              () => {
+                  frm.call("updateEmployeeTarget");
+              },
+              () => {
+                  frappe.show_alert('You didn\'t allocate the target', 5);
+              }
+          );
       }, __("Utilities"));
-    }
+  
+      frm.add_custom_button(__('Assign Credit Limit'), function () {
+        frappe.call({
+          method: "padmavati_crm.public.py.employee.create_credit_limit",
+          args:{
+            employee: frm.doc.name,
+            credit_limit: frm.doc.ctc
+          },
+          callback: function (response) {
+            if (response.message) {
+              frappe.msgprint(__('Credit limit assigned successfully!'));
+            }
+          },
+        });
+      }, __("Utilities"));
+  
+      
+  }
+  
   },
 
 });

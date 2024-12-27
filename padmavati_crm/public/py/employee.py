@@ -4,7 +4,8 @@ from datetime import datetime, timedelta
 from frappe.utils import get_year_ending, get_year_start
 from frappe.model.document import Document
 from erpnext.setup.doctype.employee.employee import Employee
-
+import frappe.utils
+from time import gmtime, strftime
 
 class CustomEmployee(Employee):
     def on_update(self):
@@ -40,6 +41,8 @@ class CustomEmployee(Employee):
         else:
             self.custom_include_sundays = 0
             self.custom_consider_holidays = 0
+
+
 
     @frappe.whitelist()
     def salesPersonOrderTarget(self):
@@ -690,4 +693,77 @@ def employee_details(employee_name):
                     },
                 )
     sales_person_doc.save()
+    frappe.db.commit()
+
+import frappe
+from datetime import datetime
+import calendar
+
+@frappe.whitelist()
+def create_credit_limit(employee, credit_limit):
+    if not credit_limit:
+        frappe.throw("Please set the CTC for the employee before assigning a credit limit.")
+    
+    employee_doc = frappe.get_doc("Employee", employee)
+    designation = frappe.get_doc("Designation", employee_doc.designation)
+    is_salesperson = designation.custom_is_salesperson
+
+    today = datetime.today()
+    last_day_of_month = calendar.monthrange(today.year, today.month)[1]
+    valid_till_date = datetime(today.year, today.month, last_day_of_month)
+
+    sales_person_name = None
+    if is_salesperson:
+        sales_person_name = frappe.db.get_value("Sales Person", {"employee": employee}, "name")
+        if not sales_person_name:
+            frappe.throw(f"No Sales Person found linked to Employee {employee}")
+
+    existing_credit_limit = frappe.get_value(
+        "Credit Limit", 
+        { "reference_doctype": "Sales Person", "reference_name": sales_person_name}, 
+        "name"
+    )
+
+    if existing_credit_limit:
+        credit_limit_doc = frappe.get_doc("Credit Limit", existing_credit_limit)
+        credit_limit_doc.credit_limit = int(credit_limit) / 12
+        credit_limit_doc.description = f"Updated based on CTC of {credit_limit}"
+        credit_limit_doc.valid_till = valid_till_date
+        credit_limit_doc.save()
+        frappe.db.commit()
+        return "Credit limit updated successfully!"
+    else:
+        credit_limit_data = {
+            "doctype": "Credit Limit",
+            "credit_limit": int(credit_limit) / 12,
+            "description": f"Assigned based on CTC of {credit_limit}",
+            "reference_doctype": "Sales Person" if is_salesperson else None,
+            "reference_name": sales_person_name if is_salesperson else None,
+            "valid_till": valid_till_date
+        }
+        
+        credit_limit_doc = frappe.get_doc(credit_limit_data)
+        credit_limit_doc.insert()
+        frappe.db.commit()
+
+        return "Credit limit assigned successfully!"
+
+
+@frappe.whitelist()
+def update_credit_limit_enque():
+    frappe.enqueue('padmavati_crm.public.py.employee.update_credit_limit_valid_till', job_name="Update Credit Limit Valid Till")
+
+@frappe.whitelist()
+def update_credit_limit_valid_till():
+    credit_limit_docs = frappe.get_all("Credit Limit", fields=["name"])
+
+    today = datetime.today()
+    last_day_of_month = calendar.monthrange(today.year, today.month)[1]
+    new_valid_till = datetime(today.year, today.month, last_day_of_month)
+
+    for credit_limit in credit_limit_docs:
+        credit_limit_doc = frappe.get_doc("Credit Limit", credit_limit.name)
+        credit_limit_doc.valid_till = new_valid_till
+        credit_limit_doc.save()
+    
     frappe.db.commit()
