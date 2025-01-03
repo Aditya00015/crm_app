@@ -9,7 +9,40 @@ from time import gmtime, strftime
 
 class CustomEmployee(Employee):
     def on_update(self):
+        if self.has_value_changed("custom_from_time") or self.has_value_changed("custom_to_time"):
+            self.update_employee_appointment()
         super().on_update()
+        
+
+    def update_employee_appointment(self):
+
+        if self.custom_from_time and self.custom_to_time:
+
+            # Check for an existing Employee Appointment record
+            existing_record = frappe.db.exists(
+                "Employee Appointment", {"user_name": self.employee_name}
+            )
+
+            if existing_record:
+                # Update the existing record
+                appointment_doc = frappe.get_doc("Employee Appointment", existing_record)
+                appointment_doc.from_time = self.custom_from_time
+                appointment_doc.to_time = self.custom_to_time
+                appointment_doc.user_id = self.user_id
+                appointment_doc.save(ignore_permissions=True)
+            else:
+                # Create a new record if none exists
+                print("No existing record found. Creating a new one.")
+                new_appointment = frappe.new_doc("Employee Appointment")
+                new_appointment.user_name = self.employee_name
+                new_appointment.user_id = self.user_id
+                new_appointment.from_time = self.custom_from_time
+                new_appointment.to_time = self.custom_to_time
+                new_appointment.insert(ignore_permissions=True)
+
+            # Commit changes to the database
+            frappe.db.commit()
+
 
     @frappe.whitelist()
     def updateEmployeeTarget(self):
