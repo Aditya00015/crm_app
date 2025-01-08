@@ -55,10 +55,9 @@ doctype_js = {
     "Sales Person": "public/js/sales_person.js",
     "Customer": "public/js/customer.js",
     "Employee": "public/js/employee.js",
-        "Sales Invoice": "public/js/sales_invoice.js",
-
+    "Sales Invoice": "public/js/sales_invoice.js",
 }
-doctype_list_js = {"Employee" : "public/js/employeeList.js"}
+doctype_list_js = {"Employee": "public/js/employeeList.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -144,11 +143,10 @@ doctype_list_js = {"Employee" : "public/js/employeeList.js"}
 # Override standard doctype classes
 
 override_doctype_class = {
-	"Lead": "padmavati_crm.public.py.lead.CustomLead",
+    "Lead": "padmavati_crm.public.py.lead.CustomLead",
     "Event": "padmavati_crm.public.py.event.customEvent",
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
-
 }
 
 # Document Events
@@ -161,7 +159,7 @@ override_doctype_class = {
 # 		"on_cancel": "method",
 # 		"on_trash": "method"
 # 	}
-# } 
+# }
 
 doc_events = {
     "Sales Person": {
@@ -174,17 +172,14 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-    "update_employee_target" :{
-        "55 23 * * *" : [
-            "padmavati_crm.public.py.employee.update_employee_target"
-        ]
+    "update_employee_target": {
+        "55 23 * * *": ["padmavati_crm.public.py.employee.update_employee_target"]
     },
-    "update_credit_limit_enque" :{
-        "55 23 * * *" : [
+    "update_credit_limit_enque": {
+        "55 23 * * *": [
             "padmavati_crm.public.py.employee.update_credit_limit_valid_till"
         ]
     },
-    
 }
 
 # Testing
@@ -196,7 +191,7 @@ scheduler_events = {
 # ------------------------------
 #
 override_whitelisted_methods = {
-	"erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer"
+    "erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer"
 }
 #
 # each overriding function accepts a `data` argument;
@@ -278,7 +273,5 @@ fixtures = [
         "dt": "Print Format",
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
-    {
-        "dt": "Letter Head"
-    },
+    {"dt": "Letter Head"},
 ]

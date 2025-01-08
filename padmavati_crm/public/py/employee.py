@@ -7,12 +7,14 @@ from erpnext.setup.doctype.employee.employee import Employee
 import frappe.utils
 from time import gmtime, strftime
 
+
 class CustomEmployee(Employee):
     def on_update(self):
-        if self.has_value_changed("custom_from_time") or self.has_value_changed("custom_to_time"):
+        if self.has_value_changed("custom_from_time") or self.has_value_changed(
+            "custom_to_time"
+        ):
             self.update_employee_appointment()
         super().on_update()
-        
 
     def update_employee_appointment(self):
 
@@ -25,7 +27,9 @@ class CustomEmployee(Employee):
 
             if existing_record:
                 # Update the existing record
-                appointment_doc = frappe.get_doc("Employee Appointment", existing_record)
+                appointment_doc = frappe.get_doc(
+                    "Employee Appointment", existing_record
+                )
                 appointment_doc.from_time = self.custom_from_time
                 appointment_doc.to_time = self.custom_to_time
                 appointment_doc.user_id = self.user_id
@@ -44,6 +48,8 @@ class CustomEmployee(Employee):
             frappe.db.commit()
 
 
+
+    # ********************** Sales Person Target ********************** #
     @frappe.whitelist()
     def updateEmployeeTarget(self):
         updateTarget(
@@ -57,10 +63,15 @@ class CustomEmployee(Employee):
 
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
+        doc = frappe.get_doc('Target Settings')
+        child_table_data = doc.get('designations')
+        isTemplateSalesOfficer = [row.designation for row in child_table_data]
         isSalesOfficer = frappe.db.get_value(
             "Designation", self.designation, "custom_is_salesperson"
         )
-        if isSalesOfficer:
+        if self.designation in isTemplateSalesOfficer:
+            return "Template Assign"
+        elif isSalesOfficer:
             self.custom_include_sundays = frappe.db.get_value(
                 "Designation Wise Target",
                 {"designation": self.designation, "enable": 1},
@@ -71,19 +82,22 @@ class CustomEmployee(Employee):
                 {"designation": self.designation, "enable": 1},
                 "consider_holidays",
             )
-        else:
-            self.custom_include_sundays = 0
-            self.custom_consider_holidays = 0
-
+            self.db_set("custom_target_template", None)
+            return "Designation Wise Assignment"
 
 
     @frappe.whitelist()
     def salesPersonOrderTarget(self):
-        final_result = {}
+        doc = frappe.get_doc('Target Settings')
+        child_table_data = doc.get('designations')
+        isTemplateSalesOfficer = [row.designation for row in child_table_data]
         isSalesOfficer = frappe.db.get_value(
             "Designation", self.designation, "custom_is_salesperson"
         )
-        if isSalesOfficer:
+        if self.designation in isTemplateSalesOfficer:
+            pass
+        elif isSalesOfficer:
+            final_result = {}
             orderMargin = frappe.db.get_value(
                 "Designation Wise Target",
                 {"designation": self.designation, "enable": 1},
@@ -728,15 +742,14 @@ def employee_details(employee_name):
     sales_person_doc.save()
     frappe.db.commit()
 
-import frappe
-from datetime import datetime
-import calendar
 
 @frappe.whitelist()
 def create_credit_limit(employee, credit_limit):
     if not credit_limit:
-        frappe.throw("Please set the CTC for the employee before assigning a credit limit.")
-    
+        frappe.throw(
+            "Please set the CTC for the employee before assigning a credit limit."
+        )
+
     employee_doc = frappe.get_doc("Employee", employee)
     designation = frappe.get_doc("Designation", employee_doc.designation)
     is_salesperson = designation.custom_is_salesperson
@@ -747,15 +760,18 @@ def create_credit_limit(employee, credit_limit):
 
     sales_person_name = None
     if is_salesperson:
-        sales_person_name = frappe.db.get_value("Sales Person", {"employee": employee}, "name")
+        sales_person_name = frappe.db.get_value(
+            "Sales Person", {"employee": employee}, "name"
+        )
         if not sales_person_name:
             frappe.throw(f"No Sales Person found linked to Employee {employee}")
 
     existing_credit_limit = frappe.get_value(
-        "Credit Limit", 
-        { "reference_doctype": "Sales Person", "reference_name": sales_person_name}, 
-        "name"
+        "Credit Limit",
+        {"reference_doctype": "Sales Person", "reference_name": sales_person_name},
+        "name",
     )
+    print("\n\n\n\n\n\n\n-Credit Limit", credit_limit)
 
     if existing_credit_limit:
         credit_limit_doc = frappe.get_doc("Credit Limit", existing_credit_limit)
@@ -772,9 +788,9 @@ def create_credit_limit(employee, credit_limit):
             "description": f"Assigned based on CTC of {credit_limit}",
             "reference_doctype": "Sales Person" if is_salesperson else None,
             "reference_name": sales_person_name if is_salesperson else None,
-            "valid_till": valid_till_date
+            "valid_till": valid_till_date,
         }
-        
+
         credit_limit_doc = frappe.get_doc(credit_limit_data)
         credit_limit_doc.insert()
         frappe.db.commit()
@@ -784,7 +800,11 @@ def create_credit_limit(employee, credit_limit):
 
 @frappe.whitelist()
 def update_credit_limit_enque():
-    frappe.enqueue('padmavati_crm.public.py.employee.update_credit_limit_valid_till', job_name="Update Credit Limit Valid Till")
+    frappe.enqueue(
+        "padmavati_crm.public.py.employee.update_credit_limit_valid_till",
+        job_name="Update Credit Limit Valid Till",
+    )
+
 
 @frappe.whitelist()
 def update_credit_limit_valid_till():
@@ -798,5 +818,5 @@ def update_credit_limit_valid_till():
         credit_limit_doc = frappe.get_doc("Credit Limit", credit_limit.name)
         credit_limit_doc.valid_till = new_valid_till
         credit_limit_doc.save()
-    
+
     frappe.db.commit()

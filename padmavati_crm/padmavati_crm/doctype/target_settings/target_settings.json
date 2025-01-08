@@ -5,18 +5,10 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "default_template_category",
-  "annual_auto_repeat_template",
+  "designations",
   "sales_target_grace_period_days"
  ],
  "fields": [
-  {
-   "description": "Select a template to automatically repeat actions or entries for each period in the fiscal year.",
-   "fieldname": "annual_auto_repeat_template",
-   "fieldtype": "Link",
-   "label": "Annual Auto Repeat Template",
-   "options": "Designation Wise Target"
-  },
   {
    "description": "After the set amount of days the target will be taken in consideration.",
    "fieldname": "sales_target_grace_period_days",
@@ -24,17 +16,16 @@
    "label": "Sales Target Grace Period (Days)"
   },
   {
-   "description": "Template category to be set by default  ",
-   "fieldname": "default_template_category",
-   "fieldtype": "Link",
-   "label": "Default Template Category",
-   "options": "Designation Wise Target"
+   "fieldname": "designations",
+   "fieldtype": "Table MultiSelect",
+   "label": "Designations",
+   "options": "Template Assignees"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-11-14 11:54:52.028115",
+ "modified": "2025-01-08 11:51:55.166557",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Settings",
