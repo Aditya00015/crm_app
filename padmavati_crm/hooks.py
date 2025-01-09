@@ -30,7 +30,7 @@ frappe.model.document.Document.check_if_latest = check_if_latest
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/padmavati_crm/css/padmavati_crm.css"
+# app_include_css = "public/css/targetTemplatePreview.css"
 # app_include_js = "/assets/padmavati_crm/js/padmavati_crm.js"
 
 # include js, css files in header of web template
@@ -180,6 +180,11 @@ scheduler_events = {
             "padmavati_crm.public.py.employee.update_credit_limit_valid_till"
         ]
     },
+    "monthly_template_target_update": {
+        "00 23 * * *": [
+            "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
+        ]
+    }
 }
 
 # Testing

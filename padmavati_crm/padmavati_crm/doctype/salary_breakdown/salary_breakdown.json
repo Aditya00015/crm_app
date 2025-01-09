@@ -9,7 +9,8 @@
   "month",
   "working_days",
   "total_allowance",
-  "salary"
+  "salary",
+  "year"
  ],
  "fields": [
   {
@@ -41,12 +42,17 @@
    "in_list_view": 1,
    "label": "Salary",
    "precision": "2"
+  },
+  {
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "label": "Year"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-01-07 18:16:37.026984",
+ "modified": "2025-01-09 12:35:53.506559",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Salary Breakdown",

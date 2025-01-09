@@ -114,7 +114,7 @@ def getHolidaysWithData(
     
     holidayRecord = frappe.get_doc("Holiday List", holidayList).get("holidays")
     monthData = []
-
+    currentYear = datetime.now().strftime("%Y")
     for month_name in monthsToShow:
         month_index = months.index(month_name) + 1
         first_date = datetime(current_year, month_index, 1).date()
@@ -155,6 +155,7 @@ def getHolidaysWithData(
                 "working_days": working_days,
                 "total_allowance": allowance * working_days,
                 "salary": salaryPerMonth - (allowance * working_days),
+                "year": currentYear
             }
         )
 

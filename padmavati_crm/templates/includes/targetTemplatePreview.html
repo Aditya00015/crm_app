@@ -1,0 +1,46 @@
+  <head>
+    <style>
+      select {
+        width: 80px;
+        padding: 5px 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        pointer-events: none;
+      }
+      .table-hover {
+        margin : 0 !important;
+      }
+    </style>
+  </head>
+    <select>
+        <option value={{ month }}>{{ month }}</option>
+    </select>
+    <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col">Item Group</th>
+            <th scope="col">Per Day Target</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for data in itemData %}
+          <tr>
+            <td>{{ data.from }}</td>
+            <td>{{ data.to }}</td>
+            <td>{{ data.itemGroup }}</td>
+            <td>{{ data.target }}</td>
+          </tr>
+          <tr>
+        {% endfor %}
+        </tbody>
+      </table>
+

@@ -47,6 +47,35 @@ class CustomEmployee(Employee):
             # Commit changes to the database
             frappe.db.commit()
 
+    @frappe.whitelist()
+    def targetTemplatePreview(self):
+        current_month_name = calendar.month_name[
+            datetime.strptime(self.get("date_of_joining"), "%Y-%m-%d").month
+        ]
+        currentMonthsWorkingDays = 0
+        itemGroupData = []
+        first_day_next_month = datetime.today().replace(day=28) + timedelta(days=4)
+        last_day_current_month = (first_day_next_month - timedelta(days=1)).date()
+        templateRecord = frappe.get_doc("Target Breakdown", self.custom_target_template)
+        currentMonthsWorkingDays += sum(
+            months.working_days
+            for months in templateRecord.get("overview", [])
+            if months.month == current_month_name
+        )
+        [
+            itemGroupData.append(
+                {
+                    "itemGroup": itemGroups.get("item_group"),
+                    "target": round(itemGroups.get("target_per_month") / currentMonthsWorkingDays),
+                    "from": self.date_of_joining,
+                    "to": last_day_current_month
+                }
+            )
+            for itemGroups in templateRecord.get("itemgroups")
+        ]
+        context = {"month": current_month_name, "itemData": itemGroupData}
+        return frappe.render_template("templates/includes/targetTemplatePreview.html", context)
+
 
 
     # ********************** Sales Person Target ********************** #
