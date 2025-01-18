@@ -429,55 +429,55 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                     if item_date and item_to and item_date <= current_date <= item_to:
                         aggregated_target += target
                         itemGroups.append(data.get("item_group"))
-                uniqueItemGroups = list(set(itemGroups))
-                for item_group in uniqueItemGroups:
-                    result = frappe.db.sql(
-                        """
-                        SELECT SUM(soi.qty)
-                        FROM `tabSales Order Item` soi
-                        JOIN `tabSales Order` so
-                        ON soi.parent = so.name
-                        WHERE so.custom_sales_person = %s
-                        AND soi.item_group = %s
-                        AND so.transaction_date = %s
-                        AND so.docstatus = 1
-                        """,
-                        (
-                            salesPerson.get("name"),
-                            item_group,
-                            current_date,
-                        ),
+                    uniqueItemGroups = list(set(itemGroups))
+                    for item_group in uniqueItemGroups:
+                        result = frappe.db.sql(
+                            """
+                            SELECT SUM(soi.qty)
+                            FROM `tabSales Order Item` soi
+                            JOIN `tabSales Order` so
+                            ON soi.parent = so.name
+                            WHERE so.custom_sales_person = %s
+                            AND soi.item_group = %s
+                            AND so.transaction_date = %s
+                            AND so.docstatus = 1
+                            """,
+                            (
+                                salesPerson.get("name"),
+                                item_group,
+                                current_date,
+                            ),
+                        )
+                        achieved_target += result[0][0] if result and result[0][0] else 0
+                    fieldname = (
+                        f"day{current_date.day}{month_names[current_date.month - 1]}"
                     )
-                    achieved_target += result[0][0] if result and result[0][0] else 0
-                fieldname = (
-                    f"day{current_date.day}{month_names[current_date.month - 1]}"
-                )
-                if item_date <= current_date <= item_to:
-                    if not salesPersonIncludeHolidays and not salesPersonIncludeSundays:
-                        if current_date in sundayDates:
-                            parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
-                        elif current_date in holidayDates:
-                            parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
-                        else:
-                            parent_row[fieldname] = (
-                                f"{achieved_target}/{aggregated_target}"
-                            )
-                    elif not salesPersonIncludeHolidays and salesPersonIncludeSundays:
-                        if current_date in holidayDates:
-                            parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
-                        else:
-                            parent_row[fieldname] = (
-                                f"{achieved_target}/{aggregated_target}"
-                            )
-                    elif salesPersonIncludeHolidays and not salesPersonIncludeSundays:
-                        if current_date in sundayDates:
-                            parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
-                        else:
-                            parent_row[fieldname] = (
-                                f"{achieved_target}/{aggregated_target}"
-                            )
-                    elif salesPersonIncludeHolidays and salesPersonIncludeSundays:
-                        parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
+                    if item_date <= current_date <= item_to:
+                        if not salesPersonIncludeHolidays and not salesPersonIncludeSundays:
+                            if current_date in sundayDates:
+                                parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
+                            elif current_date in holidayDates:
+                                parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
+                            else:
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
+                        elif not salesPersonIncludeHolidays and salesPersonIncludeSundays:
+                            if current_date in holidayDates:
+                                parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
+                            else:
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
+                        elif salesPersonIncludeHolidays and not salesPersonIncludeSundays:
+                            if current_date in sundayDates:
+                                parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
+                            else:
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
+                        elif salesPersonIncludeHolidays and salesPersonIncludeSundays:
+                            parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
             child_rows = []
             for data in salesPersonRecord.get("custom_daily_item_group_details", []):
                 item_date = data.get("date")
