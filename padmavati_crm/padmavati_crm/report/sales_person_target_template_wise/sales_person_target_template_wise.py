@@ -313,7 +313,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                     "margin", 0
                                 )
                                 child_row[f"day{day}"] = (
-                                    f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                    f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
                                 )
                     flattened_data.append(child_row)
             total_row = {
@@ -540,7 +540,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                         )
                                     else:
                                         child_row[fieldname] = (
-                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
                                         )
                                 elif (
                                     not salesPersonIncludeHolidays
@@ -552,7 +552,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                         )
                                     else:
                                         child_row[fieldname] = (
-                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
                                         )
                                 elif (
                                     salesPersonIncludeHolidays
@@ -564,14 +564,14 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                         )
                                     else:
                                         child_row[fieldname] = (
-                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
                                         )
                                 elif (
                                     salesPersonIncludeHolidays
                                     and salesPersonIncludeSundays
                                 ):
                                     child_row[fieldname] = (
-                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
                                     )
                     child_rows.append(child_row)
             flattened_data.append(parent_row)
