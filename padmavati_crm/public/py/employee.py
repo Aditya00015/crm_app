@@ -61,24 +61,28 @@ class CustomEmployee(Employee):
         currentMonthsWorkingDays += sum(
             months.working_days
             for months in templateRecord.get("overview", [])
-            if months.month == current_month_name and int(months.year) == int(current_year)
+            if months.month == current_month_name
+            and int(months.year) == int(current_year)
         )
         if currentMonthsWorkingDays > 0:
             [
                 itemGroupData.append(
                     {
                         "itemGroup": itemGroups.get("item_group"),
-                        "target": round(itemGroups.get("target_per_month") / currentMonthsWorkingDays),
+                        "target": round(
+                            itemGroups.get("target_per_month")
+                            / currentMonthsWorkingDays
+                        ),
                         "from": self.date_of_joining,
-                        "to": last_day_current_month
+                        "to": last_day_current_month,
                     }
                 )
                 for itemGroups in templateRecord.get("itemgroups")
             ]
             context = {"month": current_month_name, "itemData": itemGroupData}
-            return frappe.render_template("templates/includes/targetTemplatePreview.html", context)
-
-
+            return frappe.render_template(
+                "templates/includes/targetTemplatePreview.html", context
+            )
 
     # ********************** Sales Person Target ********************** #
     @frappe.whitelist()
@@ -94,8 +98,8 @@ class CustomEmployee(Employee):
 
     @frappe.whitelist()
     def fetchSundaysForSalesPerson(self):
-        doc = frappe.get_doc('Target Settings')
-        child_table_data = doc.get('designations')
+        doc = frappe.get_doc("Target Settings")
+        child_table_data = doc.get("designations")
         isTemplateSalesOfficer = [row.designation for row in child_table_data]
         isSalesOfficer = frappe.db.get_value(
             "Designation", self.designation, "custom_is_salesperson"
@@ -116,11 +120,10 @@ class CustomEmployee(Employee):
             self.db_set("custom_target_template", None)
             return "Designation Wise Assignment"
 
-
     @frappe.whitelist()
     def salesPersonOrderTarget(self):
-        doc = frappe.get_doc('Target Settings')
-        child_table_data = doc.get('designations')
+        doc = frappe.get_doc("Target Settings")
+        child_table_data = doc.get("designations")
         isTemplateSalesOfficer = [row.designation for row in child_table_data]
         isSalesOfficer = frappe.db.get_value(
             "Designation", self.designation, "custom_is_salesperson"
@@ -249,8 +252,93 @@ class CustomEmployee(Employee):
                     for data in cleaned_data:
                         self.append("custom_target_allocation", data)
         else:
-            pass
+            return
         return final_result
+
+    # Update Template Wise target
+    @frappe.whitelist()
+    def updateTemplatetarget(self):
+        current_date = datetime.now().date()
+        current_month_name = calendar.month_name[(current_date).month]
+        current_year = datetime.now().strftime("%Y")
+        first_day_next_month = datetime.today().replace(day=28) + timedelta(days=4)
+        last_day_current_month = (first_day_next_month - timedelta(days=1)).date()
+        currentMonthsWorkingDays = 0
+        templateRecord = frappe.get_doc("Target Breakdown", self.custom_target_template)
+        leadTarget = templateRecord.get("monthly_lead_target")
+        revisitTarget = templateRecord.get("monthly_revisit_target")
+        currentMonthsWorkingDays += sum(
+            months.working_days
+            for months in templateRecord.get("overview", [])
+            if months.month == current_month_name
+            and int(months.year) == int(current_year)
+        )
+        finalItemgroupData = []
+        itemGroupData = []
+        for itemgroups in templateRecord.get("itemgroups"):
+                itemGroupData.append(
+                    {
+                        "itemGroup": itemgroups.get("item_group"),
+                        "target": itemgroups.get("target_per_month"),
+                    }
+                )
+        for items in itemGroupData:
+                finalItemgroupData.append(
+                    {
+                        "item_group": items.get("itemGroup"),
+                        "uom": "Box",
+                        "date": current_date,
+                        "to_date": last_day_current_month,
+                        "target_type": "Template Based",
+                        "target": round(items.get("target") / currentMonthsWorkingDays),
+                        "included_sundays": templateRecord.get(
+                            "include_sundays"
+                        ),
+                        "consider_holiday_list": templateRecord.get(
+                            "include_holidays"
+                        ),
+                        "holiday_list": templateRecord.get(
+                            "holiday_list"
+                        ),
+                    }
+                )
+        if currentMonthsWorkingDays > 0:
+            salesPersonRecord = frappe.get_doc("Sales Person", {"employee" : self.name})
+            if salesPersonRecord:
+                salesPersonRecord.append("custom_lead", {
+                    "date": current_date,
+                    "to": last_day_current_month,
+                    "including_sundays": templateRecord.get(
+                        "include_sundays"
+                    ),
+                    "consider_holiday_list": templateRecord.get(
+                        "include_holidays"
+                    ),
+                    "holiday_list": templateRecord.get("holiday_list"),
+                    "target_type": "Template Based",
+                    "target": round(leadTarget / currentMonthsWorkingDays),
+                })
+                salesPersonRecord.append("custom_daily_visit_details", {
+                    "from": current_date,
+                    "to": last_day_current_month,
+                    "including_sundays": templateRecord.get(
+                        "include_sundays"
+                    ),
+                    "consider_holiday_list": templateRecord.get(
+                        "include_holidays"
+                    ),
+                    "holiday_list": templateRecord.get("holiday_list"),
+                    "target_type": "Template Based",
+                    "target": round(revisitTarget / currentMonthsWorkingDays),
+                })
+                for finalTargetData in finalItemgroupData:
+                    salesPersonRecord.append(
+                        "custom_daily_item_group_details", finalTargetData
+                    )
+                salesPersonRecord.save()
+                frappe.db.commit()
+                    
+
 
     def calculateDateRange(self, LeadTarget, RevisitTarget, orderMargin):
         current_year = datetime.now().strftime("%Y")
@@ -802,8 +890,6 @@ def create_credit_limit(employee, credit_limit):
         {"reference_doctype": "Sales Person", "reference_name": sales_person_name},
         "name",
     )
-    print("\n\n\n\n\n\n\n-Credit Limit", credit_limit)
-
     if existing_credit_limit:
         credit_limit_doc = frappe.get_doc("Credit Limit", existing_credit_limit)
         credit_limit_doc.credit_limit = int(credit_limit) / 12

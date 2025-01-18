@@ -55,6 +55,19 @@ frappe.ui.form.on("Employee", {
           );
         }, __("Utilities"));
       }
+      if (frm.doc.custom_target_template) {
+        frm.add_custom_button(__('Update Target'), function () {
+          frappe.confirm(
+            'Are you sure you want to proceed?',
+            () => {
+              frm.call("updateTemplatetarget");
+            },
+            () => {
+              frappe.show_alert('You didn\'t allocate the target', 5);
+            }
+          );
+        }, __("Utilities"));
+      }
       frm.add_custom_button(__('Assign Credit Limit'), function () {
         frappe.call({
           method: "padmavati_crm.public.py.employee.create_credit_limit",

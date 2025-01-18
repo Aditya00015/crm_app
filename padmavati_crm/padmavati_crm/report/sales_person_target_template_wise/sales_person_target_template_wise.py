@@ -330,7 +330,9 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                     f"{year}-{month_num:02d}-{day:02d}", "%Y-%m-%d"
                 ).date()
                 total_day_salary = 0
-                for data in salesPersonRecord.get("custom_daily_item_group_details", []):
+                for data in salesPersonRecord.get(
+                    "custom_daily_item_group_details", []
+                ):
                     item_date = data.get("date")
                     item_to = data.get("to_date")
                     if item_date and item_to and item_date <= current_date <= item_to:
@@ -423,7 +425,9 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                 aggregated_target = 0
                 achieved_target = 0
                 itemGroups = []
-                for data in salesPersonRecord.get("custom_daily_item_group_details", []):
+                for data in salesPersonRecord.get(
+                    "custom_daily_item_group_details", []
+                ):
                     item_date = data.get("date")
                     item_to = data.get("to_date")
                     target = data.get("target", 0)
@@ -449,30 +453,55 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 current_date,
                             ),
                         )
-                        achieved_target += result[0][0] if result and result[0][0] else 0
+                        achieved_target += (
+                            result[0][0] if result and result[0][0] else 0
+                        )
                     fieldname = (
                         f"day{current_date.day}{month_names[current_date.month - 1]}"
                     )
                     if item_date and item_to and item_date <= current_date <= item_to:
-                        if not salesPersonIncludeHolidays and not salesPersonIncludeSundays:
+                        if (
+                            not salesPersonIncludeHolidays
+                            and not salesPersonIncludeSundays
+                        ):
                             if current_date in sundayDates:
-                                parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
+                                parent_row[fieldname] = (
+                                    f"<p style='color : #baba29'>WO</p>"
+                                )
                             elif current_date in holidayDates:
-                                parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
+                                parent_row[fieldname] = (
+                                    f"<p style='color : blue'>HO</p>"
+                                )
                             else:
-                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
-                        elif not salesPersonIncludeHolidays and salesPersonIncludeSundays:
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
+                        elif (
+                            not salesPersonIncludeHolidays and salesPersonIncludeSundays
+                        ):
                             if current_date in holidayDates:
-                                parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
+                                parent_row[fieldname] = (
+                                    f"<p style='color : blue'>HO</p>"
+                                )
                             else:
-                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
-                        elif salesPersonIncludeHolidays and not salesPersonIncludeSundays:
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
+                        elif (
+                            salesPersonIncludeHolidays and not salesPersonIncludeSundays
+                        ):
                             if current_date in sundayDates:
-                                parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
+                                parent_row[fieldname] = (
+                                    f"<p style='color : #baba29'>WO</p>"
+                                )
                             else:
-                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
+                                parent_row[fieldname] = (
+                                    f"{achieved_target}/{aggregated_target}"
+                                )
                         elif salesPersonIncludeHolidays and salesPersonIncludeSundays:
-                            parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
+                            parent_row[fieldname] = (
+                                f"{achieved_target}/{aggregated_target}"
+                            )
             child_rows = []
             for data in salesPersonRecord.get("custom_daily_item_group_details", []):
                 item_date = data.get("date")
