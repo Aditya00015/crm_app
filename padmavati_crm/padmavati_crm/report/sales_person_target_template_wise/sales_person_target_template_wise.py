@@ -313,9 +313,53 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 acheivedSalary = acheivedTarget * matched_items[0].get(
                                     "margin", 0
                                 )
-                                child_row[f"day{day}"] = (
-                                    f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
-                                )
+                                if (
+                                    not salesPersonIncludeHolidays
+                                    and not salesPersonIncludeSundays
+                                ):
+                                    if current_date in sundayDates:
+                                        child_row[f"day{day}"] = (
+                                            f"<p style='color : #baba29'>WO</p>"
+                                        )
+                                    elif current_date in holidayDates:
+                                        child_row[f"day{day}"] = (
+                                            f"<p style='color : blue'>HO</p>"
+                                        )
+                                    else:
+                                        child_row[f"day{day}"] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
+                                        )
+                                elif (
+                                    not salesPersonIncludeHolidays
+                                    and salesPersonIncludeSundays
+                                ):
+                                    if current_date in holidayDates:
+                                        child_row[f"day{day}"] = (
+                                            f"<p style='color : blue'>HO</p>"
+                                        )
+                                    else:
+                                        child_row[f"day{day}"] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
+                                        )
+                                elif (
+                                    salesPersonIncludeHolidays
+                                    and not salesPersonIncludeSundays
+                                ):
+                                    if current_date in sundayDates:
+                                        child_row[f"day{day}"] = (
+                                            f"<p style='color : #baba29'>WO</p>"
+                                        )
+                                    else:
+                                        child_row[f"day{day}"] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
+                                        )
+                                elif (
+                                    salesPersonIncludeHolidays
+                                    and salesPersonIncludeSundays
+                                ):
+                                    child_row[f"day{day}"] = (
+                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{target}</p></div>"
+                                    )
                     flattened_data.append(child_row)
             total_row = {
                 "indent": 1,
