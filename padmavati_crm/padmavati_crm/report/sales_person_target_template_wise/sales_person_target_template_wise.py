@@ -452,30 +452,24 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                     fieldname = (
                         f"day{current_date.day}{month_names[current_date.month - 1]}"
                     )
-                    if item_date <= current_date <= item_to:
+                    if item_date and item_to and item_date <= current_date <= item_to:
                         if not salesPersonIncludeHolidays and not salesPersonIncludeSundays:
                             if current_date in sundayDates:
                                 parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
                             elif current_date in holidayDates:
                                 parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
                             else:
-                                parent_row[fieldname] = (
-                                    f"{achieved_target}/{aggregated_target}"
-                                )
+                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
                         elif not salesPersonIncludeHolidays and salesPersonIncludeSundays:
                             if current_date in holidayDates:
                                 parent_row[fieldname] = f"<p style='color : blue'>HO</p>"
                             else:
-                                parent_row[fieldname] = (
-                                    f"{achieved_target}/{aggregated_target}"
-                                )
+                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
                         elif salesPersonIncludeHolidays and not salesPersonIncludeSundays:
                             if current_date in sundayDates:
                                 parent_row[fieldname] = f"<p style='color : #baba29'>WO</p>"
                             else:
-                                parent_row[fieldname] = (
-                                    f"{achieved_target}/{aggregated_target}"
-                                )
+                                parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
                         elif salesPersonIncludeHolidays and salesPersonIncludeSundays:
                             parent_row[fieldname] = f"{achieved_target}/{aggregated_target}"
             child_rows = []
