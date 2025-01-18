@@ -166,7 +166,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             salesPersonRecord = frappe.get_doc("Sales Person", salesPerson.get("name"))
             employee = frappe.get_doc("Employee", salesPerson.get("employee"))
             holiday_list = employee.get("holiday_list")
-            target_template = employee.get("custom_target_template")
+            target_template = employee.get("custom_target_template") or None
             holidays = frappe.get_doc("Holiday List", holiday_list).get("holidays")
             sundayDates = [
                 dates.holiday_date for dates in holidays if dates.get("weekly_off") == 1
@@ -174,12 +174,13 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             holidayDates = [
                 dates.holiday_date for dates in holidays if dates.get("weekly_off") == 0
             ]
-            itemGroupsMargin = [
-                {"itemGroup": items.get("item_group"), "margin": items.margin}
-                for items in frappe.get_doc(
-                    "Target Breakdown", employee.get("custom_target_template")
-                ).get("itemgroups")
-            ]
+            if employee.get("custom_target_template"):
+                itemGroupsMargin = [
+                    {"itemGroup": items.get("item_group"), "margin": items.margin}
+                    for items in frappe.get_doc(
+                        "Target Breakdown", employee.get("custom_target_template")
+                    ).get("itemgroups")
+                ]
             if target_template:
                 target_breakdown = frappe.get_doc("Target Breakdown", target_template)
                 salesPersonIncludeSundays = target_breakdown.get(
@@ -382,7 +383,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             salesPersonRecord = frappe.get_doc("Sales Person", salesPerson.get("name"))
             employee = frappe.get_doc("Employee", salesPerson.get("employee"))
             holiday_list = employee.get("holiday_list")
-            target_template = employee.get("custom_target_template")
+            target_template = employee.get("custom_target_template") or None
             holidays = frappe.get_doc("Holiday List", holiday_list).get("holidays")
             sundayDates = [
                 dates.holiday_date for dates in holidays if dates.weekly_off == 1
@@ -390,12 +391,13 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             holidayDates = [
                 dates.holiday_date for dates in holidays if dates.weekly_off == 0
             ]
-            itemGroupsMargin = [
-                {"itemGroup": items.get("item_group"), "margin": items.margin}
-                for items in frappe.get_doc(
-                    "Target Breakdown", employee.get("custom_target_template")
-                ).get("itemgroups")
-            ]
+            if employee.get("custom_target_template"):
+                itemGroupsMargin = [
+                    {"itemGroup": items.get("item_group"), "margin": items.margin}
+                    for items in frappe.get_doc(
+                        "Target Breakdown", employee.get("custom_target_template")
+                    ).get("itemgroups")
+                ]
             if target_template:
                 target_breakdown = frappe.get_doc("Target Breakdown", target_template)
                 salesPersonIncludeSundays = target_breakdown.get("include_sundays")
