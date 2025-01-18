@@ -136,31 +136,24 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
     doc = frappe.get_doc("Target Settings")
     child_table_data = doc.get("designations")
     isTemplateBasedDesignations = [row.designation for row in child_table_data]
-    if salesPerson is not None:
-        salesPersons = frappe.get_list(
-            "Sales Person",
-            filters={
-                "custom_employee_designation": ["in", isTemplateBasedDesignations],
-                "name": salesPerson,
-                "enabled": 1,
-            },
-            fields=["*"],
-        )
-    else:
-        salesPersons = frappe.get_list(
-            "Sales Person",
-            filters={
-                "custom_employee_designation": ["in", isTemplateBasedDesignations],
-                "enabled": 1,
-            },
-            fields=["*"],
-        )
+
+    salesPersons = frappe.get_list(
+        "Sales Person",
+        filters={
+            "custom_employee_designation": ["in", isTemplateBasedDesignations],
+            "enabled": 1,
+            **({"name": salesPerson} if salesPerson else {}),
+        },
+        fields=["*"],
+    )
+
     if month != "Custom":
         month_num = month_mapping.get(month.capitalize())
         if not month_num:
             raise ValueError("Invalid month provided")
         num_days = calendar.monthrange(int(year), int(month_num))[1]
         days_in_month = [f"day{day}" for day in range(1, num_days + 1)]
+
         for salesPerson in salesPersons:
             itemGroups = []
             salesPersonRecord = frappe.get_doc("Sales Person", salesPerson.get("name"))
@@ -174,14 +167,15 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             holidayDates = [
                 dates.holiday_date for dates in holidays if dates.get("weekly_off") == 0
             ]
-            if employee.get("custom_target_template"):
+            itemGroupsMargin = []
+
+            if target_template:
                 itemGroupsMargin = [
                     {"itemGroup": items.get("item_group"), "margin": items.margin}
                     for items in frappe.get_doc(
-                        "Target Breakdown", employee.get("custom_target_template")
+                        "Target Breakdown", target_template
                     ).get("itemgroups")
                 ]
-            if target_template:
                 target_breakdown = frappe.get_doc("Target Breakdown", target_template)
                 salesPersonIncludeSundays = target_breakdown.get(
                     "include_sundays", False
@@ -192,6 +186,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             else:
                 salesPersonIncludeSundays = False
                 salesPersonIncludeHolidays = False
+
             parent_row = {
                 "indent": 0,
                 "sales_person": salesPerson.get("name"),
@@ -201,12 +196,14 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                 "item_group": None,
             }
             parent_row.update({day: 0 for day in days_in_month})
+
             for day in range(1, num_days + 1):
                 current_date = datetime.strptime(
                     f"{year}-{month_num:02d}-{day:02d}", "%Y-%m-%d"
                 ).date()
                 aggregated_target = 0
                 achieved_target = 0
+
                 for data in salesPersonRecord.get(
                     "custom_daily_item_group_details", []
                 ):
@@ -217,6 +214,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                     if item_date and item_to and item_date <= current_date <= item_to:
                         aggregated_target += target
                         itemGroups.append(data.get("item_group"))
+
                 uniqueItemGroups = list(set(itemGroups))
                 for item_group in uniqueItemGroups:
                     result = frappe.db.sql(
@@ -237,6 +235,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                         ),
                     )
                     achieved_target += result[0][0] if result and result[0][0] else 0
+
                 if not salesPersonIncludeHolidays and not salesPersonIncludeSundays:
                     if current_date in sundayDates:
                         parent_row[f"day{day}"] = f"<p style='color : #baba29'>WO</p>"
@@ -244,40 +243,39 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                         parent_row[f"day{day}"] = f"<p style='color : blue'>HO</p>"
                     else:
                         parent_row[f"day{day}"] = (
-                            f"<p style='width : 100% !important; text-align : center'>{achieved_target}/{aggregated_target}</p>"
+                            f"<p style='width : 100%; text-align : center'>{achieved_target}/{aggregated_target}</p>"
                         )
                 elif not salesPersonIncludeHolidays and salesPersonIncludeSundays:
                     if current_date in holidayDates:
                         parent_row[f"day{day}"] = f"<p style='color : blue'>HO</p>"
                     else:
                         parent_row[f"day{day}"] = (
-                            f"<p style='width : 100% !important; text-align : center'>{achieved_target}/{aggregated_target}</p>"
+                            f"<p style='width : 100%; text-align : center'>{achieved_target}/{aggregated_target}</p>"
                         )
                 elif salesPersonIncludeHolidays and not salesPersonIncludeSundays:
                     if current_date in sundayDates:
                         parent_row[f"day{day}"] = f"<p style='color : #baba29'>WO</p>"
                     else:
                         parent_row[f"day{day}"] = (
-                            f"<p style='width : 100% !important; text-align : center'>{achieved_target}/{aggregated_target}</p>"
+                            f"<p style='width : 100%; text-align : center'>{achieved_target}/{aggregated_target}</p>"
                         )
                 elif salesPersonIncludeHolidays and salesPersonIncludeSundays:
                     parent_row[f"day{day}"] = (
-                        f"<p style='width : 100% !important; text-align : center'>{achieved_target}/{aggregated_target}</p>"
+                        f"<p style='width : 100%; text-align : center'>{achieved_target}/{aggregated_target}</p>"
                     )
             flattened_data.append(parent_row)
-            for data in salesPersonRecord.get("custom_daily_item_group_details"):
+            for data in salesPersonRecord.get("custom_daily_item_group_details", []):
                 item_date = data.get("date")
                 item_to = data.get("to_date")
-                target = data.get("target", 0) or 0
-                child_row = {
-                    "indent": 1,
-                    "sales_person": salesPerson.get("name"),
-                    "employee_id": salesPerson.get("employee"),
-                    "designation": salesPerson.get("custom_employee_designation"),
-                    "item_group": data.get("item_group"),
-                }
-                child_row.update({day: 0 for day in days_in_month})
-                if item_date and item_to:
+                if item_date and item_to and item_date <= current_date <= item_to:
+                    child_row = {
+                        "indent": 1,
+                        "sales_person": salesPerson.get("name"),
+                        "employee_id": salesPerson.get("employee"),
+                        "designation": salesPerson.get("custom_employee_designation"),
+                        "item_group": data.get("item_group"),
+                    }
+                    child_row.update({day: 0 for day in days_in_month})
                     for day in range(1, num_days + 1):
                         current_date = datetime.strptime(
                             f"{year}-{month_num:02d}-{day:02d}", "%Y-%m-%d"
@@ -305,19 +303,19 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 if acheivedTarget and acheivedTarget[0][0]
                                 else 0
                             )
-                            matched_items = [
-                                x
-                                for x in itemGroupsMargin
-                                if x.get("itemGroup") == data.get("item_group")
-                            ]
-                            acheivedSalary = acheivedTarget * matched_items[0].get(
-                                "margin", 0
-                            )
-                            child_row[f"day{day}"] = (
-                                f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
-                            )
-
-                flattened_data.append(child_row)
+                            if len(itemGroupsMargin) > 0:
+                                matched_items = [
+                                    x
+                                    for x in itemGroupsMargin
+                                    if x.get("itemGroup") == data.get("item_group")
+                                ]
+                                acheivedSalary = acheivedTarget * matched_items[0].get(
+                                    "margin", 0
+                                )
+                                child_row[f"day{day}"] = (
+                                    f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                )
+                    flattened_data.append(child_row)
             total_row = {
                 "indent": 1,
                 "sales_person": salesPerson.get("name"),
@@ -357,15 +355,16 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                             if acheivedTarget and acheivedTarget[0][0]
                             else 0
                         )
-                        matched_items = [
-                            x
-                            for x in itemGroupsMargin
-                            if x.get("itemGroup") == data.get("item_group")
-                        ]
-                        acheivedSalary = acheivedTarget * matched_items[0].get(
-                            "margin", 0
-                        )
-                        total_day_salary += acheivedSalary
+                        if len(itemGroupsMargin) > 0:
+                            matched_items = [
+                                x
+                                for x in itemGroupsMargin
+                                if x.get("itemGroup") == data.get("item_group")
+                            ]
+                            acheivedSalary = acheivedTarget * matched_items[0].get(
+                                "margin", 0
+                            )
+                            total_day_salary += acheivedSalary
                 total_acheived_salary += total_day_salary
                 total_row[f"day{day}"] = f"Rs {total_day_salary}"
             total_row["total_acheived_salary"] = f"Rs {total_acheived_salary}"
@@ -383,7 +382,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             salesPersonRecord = frappe.get_doc("Sales Person", salesPerson.get("name"))
             employee = frappe.get_doc("Employee", salesPerson.get("employee"))
             holiday_list = employee.get("holiday_list")
-            target_template = employee.get("custom_target_template") or None
+            target_template = employee.get("custom_target_template")
             holidays = frappe.get_doc("Holiday List", holiday_list).get("holidays")
             sundayDates = [
                 dates.holiday_date for dates in holidays if dates.weekly_off == 1
@@ -391,20 +390,23 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
             holidayDates = [
                 dates.holiday_date for dates in holidays if dates.weekly_off == 0
             ]
-            if employee.get("custom_target_template"):
-                itemGroupsMargin = [
-                    {"itemGroup": items.get("item_group"), "margin": items.margin}
+            itemGroupsMargin = []
+            if target_template:
+                [
+                    itemGroupsMargin.append(
+                        {"itemGroup": items.get("item_group"), "margin": items.margin}
+                    )
                     for items in frappe.get_doc(
                         "Target Breakdown", employee.get("custom_target_template")
                     ).get("itemgroups")
                 ]
-            if target_template:
                 target_breakdown = frappe.get_doc("Target Breakdown", target_template)
                 salesPersonIncludeSundays = target_breakdown.get("include_sundays")
                 salesPersonIncludeHolidays = target_breakdown.get("include_holidays")
             else:
                 salesPersonIncludeSundays = False
                 salesPersonIncludeHolidays = False
+                itemGroupsMargin = []
             parent_row = {
                 "indent": 0,
                 "sales_person": salesPerson.get("name"),
@@ -489,13 +491,13 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                     "designation": None,
                     "item_group": item_group,
                 }
-                child_row.update(
-                    {
-                        f"day{date.day}{month_names[date.month - 1]}": 0
-                        for date in date_list
-                    }
-                )
-                if item_date and item_to:
+                if item_date and item_to and item_date <= current_date <= item_to:
+                    child_row.update(
+                        {
+                            f"day{date.day}{month_names[date.month - 1]}": 0
+                            for date in date_list
+                        }
+                    )
                     for current_date in date_list:
                         fieldname = f"day{current_date.day}{month_names[current_date.month - 1]}"
                         if item_date <= current_date <= item_to:
@@ -521,61 +523,63 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 if acheivedTarget and acheivedTarget[0][0]
                                 else 0
                             )
-                            matched_items = [
-                                x
-                                for x in itemGroupsMargin
-                                if x.get("itemGroup") == data.get("item_group")
-                            ]
-                            acheivedSalary = acheivedTarget * matched_items[0].get(
-                                "margin", 0
-                            )
-                            if (
-                                not salesPersonIncludeHolidays
-                                and not salesPersonIncludeSundays
-                            ):
-                                if current_date in sundayDates:
-                                    child_row[fieldname] = (
-                                        f"<p style='color : #baba29'>WO</p>"
-                                    )
-                                elif current_date in holidayDates:
-                                    child_row[fieldname] = (
-                                        f"<p style='color : blue'>HO</p>"
-                                    )
-                                else:
-                                    child_row[fieldname] = (
-                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
-                                    )
-                            elif (
-                                not salesPersonIncludeHolidays
-                                and salesPersonIncludeSundays
-                            ):
-                                if current_date in holidayDates:
-                                    child_row[fieldname] = (
-                                        f"<p style='color : blue'>HO</p>"
-                                    )
-                                else:
-                                    child_row[fieldname] = (
-                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
-                                    )
-                            elif (
-                                salesPersonIncludeHolidays
-                                and not salesPersonIncludeSundays
-                            ):
-                                if current_date in sundayDates:
-                                    child_row[fieldname] = (
-                                        f"<p style='color : #baba29'>WO</p>"
-                                    )
-                                else:
-                                    child_row[fieldname] = (
-                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
-                                    )
-                            elif (
-                                salesPersonIncludeHolidays and salesPersonIncludeSundays
-                            ):
-                                child_row[fieldname] = (
-                                    f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                            if len(itemGroupsMargin) > 0:
+                                matched_items = [
+                                    x
+                                    for x in itemGroupsMargin
+                                    if x.get("itemGroup") == data.get("item_group")
+                                ]
+                                acheivedSalary = acheivedTarget * matched_items[0].get(
+                                    "margin", 0
                                 )
-                child_rows.append(child_row)
+                                if (
+                                    not salesPersonIncludeHolidays
+                                    and not salesPersonIncludeSundays
+                                ):
+                                    if current_date in sundayDates:
+                                        child_row[fieldname] = (
+                                            f"<p style='color : #baba29'>WO</p>"
+                                        )
+                                    elif current_date in holidayDates:
+                                        child_row[fieldname] = (
+                                            f"<p style='color : blue'>HO</p>"
+                                        )
+                                    else:
+                                        child_row[fieldname] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                        )
+                                elif (
+                                    not salesPersonIncludeHolidays
+                                    and salesPersonIncludeSundays
+                                ):
+                                    if current_date in holidayDates:
+                                        child_row[fieldname] = (
+                                            f"<p style='color : blue'>HO</p>"
+                                        )
+                                    else:
+                                        child_row[fieldname] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                        )
+                                elif (
+                                    salesPersonIncludeHolidays
+                                    and not salesPersonIncludeSundays
+                                ):
+                                    if current_date in sundayDates:
+                                        child_row[fieldname] = (
+                                            f"<p style='color : #baba29'>WO</p>"
+                                        )
+                                    else:
+                                        child_row[fieldname] = (
+                                            f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                        )
+                                elif (
+                                    salesPersonIncludeHolidays
+                                    and salesPersonIncludeSundays
+                                ):
+                                    child_row[fieldname] = (
+                                        f"<div style ='display : flex !important; justify-content: space-between;'><p style='border-right:1px solid black ; width : 50% !important'>Rs {acheivedSalary}</p><p style='width : 50% !important'>{acheivedTarget}/{aggregated_target}</p></div>"
+                                    )
+                    child_rows.append(child_row)
             flattened_data.append(parent_row)
             flattened_data.extend(child_rows)
         return flattened_data
