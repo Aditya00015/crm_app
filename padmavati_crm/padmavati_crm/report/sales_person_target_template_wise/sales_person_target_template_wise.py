@@ -303,6 +303,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 if acheivedTarget and acheivedTarget[0][0]
                                 else 0
                             )
+                            target = data.get("target", 0)
                             if len(itemGroupsMargin) > 0:
                                 matched_items = [
                                     x
@@ -517,6 +518,7 @@ def getData(month, year, salesPerson=None, from_date=None, to_date=None):
                                 if acheivedTarget and acheivedTarget[0][0]
                                 else 0
                             )
+                            target = data.get("target", 0)
                             if len(itemGroupsMargin) > 0:
                                 matched_items = [
                                     x
