@@ -54,6 +54,7 @@ doctype_js = {
     "Holiday List": "public/js/holiday_list.js",
     "Sales Person": "public/js/sales_person.js",
     "Customer": "public/js/customer.js",
+    "Customer Group": "public/js/customerGroup.js",
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
 }

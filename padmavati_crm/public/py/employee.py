@@ -869,14 +869,12 @@ def create_credit_limit(employee, credit_limit):
             "Please set the CTC for the employee before assigning a credit limit."
         )
 
-    employee_doc = frappe.get_doc("Employee", employee)
-    designation = frappe.get_doc("Designation", employee_doc.designation)
-    is_salesperson = designation.custom_is_salesperson
-
     today = datetime.today()
     last_day_of_month = calendar.monthrange(today.year, today.month)[1]
     valid_till_date = datetime(today.year, today.month, last_day_of_month)
-
+    employee_doc = frappe.get_doc("Employee", employee)
+    designation = frappe.get_doc("Designation", employee_doc.designation)
+    is_salesperson = designation.custom_is_salesperson
     sales_person_name = None
     if is_salesperson:
         sales_person_name = frappe.db.get_value(
@@ -903,8 +901,8 @@ def create_credit_limit(employee, credit_limit):
             "doctype": "Credit Limit",
             "credit_limit": int(credit_limit) / 12,
             "description": f"Assigned based on CTC of {credit_limit}",
-            "reference_doctype": "Sales Person" if is_salesperson else None,
-            "reference_name": sales_person_name if is_salesperson else None,
+            "reference_doctype": "Employee",
+            "reference_name": employee_doc.get("name") or None,
             "valid_till": valid_till_date,
         }
 
