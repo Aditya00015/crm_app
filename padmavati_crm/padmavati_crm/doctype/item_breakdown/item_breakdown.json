@@ -10,6 +10,7 @@
   "uom",
   "margin",
   "target_per_month",
+  "target_amount_per_month",
   "salary_per_month"
  ],
  "fields": [
@@ -22,7 +23,7 @@
    "options": "Item Group"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "margin",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -30,14 +31,14 @@
    "precision": "2"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "target_per_month",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Target (Per Month)"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "default": "Box",
    "fieldname": "uom",
    "fieldtype": "Link",
@@ -52,12 +53,19 @@
    "in_list_view": 1,
    "label": "Salary (Per Month)",
    "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "target_amount_per_month",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target Amount (Per Month)"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-01-07 16:44:54.041832",
+ "modified": "2025-02-10 11:51:43.041128",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Item Breakdown",

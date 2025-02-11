@@ -12,6 +12,16 @@ frappe.ui.form.on("Target Breakdown", {
             return
         }
     },
+    onload(frm) {
+        frm.set_query("designation", function () {
+            return {
+                query: "padmavati_crm.controllers.queries.customGroup_query",
+                filters: {
+                    "custom_is_salesperson" : 1
+                }
+            }
+        })
+    }
 });
 
 

@@ -96,12 +96,10 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "Sales Officer",
    "fieldname": "designation",
    "fieldtype": "Link",
    "label": "Designation",
-   "options": "Designation",
-   "read_only": 1
+   "options": "Designation"
   },
   {
    "fieldname": "overview_section",
@@ -186,7 +184,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-01-08 15:13:12.603342",
+ "modified": "2025-02-10 12:08:08.606285",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Breakdown",

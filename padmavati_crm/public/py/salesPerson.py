@@ -103,6 +103,7 @@ def employee_details(employee_name):
                 {
                     "itemGroup": itemGroups.get("item_group"),
                     "target": itemGroups.get("target_per_month"),
+                    "target_amount": itemGroups.get("target_amount_per_month"),
                 }
             )
             for itemGroups in templateDetail.get("itemgroups")
@@ -121,6 +122,9 @@ def employee_details(employee_name):
                     "to_date": last_day_current_month,
                     "target_type": "Template Based",
                     "target": round(data.get("target") / currentMonthsWorkingDays),
+                    "target_amount": round(
+                        data.get("target_amount") / currentMonthsWorkingDays
+                    ),
                     "included_sundays": templateDetail.get("include_sundays"),
                     "consider_holiday_list": templateDetail.get("include_holidays"),
                     "holiday_list": templateDetail.get("holiday_list"),
@@ -215,6 +219,7 @@ def updateTemplateSPTarget():
                     {
                         "itemGroup": itemgroups.get("item_group"),
                         "target": itemgroups.get("target_per_month"),
+                        "target_amount": itemgroups.get("target_amount_per_month"),
                     }
                 )
             for items in itemGroupData:
@@ -226,6 +231,9 @@ def updateTemplateSPTarget():
                         "to_date": nextMonthLastdate,
                         "target_type": "Template Based",
                         "target": round(items.get("target") / workingDays),
+                        "target_amount": round(
+                            items.get("target_amount") / workingDays
+                        ),
                         "included_sundays": employeeTargetTemplateRecord.get(
                             "include_sundays"
                         ),

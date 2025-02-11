@@ -280,6 +280,7 @@ class CustomEmployee(Employee):
                     {
                         "itemGroup": itemgroups.get("item_group"),
                         "target": itemgroups.get("target_per_month"),
+                        "target_amount": itemgroups.get("target_amount_per_month"),
                     }
                 )
         for items in itemGroupData:
@@ -291,6 +292,7 @@ class CustomEmployee(Employee):
                         "to_date": last_day_current_month,
                         "target_type": "Template Based",
                         "target": round(items.get("target") / currentMonthsWorkingDays),
+                        "target_amount": round(items.get("target_amount") / currentMonthsWorkingDays),
                         "included_sundays": templateRecord.get(
                             "include_sundays"
                         ),
