@@ -149,7 +149,7 @@ override_doctype_class = {
     "Event": "padmavati_crm.public.py.event.customEvent",
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
-    "Address": "padmavati_crm.public.py.address.customAddress"
+    "Address": "padmavati_crm.public.py.address.customAddress",
 }
 
 # Document Events

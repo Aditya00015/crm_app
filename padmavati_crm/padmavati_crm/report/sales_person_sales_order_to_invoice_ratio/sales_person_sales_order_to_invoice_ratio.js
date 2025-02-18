@@ -24,19 +24,5 @@ frappe.query_reports['Sales Person Sales Order to Invoice ratio'] = {
       options: 'Sales Person',
       default: ''
     },
-    {
-	fieldname: 'sales_order',
-	label: __('Sales Order'),
-	fieldtype: 'Link',
-	options: 'Sales Order',
-	default: ''
-   },
-   {
-	fieldname: 'sales_invoice',
-	label: __('Sales Invoice'),
-	fieldtype: 'Link',
-	options: 'Sales Invoice',
-	default: ''
-   }
   ]
 }
