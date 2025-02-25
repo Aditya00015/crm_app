@@ -87,7 +87,6 @@ frappe.ui.form.on('Lead', {
     if (frm.doc.qualification_status === 'In Process') {
       frm.add_custom_button(
         __('Create Customer', function () {
-          console.log('Customer Created')
         })
       )
     }

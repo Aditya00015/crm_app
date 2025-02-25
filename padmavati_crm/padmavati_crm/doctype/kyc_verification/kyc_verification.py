@@ -1,0 +1,178 @@
+# Copyright (c) 2025, Sanskar and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe.model.document import Document
+from frappe.model.mapper import get_mapped_doc
+
+
+class KYCVerification(Document):
+    def before_insert(self):
+        self.status = "Requested"
+        group = self.get_UserGroup()
+        kyc_docs = frappe.get_all("KYC Documents", 
+                              filters={"customer_group": group}, 
+                              fields=["name"])
+        self.set("document_checklist", [])
+        for doc in kyc_docs:
+            self.append("document_checklist", {
+                "document_name": doc.name,  # Assuming there's a link field for KYC Document
+                # "document_name": doc.document_name,
+                # "required": doc.required
+            })
+
+        # self.save()
+
+    @frappe.whitelist()
+    def contact_number(self):
+        if self.reference_type:
+            contact_name = frappe.db.get_value("Dynamic Link", 
+                                               {"link_doctype": self.reference_type, 
+                                                "link_name": self.reference_name, 
+                                                "parenttype": "Contact"}, 
+                                               "parent")
+            if contact_name:
+                mobile_no = frappe.db.get_value("Contact Phone", 
+                                                {"parent": contact_name, 
+                                                 "parentfield": "phone_nos", 
+                                                 "is_primary_mobile_no": 1}, 
+                                                "phone")
+                if mobile_no:
+                    return mobile_no
+        return None
+    @frappe.whitelist()
+    def get_address(self):
+        if self.reference_type:
+            address_name = frappe.db.get_value("Dynamic Link", 
+                                               {"link_doctype": self.reference_type, 
+                                                "link_name": self.reference_name, 
+                                                "parenttype": "Address"}, 
+                                               "parent")
+            if address_name:
+                address = frappe.db.get_value("Address", 
+                                              {"name": address_name}, 
+                                              ["address_line1", "address_line2", "city", "state", "pincode", "country"], 
+                                              as_dict=True)
+                if address:
+                    return address
+        return None
+
+    @frappe.whitelist()
+    def get_UserGroup(self):
+        if self.reference_type:
+            group_field_mapping = {
+                "Customer": "customer_group",
+                "Supplier": "supplier_group",
+                "Sales Partner": "partner_type"
+            }
+
+            group_field = group_field_mapping.get(self.reference_type)
+
+            if group_field:
+                group = frappe.db.get_value(self.reference_type, self.reference_name, group_field)
+                return group
+            else:
+                frappe.throw(f"Group field not defined for {self.reference_type}")
+
+
+
+@frappe.whitelist()
+def kyc_verification_request(source_name, target_doc=None):
+    def postprocess(source, target):
+        target.requested_doc = "Sales Person"
+        target.request_from = source.custom_sales_person
+        target.reference_type = "Customer"
+        target.reference_name = source.name
+        target.group = source.customer_group
+        target.name1 = source.customer_name
+        
+        contact_name = frappe.db.get_value("Dynamic Link", 
+                                               {"link_doctype": target.reference_type, 
+                                                "link_name": target.reference_name, 
+                                                "parenttype": "Contact"}, 
+                                               "parent")
+        print("\n\n\n\n\n\n",contact_name)
+        if contact_name:
+                mobile_no = frappe.db.get_value("Contact Phone", 
+                                                {"parent": contact_name, 
+                                                 "parentfield": "phone_nos", 
+                                                 "is_primary_mobile_no": 1}, 
+                                                "phone")
+                if mobile_no:
+                    target.contact_no = mobile_no
+
+        address_name = frappe.db.get_value(
+            "Dynamic Link",
+            {
+                "link_doctype": target.reference_type,
+                "link_name": target.reference_name,
+                "parenttype": "Address"
+            },
+            "parent"
+        )
+        
+        if address_name:
+            address = frappe.db.get_value(
+                "Address",
+                {"name": address_name},
+                ["address_line1", "address_line2", "city", "state", "pincode", "country"],
+                as_dict=True
+            )
+            if address:
+                target.address = ", ".join(
+                    filter(None, [
+                        address.get("address_line1"),
+                        address.get("address_line2"),
+                        address.get("city"),
+                        address.get("state"),
+                        address.get("pincode"),
+                        address.get("country")
+                    ])
+                )
+            else:
+                target.address = "Address not found"
+        else:
+            target.address = "No linked address"
+
+    doclist = get_mapped_doc(
+        "Customer",
+        source_name,
+        {
+            "Customer": {
+                "doctype": "KYC Verification",
+                "field_map": {
+                    "name": "reference_name",
+                    "customer_group": "group",
+                    "mobile_no": "mobile",
+                },
+            },
+        },
+        target_doc,
+        postprocess
+    )
+    return doclist
+
+
+
+@frappe.whitelist()
+def add_meeting_agendas(meeting_id, source_name):
+    """Add only new meeting agendas from Meeting Schedule, avoiding duplicates."""
+    meeting = frappe.get_doc("Meeting", meeting_id)
+    meeting_schedule = frappe.get_doc("Meeting Schedule", source_name)
+
+    existing_agendas = {agenda.meeting_agenda for agenda in meeting.actionables}
+
+    for agenda in meeting_schedule.meeting_agendas:
+        if agenda.meeting_agenda not in existing_agendas:
+            meeting.append(
+                "actionables",
+                {"meeting_agenda": agenda.meeting_agenda, "date": agenda.date},
+            )
+    meeting.meeting_from = meeting_schedule.scheduled_from
+    meeting.meeting_to = meeting_schedule.scheduled_to
+    meeting.workflow_state = "Meeting Started"
+    meeting.meeting_schedule = source_name
+    meeting.meeting_agenda = meeting_schedule.meeting_schedule_agenda
+
+    meeting.save()
+    meeting.reload()

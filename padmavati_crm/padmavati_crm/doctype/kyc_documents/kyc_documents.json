@@ -6,7 +6,10 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "document_name"
+  "document_name",
+  "customer_group",
+  "suppler_group",
+  "sales_partner"
  ],
  "fields": [
   {
@@ -14,14 +17,32 @@
    "fieldtype": "Data",
    "label": "Document Name",
    "unique": 1
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "suppler_group",
+   "fieldtype": "Link",
+   "label": "Suppler Group",
+   "options": "Supplier Group"
+  },
+  {
+   "fieldname": "sales_partner",
+   "fieldtype": "Link",
+   "label": "Sales Partner",
+   "options": "Sales Partner"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-09-02 17:44:11.233702",
+ "modified": "2025-02-24 17:14:41.091166",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
- "name": "Lead KYC Documents",
+ "name": "KYC Documents",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

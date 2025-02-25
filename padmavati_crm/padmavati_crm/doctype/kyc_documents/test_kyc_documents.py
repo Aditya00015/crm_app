@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestLeadKYCDocuments(FrappeTestCase):
+class TestKYCDocuments(FrappeTestCase):
 	pass
