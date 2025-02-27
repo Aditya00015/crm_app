@@ -9,19 +9,29 @@ from frappe.model.mapper import get_mapped_doc
 class KYCVerification(Document):
     def before_insert(self):
         self.status = "Requested"
-        group = self.get_UserGroup()
-        kyc_docs = frappe.get_all("KYC Documents", 
-                              filters={"customer_group": group}, 
-                              fields=["name"])
+
+        group_str = self.get_UserGroup()  
+        groups = [g.strip() for g in group_str.split(",")] if group_str else []
+
+        if not groups:
+            return
+
+        query = """
+            SELECT kyc.name, wcg.customer_group
+            FROM `tabKYC Documents` kyc
+            LEFT JOIN `tabWarehouse Customer Group` wcg ON kyc.name = wcg.parent
+            WHERE kyc.docstatus < 2
+            AND wcg.customer_group IN ({})
+        """.format(", ".join(["%s"] * len(groups)))
+
+        kyc_docs = frappe.db.sql(query, tuple(groups), as_dict=True)
+
         self.set("document_checklist", [])
         for doc in kyc_docs:
             self.append("document_checklist", {
-                "document_name": doc.name,  # Assuming there's a link field for KYC Document
-                # "document_name": doc.document_name,
-                # "required": doc.required
+                "document_name": doc["name"]
             })
 
-        # self.save()
 
     @frappe.whitelist()
     def contact_number(self):

@@ -20,9 +20,9 @@
   },
   {
    "fieldname": "customer_group",
-   "fieldtype": "Link",
+   "fieldtype": "Table MultiSelect",
    "label": "Customer Group",
-   "options": "Customer Group"
+   "options": "Warehouse Customer Group"
   },
   {
    "fieldname": "suppler_group",
@@ -32,14 +32,14 @@
   },
   {
    "fieldname": "sales_partner",
-   "fieldtype": "Link",
+   "fieldtype": "Table MultiSelect",
    "label": "Sales Partner",
-   "options": "Sales Partner"
+   "options": "Multiselect Sales Partner"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-25 11:58:07.358895",
+ "modified": "2025-02-27 16:35:30.261736",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Documents",
