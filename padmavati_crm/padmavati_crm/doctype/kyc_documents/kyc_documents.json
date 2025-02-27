@@ -26,9 +26,9 @@
   },
   {
    "fieldname": "suppler_group",
-   "fieldtype": "Link",
+   "fieldtype": "Table MultiSelect",
    "label": "Suppler Group",
-   "options": "Supplier Group"
+   "options": "Multiselect Supplier Group"
   },
   {
    "fieldname": "sales_partner",
@@ -39,7 +39,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-24 17:14:41.091166",
+ "modified": "2025-02-25 11:58:07.358895",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Documents",

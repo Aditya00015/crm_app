@@ -91,7 +91,6 @@ def kyc_verification_request(source_name, target_doc=None):
                                                 "link_name": target.reference_name, 
                                                 "parenttype": "Contact"}, 
                                                "parent")
-        print("\n\n\n\n\n\n",contact_name)
         if contact_name:
                 mobile_no = frappe.db.get_value("Contact Phone", 
                                                 {"parent": contact_name, 
@@ -154,6 +153,8 @@ def kyc_verification_request(source_name, target_doc=None):
 
 
 
+
+
 @frappe.whitelist()
 def add_meeting_agendas(meeting_id, source_name):
     """Add only new meeting agendas from Meeting Schedule, avoiding duplicates."""
@@ -176,3 +177,9 @@ def add_meeting_agendas(meeting_id, source_name):
 
     meeting.save()
     meeting.reload()
+
+
+
+
+
+
