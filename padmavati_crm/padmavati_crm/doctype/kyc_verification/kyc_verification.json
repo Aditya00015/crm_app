@@ -21,7 +21,10 @@
   "company",
   "status",
   "kyc_documents_tab",
-  "document_checklist"
+  "document_checklist",
+  "shop_inside_photo",
+  "shop_outside_photo",
+  "owner_photo"
  ],
  "fields": [
   {
@@ -114,11 +117,26 @@
    "fieldname": "valid_to",
    "fieldtype": "Date",
    "label": "Valid To"
+  },
+  {
+   "fieldname": "shop_inside_photo",
+   "fieldtype": "Attach",
+   "label": "Shop Inside Photo"
+  },
+  {
+   "fieldname": "shop_outside_photo",
+   "fieldtype": "Attach",
+   "label": "Shop Outside Photo"
+  },
+  {
+   "fieldname": "owner_photo",
+   "fieldtype": "Attach",
+   "label": "Owner Photo"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-24 11:28:30.278373",
+ "modified": "2025-03-03 16:16:49.659921",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",
