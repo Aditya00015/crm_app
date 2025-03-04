@@ -49,6 +49,14 @@ class KYCVerification(Document):
                                                 "phone")
                 if mobile_no:
                     return mobile_no
+            if contact_name:
+                email_ids = frappe.db.get_value("Contact Email", 
+                                                {"parent": contact_name, 
+                                                 "parentfield": "email_ids", 
+                                                 "is_primary": 1}, 
+                                                "email_id")
+                if email_ids:
+                    return email_ids
         return None
     @frappe.whitelist()
     def get_address(self):
@@ -95,6 +103,8 @@ def kyc_verification_request(source_name, target_doc=None):
         target.reference_name = source.name
         target.group = source.customer_group
         target.name1 = source.customer_name
+        target.industry_type = source.industry
+        target.website=source.website
         
         contact_name = frappe.db.get_value("Dynamic Link", 
                                                {"link_doctype": target.reference_type, 
@@ -109,6 +119,14 @@ def kyc_verification_request(source_name, target_doc=None):
                                                 "phone")
                 if mobile_no:
                     target.contact_no = mobile_no
+        if contact_name:
+                email_ids = frappe.db.get_value("Contact Email", 
+                                                {"parent": contact_name, 
+                                                 "parentfield": "email_ids", 
+                                                 "is_primary": 1}, 
+                                                "email_id")
+                if email_ids:
+                    target.email_address= email_ids
 
         address_name = frappe.db.get_value(
             "Dynamic Link",
@@ -153,6 +171,7 @@ def kyc_verification_request(source_name, target_doc=None):
                     "name": "reference_name",
                     "customer_group": "group",
                     "mobile_no": "mobile",
+                    "email_ids":"email_address"
                 },
             },
         },

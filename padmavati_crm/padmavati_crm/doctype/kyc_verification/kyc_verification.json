@@ -12,6 +12,7 @@
   "reference_name",
   "name1",
   "contact_no",
+  "email_address",
   "group",
   "valid_from",
   "valid_to",
@@ -20,6 +21,8 @@
   "address",
   "company",
   "status",
+  "industry_type",
+  "website",
   "kyc_documents_tab",
   "document_checklist",
   "shop_inside_photo",
@@ -132,11 +135,27 @@
    "fieldname": "owner_photo",
    "fieldtype": "Attach",
    "label": "Owner Photo"
+  },
+  {
+   "fieldname": "industry_type",
+   "fieldtype": "Link",
+   "label": "Industry Type",
+   "options": "Industry Type"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website"
+  },
+  {
+   "fieldname": "email_address",
+   "fieldtype": "Data",
+   "label": "Email Address"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-03 16:16:49.659921",
+ "modified": "2025-03-04 16:08:32.228733",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",
