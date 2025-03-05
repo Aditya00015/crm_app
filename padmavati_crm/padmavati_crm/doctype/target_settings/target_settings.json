@@ -6,7 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "designations",
-  "sales_target_grace_period_days"
+  "sales_target_grace_period_days",
+  "day_for_a_kyc_verification_expiry_days"
  ],
  "fields": [
   {
@@ -20,12 +21,17 @@
    "fieldtype": "Table MultiSelect",
    "label": "Designations",
    "options": "Template Assignees"
+  },
+  {
+   "fieldname": "day_for_a_kyc_verification_expiry_days",
+   "fieldtype": "Data",
+   "label": "Day for a KYC Verification Expiry Days"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-01-08 11:51:55.166557",
+ "modified": "2025-03-05 16:14:38.178892",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Settings",

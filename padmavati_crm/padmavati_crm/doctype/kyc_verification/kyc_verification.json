@@ -18,6 +18,7 @@
   "valid_to",
   "column_break_ukiw",
   "verifier",
+  "verifier_photo",
   "address",
   "company",
   "status",
@@ -109,7 +110,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "\nRequested\nVerified\nReject"
+   "options": "\nRequested\nVerified\nReject\nVisit Completed"
   },
   {
    "fieldname": "valid_from",
@@ -151,11 +152,16 @@
    "fieldname": "email_address",
    "fieldtype": "Data",
    "label": "Email Address"
+  },
+  {
+   "fieldname": "verifier_photo",
+   "fieldtype": "Attach",
+   "label": "Verifier Photo"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-04 16:08:32.228733",
+ "modified": "2025-03-05 16:48:41.382749",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",

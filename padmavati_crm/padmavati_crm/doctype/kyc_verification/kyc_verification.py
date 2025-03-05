@@ -4,11 +4,16 @@
 import frappe
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
+from datetime import datetime,timedelta
+
+
+    
+
 
 
 class KYCVerification(Document):
     def before_insert(self):
-        self.status = "Requested"
+        self.update_status()  # Ensure status is updated based on verifier_photo
 
         group_str = self.get_UserGroup()  
         groups = [g.strip() for g in group_str.split(",")] if group_str else []
@@ -29,8 +34,38 @@ class KYCVerification(Document):
         self.set("document_checklist", [])
         for doc in kyc_docs:
             self.append("document_checklist", {
-                "document_name": doc["name"]
+                "document_name": doc["name"],
+                "status": "Pending"
             })
+
+        self.set_verification_dates() 
+
+    def validate(self):
+        self.update_status() 
+        self.set_verification_dates()
+
+    def update_status(self):
+        """Update the status based on verifier_photo."""
+        if self.verifier_photo and self.status not in ["Verified"]: 
+            self.status = "Visit Completed"
+
+    def set_verification_dates(self):
+        """Set valid_from to current date and valid_to based on expiry days if status is Verified."""
+        if self.status == "Verified":
+            value = frappe.db.get_single_value("Target Settings", "day_for_a_kyc_verification_expiry_days")
+            if value:
+                try:
+                    expiry_days = int(value)  # Convert to integer
+                    self.valid_from = datetime.now()
+                    self.valid_to = datetime.now() + timedelta(days=expiry_days)
+                except ValueError:
+                    frappe.throw("Invalid value for KYC verification expiry days. Please enter a valid number.")
+
+                
+
+
+            
+            
 
 
     @frappe.whitelist()
