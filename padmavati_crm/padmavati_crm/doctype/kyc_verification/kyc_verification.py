@@ -13,6 +13,7 @@ from datetime import datetime,timedelta
 
 class KYCVerification(Document):
     def before_insert(self):
+        self.status = "Requested"
         self.update_status()  # Ensure status is updated based on verifier_photo
 
         group_str = self.get_UserGroup()  
