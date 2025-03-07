@@ -10,6 +10,7 @@
   "request_from",
   "reference_type",
   "reference_name",
+  "customer_company_name",
   "name1",
   "contact_no",
   "email_address",
@@ -157,11 +158,17 @@
    "fieldname": "verifier_photo",
    "fieldtype": "Attach",
    "label": "Verifier Photo"
+  },
+  {
+   "fieldname": "customer_company_name",
+   "fieldtype": "Data",
+   "label": "Customer Company Name",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-05 16:48:41.382749",
+ "modified": "2025-03-07 18:30:05.733296",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",

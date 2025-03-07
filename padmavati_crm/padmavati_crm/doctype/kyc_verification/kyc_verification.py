@@ -44,11 +44,22 @@ class KYCVerification(Document):
     def validate(self):
         self.update_status() 
         self.set_verification_dates()
+        self.fetch_customer_company()
 
     def update_status(self):
         """Update the status based on verifier_photo."""
         if self.verifier_photo and self.status not in ["Verified"]: 
             self.status = "Visit Completed"
+
+    def fetch_customer_company(self):
+        """Fetch customer company from KYC Documents."""
+        if self.reference_type == "Customer":
+            customerLeadID = frappe.db.get_value("Customer", {"name" : self.reference_name}, "lead_name")
+            if customerLeadID:
+                pass
+                leadDetails = frappe.db.get_value("Lead", {"name" : customerLeadID}, "company_name")
+                self.customer_company_name = leadDetails if leadDetails else None
+
 
     def set_verification_dates(self):
         """Set valid_from to current date and valid_to based on expiry days if status is Verified."""
