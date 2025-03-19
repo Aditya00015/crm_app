@@ -27,7 +27,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Card Break"
    },
    {
@@ -45,7 +44,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -63,7 +61,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -81,7 +78,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -99,7 +95,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -117,7 +112,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -135,7 +129,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -153,7 +146,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Card Break"
    },
    {
@@ -171,7 +163,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -189,7 +180,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -207,7 +197,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -225,7 +214,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -243,7 +231,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Card Break"
    },
    {
@@ -261,7 +248,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -279,7 +265,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Card Break"
    },
    {
@@ -297,7 +282,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -315,7 +299,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -333,7 +316,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -351,7 +333,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -369,7 +350,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    },
    {
@@ -387,7 +367,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Card Break"
    },
    {
@@ -405,7 +384,6 @@
     "parent": "Target",
     "parentfield": "links",
     "parenttype": "Workspace",
-    "report_ref_doctype": null,
     "type": "Link"
    }
   ],
