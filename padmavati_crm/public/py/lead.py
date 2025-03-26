@@ -52,13 +52,8 @@ def _make_customer(source_name, target_doc=None, ignore_permissions=False):
         target.custom_mobile = source.mobile_no
         target.custom_surname = source.last_name
         target.customer_group = source.custom_lead_group
-        target.custom_area = source.custom_area
-        target.custom_society = source.custom_society
-        target.custom_sub_society = source.custom_sub_society
-        target.custom_street = source.custom_street
         target.custom_customer_group_alias = source.custom_lead_group_alias
-        # target.custom_latitude = source.custom_latitude
-        # target.custom_longitude = source.custom_longitude
+        
 
     doclist = get_mapped_doc(
         "Lead",
