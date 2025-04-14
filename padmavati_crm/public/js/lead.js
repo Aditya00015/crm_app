@@ -57,10 +57,6 @@ frappe.ui.form.on('Lead', {
                 .catch(err => {
                   console.error(err)
                 })
-            } else {
-              // If the logged-in user is Administrator, set default value for custom_sales_person
-              frm.set_value('custom_sales_person', 'Sales Team')
-              frm.refresh_field('custom_sales_person')
             }
           }
     },
