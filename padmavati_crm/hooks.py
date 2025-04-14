@@ -175,6 +175,7 @@ doc_events = {
         "on_submit": "padmavati_crm.public.py.salesorder.check_and_update_credit_limit",
         "on_cancel":"padmavati_crm.public.py.salesorder.cancel_credit_limit_entry",
         "on_update_after_submit": "padmavati_crm.public.py.salesorder.restore_credit_after_cash_collection",
+        "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
     # "Delivery Note": {
     #     "on_update_after_submit": "padmavati_crm.public.py.delivery_note.restore_credit_after_cash_collection"
