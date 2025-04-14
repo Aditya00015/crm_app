@@ -166,3 +166,13 @@ def create_credit_limit_entry(
     )
     entry.insert(ignore_permissions=True)
     frappe.db.commit()
+
+
+def validate_sales_order(doc, method):
+    if doc.custom_sales_person and (not doc.sales_team or len(doc.sales_team) == 0):
+        doc.append("sales_team", {
+            "sales_person": doc.custom_sales_person,
+            "allocated_percentage": 100,
+            "incentives": doc.rounded_total,
+        })
+

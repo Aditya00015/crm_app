@@ -76,3 +76,6 @@ def autoFetchCoords():
             frappe.log_error(f"Error updating coordinates for Address {address.name}: {str(e)}")
         address_doc.save()
         frappe.db.commit()
+
+
+
