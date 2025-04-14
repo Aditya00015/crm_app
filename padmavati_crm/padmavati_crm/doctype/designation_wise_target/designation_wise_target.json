@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{designation}-{MM}-{YYYY}-{##}",
+ "creation": "2024-11-05 13:28:39.625005",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "designation",
+  "per_day_lead_target",
+  "per_day_revisit_target",
+  "per_order_margin",
+  "default_item_group",
+  "include_sundays",
+  "consider_holidays",
+  "enable"
+ ],
+ "fields": [
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "per_day_lead_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Per day Lead Target",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "per_day_revisit_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Per day Revisit Target",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "per_order_margin",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Per Order Margin",
+   "precision": "2",
+   "set_only_once": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "include_sundays",
+   "fieldtype": "Check",
+   "label": "Include Sundays",
+   "set_only_once": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "consider_holidays",
+   "fieldtype": "Check",
+   "label": "Consider Holidays",
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "default_item_group",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Default Item Group",
+   "options": "Item Group",
+   "set_only_once": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enable"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-12-05 11:22:45.505873",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Designation Wise Target",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

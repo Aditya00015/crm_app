@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-01-07 12:52:18.324540",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_group",
+  "uom",
+  "margin",
+  "target_per_month",
+  "target_amount_per_month",
+  "salary_per_month"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Group",
+   "options": "Item Group"
+  },
+  {
+   "columns": 1,
+   "fieldname": "margin",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Margin",
+   "precision": "2"
+  },
+  {
+   "columns": 1,
+   "fieldname": "target_per_month",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target (Per Month)"
+  },
+  {
+   "columns": 1,
+   "default": "Box",
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "columns": 2,
+   "fieldname": "salary_per_month",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Salary (Per Month)",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "target_amount_per_month",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target Amount (Per Month)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-02-10 11:51:43.041128",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Item Breakdown",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

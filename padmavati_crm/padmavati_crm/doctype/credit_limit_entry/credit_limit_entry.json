@@ -1,0 +1,212 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-04-04 16:47:22.114711",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "details_section",
+  "type",
+  "column_break_rrrw",
+  "entry_date",
+  "employee_details_section",
+  "employee",
+  "user",
+  "company",
+  "column_break_dahn",
+  "basic_salary",
+  "salary_component",
+  "allocation_details_section",
+  "record_id",
+  "allotted_credit",
+  "column_break_vwdo",
+  "status",
+  "attendance_date",
+  "record_details_section",
+  "customer",
+  "reference_doctype",
+  "reference_docname",
+  "column_break_ozte",
+  "credit_used",
+  "returned_credit",
+  "remaining_credit",
+  "section_break_yubm",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Allotted\nDeducted\nReimbursed"
+  },
+  {
+   "fieldname": "column_break_rrrw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "entry_date",
+   "fieldtype": "Date",
+   "label": "Entry Date"
+  },
+  {
+   "bold": 1,
+   "fieldname": "employee_details_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "employee.user_id",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break_dahn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "salary_component",
+   "fieldtype": "Link",
+   "label": "Salary Component",
+   "options": "Salary Component"
+  },
+  {
+   "fieldname": "basic_salary",
+   "fieldtype": "Int",
+   "label": "Basic Salary"
+  },
+  {
+   "bold": 1,
+   "depends_on": "eval:doc.type === \"Allotted\";",
+   "fieldname": "allocation_details_section",
+   "fieldtype": "Section Break",
+   "label": "Allocation Details"
+  },
+  {
+   "fieldname": "record_id",
+   "fieldtype": "Link",
+   "label": "Record ID",
+   "options": "Attendance"
+  },
+  {
+   "fieldname": "allotted_credit",
+   "fieldtype": "Currency",
+   "label": "Allotted Credit"
+  },
+  {
+   "fieldname": "column_break_vwdo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status"
+  },
+  {
+   "fieldname": "remaining_credit",
+   "fieldtype": "Currency",
+   "label": "Remaining Credit"
+  },
+  {
+   "depends_on": "eval:doc.type == \"Deducted\"\n",
+   "fieldname": "credit_used",
+   "fieldtype": "Currency",
+   "label": "Credit Used "
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "column_break_ozte",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.type == \"Reimbursed\"",
+   "fieldname": "returned_credit",
+   "fieldtype": "Currency",
+   "label": "Returned Credit"
+  },
+  {
+   "depends_on": "eval:doc.type != \"Allotted\"",
+   "fieldname": "record_details_section",
+   "fieldtype": "Section Break",
+   "label": "Record Details"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Docname",
+   "options": "reference_doctype"
+  },
+  {
+   "fetch_from": "record_id.attendance_date",
+   "fieldname": "attendance_date",
+   "fieldtype": "Date",
+   "label": "Attendance Date"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_yubm",
+   "fieldtype": "Section Break"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-04-10 15:08:43.465779",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Credit limit Entry",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

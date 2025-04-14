@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-09-10 18:29:13.642896",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "target_setting_section",
+  "target_achieve_criteria"
+ ],
+ "fields": [
+  {
+   "fieldname": "target_achieve_criteria",
+   "fieldtype": "Select",
+   "label": "Target Achieve Criteria",
+   "options": "Sales Order\nSales Invoice\nDelivery Note"
+  },
+  {
+   "fieldname": "target_setting_section",
+   "fieldtype": "Section Break",
+   "label": "Target Setting"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-09-10 18:36:32.902960",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Sales  Person Setting",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
