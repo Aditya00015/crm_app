@@ -175,6 +175,4 @@ def validate_sales_order(doc, method):
             "allocated_percentage": 100,
             "incentives": doc.rounded_total,
         })
-        doc.save()
-        frappe.db.commit()
 
