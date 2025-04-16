@@ -15,7 +15,7 @@ frappe.ui.form.on('Customer', {
     let user_email = frappe.session.user_email
 
     if (frm.is_new()) {
-      if (frappe.session.logged_in_user !== 'Administrator') {
+      if (!frm.doc.custom_sales_person && frappe.session.logged_in_user !== 'Administrator')        {
         // Fetch employee details based on user_email
         frappe.db
           .get_value('Employee', { user_id: user_email }, [
@@ -64,10 +64,6 @@ frappe.ui.form.on('Customer', {
           .catch(err => {
             console.error(err)
           })
-      } else {
-        // If the logged-in user is Administrator, set default value for custom_sales_person
-        frm.set_value('custom_sales_person', '')
-        frm.refresh_field('custom_sales_person')
       }
     }
   }

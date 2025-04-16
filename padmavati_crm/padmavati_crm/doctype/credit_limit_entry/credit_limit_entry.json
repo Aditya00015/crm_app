@@ -44,7 +44,7 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
-   "options": "Allotted\nDeducted\nReimbursed"
+   "options": "Allotted\nDeducted\nAdjusted"
   },
   {
    "fieldname": "column_break_rrrw",
@@ -144,7 +144,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "depends_on": "eval:doc.type == \"Reimbursed\"",
+   "depends_on": "eval:doc.type == \"Adjusted\"",
    "fieldname": "returned_credit",
    "fieldtype": "Currency",
    "label": "Returned Credit"
@@ -187,7 +187,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-04-10 15:08:43.465779",
+ "modified": "2025-04-16 15:40:17.165884",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Credit limit Entry",
