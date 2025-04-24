@@ -68,20 +68,20 @@ frappe.ui.form.on("Employee", {
           );
         }, __("Utilities"));
       }
-      frm.add_custom_button(__('Assign Credit Limit'), function () {
-        frappe.call({
-          method: "padmavati_crm.public.py.employee.create_credit_limit",
-          args: {
-            employee: frm.doc.name,
-            credit_limit: frm.doc.ctc
-          },
-          callback: function (response) {
-            if (response.message) {
-              frappe.msgprint(__('Credit limit assigned successfully!'));
-            }
-          },
-        });
-      }, __("Utilities"));
+      // frm.add_custom_button(__('Assign Credit Limit'), function () {
+      //   frappe.call({
+      //     method: "padmavati_crm.public.py.employee.create_credit_limit",
+      //     args: {
+      //       employee: frm.doc.name,
+      //       credit_limit: frm.doc.ctc
+      //     },
+      //     callback: function (response) {
+      //       if (response.message) {
+      //         frappe.msgprint(__('Credit limit assigned successfully!'));
+      //       }
+      //     },
+      //   });
+      // }, __("Utilities"));
     }
   },
   custom_target_template(frm) {

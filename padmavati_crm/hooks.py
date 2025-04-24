@@ -172,9 +172,9 @@ doc_events = {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
      "Sales Order": {
-        "on_submit": "padmavati_crm.public.py.salesorder.check_and_update_credit_limit",
-        "on_cancel":"padmavati_crm.public.py.salesorder.cancel_credit_limit_entry",
-        "on_update_after_submit": "padmavati_crm.public.py.salesorder.restore_credit_after_cash_collection",
+        # "on_submit": "padmavati_crm.public.py.salesorder.check_and_update_credit_limit",
+        # "on_cancel":"padmavati_crm.public.py.salesorder.cancel_credit_limit_entry",
+        # "on_update_after_submit": "padmavati_crm.public.py.salesorder.restore_credit_after_cash_collection",
         "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
     # "Delivery Note": {
@@ -191,21 +191,21 @@ scheduler_events = {
     "update_employee_target": {
         "55 23 * * *": ["padmavati_crm.public.py.employee.update_employee_target"]
     },
-    "update_credit_limit_enque": {
-        "55 23 * * *": [
-            "padmavati_crm.public.py.employee.update_credit_limit_valid_till"
-        ]
-    },
+    # "update_credit_limit_enque": {
+    #     "55 23 * * *": [
+    #         "padmavati_crm.public.py.employee.update_credit_limit_valid_till"
+    #     ]
+    # },
     "monthly_template_target_update": {
         "00 23 * * *": [
             "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
         ]
     },
-    "allocate_credit_limit": {
-        "00 06 * * *": [
-            "padmavati_crm.public.py.employee.allocate_credit_limit"
-        ]
-    },
+    # "allocate_credit_limit": {
+    #     "00 06 * * *": [
+    #         "padmavati_crm.public.py.employee.allocate_credit_limit"
+    #     ]
+    # },
     "autoFetchCoords": {
         "*/1 * * * *": [
             "padmavati_crm.public.py.address.autoFetchCoords"
