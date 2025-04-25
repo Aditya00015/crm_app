@@ -288,4 +288,6 @@ fixtures = [
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
     {"dt": "Letter Head"},
+    {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User"]]]},
+    {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User"]]]},
 ]
