@@ -1,5 +1,12 @@
 frappe.ui.form.on('Customer', {
   refresh: function (frm) {
+    if (frm.doc.__onload && frm.doc.__onload.dashboard_info) {
+      let info = frm.doc.__onload.dashboard_info[0];  // usually single company
+          frm.dashboard.add_indicator(
+              __("Customer Cash  Collected: {0}", [format_currency(info.total_advance, info.currency)]),
+              "purple"
+          );
+  }
     frm.add_custom_button(
       __('KYC Request'),
       function () {
