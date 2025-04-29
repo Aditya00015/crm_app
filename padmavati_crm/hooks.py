@@ -151,7 +151,7 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
-    "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
+    # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
 
 }
 
