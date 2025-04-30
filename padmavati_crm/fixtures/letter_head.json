@@ -28,7 +28,7 @@
   "disabled": 0,
   "docstatus": 0,
   "doctype": "Letter Head",
-  "footer": "<p style=\"padding: 0 0 0 6px !important; font-weight: bold !important;\">\n    303-305, Time Square Building, Opp - ISCON Arcade, C.G Road, Navrangpura, Ahmedabad, Gujarat-380009 Phone no: 7777932777 Email: alpeshdoshi2006@gmail.com\n</p>",
+  "footer": "<p style=\"padding: 5px 90px !important; font-weight: bold !important;\">\n    303-305, Time Square Building, Opp - ISCON Arcade, C.G Road, Navrangpura, Ahmedabad,\n    Gujarat-380009 <br> Phone no: 7777932777 Email: alpeshdoshi2006@gmail.com\n</p>",
   "footer_align": "Left",
   "footer_image": null,
   "footer_image_height": 0.0,
@@ -41,17 +41,17 @@
   "image_width": 0.0,
   "is_default": 0,
   "letter_head_name": "Offer Letter Header",
-  "modified": "2024-11-27 18:58:23.567785",
+  "modified": "2025-04-29 12:18:30.393509",
   "name": "Offer Letter Header",
-  "source": "Image"
+  "source": "HTML"
  },
  {
   "align": "Left",
-  "content": "<table style=\"width: 100%; border-collapse: collapse; padding: 10px;\">\n    <tbody><tr style=\"vertical-align: middle;\">\n        <td style=\"width: 110px; text-align: left; padding: 10px;\">\n            <img src=\"/files/SB logo White final.png\" style=\"width: 40px; height: 40px;\">\n        </td>\n        <td style=\"text-align: center; padding: 10px;\">\n            <h2 style=\"margin: 0; text-transform: uppercase; font-size: 24px;\">{{doc.doctype}}</h2>\n        </td>\n        <td style=\"width: 110px; text-align: right; padding: 10px;\">\n            <img src=\"/files/Screenshot from 2024-11-22 12-50-54.png\" style=\"width: 110px; height: 40px;\">\n        </td>\n    </tr>\n</tbody></table>\n",
+  "content": "{% if doc.doctype == \"Job Offer\" %}\n    <img src=\"/files/offer_letter_header.png\">\n{% else %}  \n<table style=\"width: 100%; border-collapse: collapse; padding: 10px;\">\n    <tbody><tr style=\"vertical-align: middle;\">\n        <td style=\"width: 110px; text-align: left; padding: 10px;\">\n            <img src=\"/files/SB logo White final.png\" style=\"width: 40px; height: 40px;\">\n        </td>\n        <td style=\"text-align: center; padding: 10px;\">\n            <h2 style=\"margin: 0; text-transform: uppercase; font-size: 24px;\">{{doc.doctype}}</h2>\n        </td>\n        <td style=\"width: 110px; text-align: right; padding: 10px;\">\n            <img src=\"/files/Screenshot from 2024-11-22 12-50-54.png\" style=\"width: 110px; height: 40px;\">\n        </td>\n    </tr>\n</tbody></table>\n{% endif %}\n",
   "disabled": 0,
   "docstatus": 0,
   "doctype": "Letter Head",
-  "footer": "",
+  "footer": "{% if doc.doctype == \"Job Offer\" %}\n<p style=\"padding: 5px 90px !important; font-weight: bold !important;\">\n    303-305, Time Square Building, Opp - ISCON Arcade, C.G Road, Navrangpura, Ahmedabad,\n    Gujarat-380009 Phone no: 7777932777 Email: alpeshdoshi2006@gmail.com\n</p>\n{% else %}  \n{% endif %}\n",
   "footer_align": "Left",
   "footer_image": null,
   "footer_image_height": 0.0,
@@ -64,8 +64,8 @@
   "image_width": 0.0,
   "is_default": 1,
   "letter_head_name": "Commom Header",
-  "modified": "2024-11-22 13:05:04.778608",
+  "modified": "2025-04-29 16:37:48.357897",
   "name": "Commom Header",
-  "source": "Image"
+  "source": "HTML"
  }
 ]
