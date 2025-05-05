@@ -21,6 +21,17 @@ frappe.ui.form.on("Target Breakdown", {
                 }
             }
         })
+    },
+    territory_type(frm) {
+        if (frm.doc.territory_type) {
+            frm.set_query("territory", function () {
+                return {
+                    filters: {
+                        "custom_territory_type": frm.doc.territory_type
+                    }
+                }
+            })
+        }
     }
 });
 

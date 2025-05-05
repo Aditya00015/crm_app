@@ -14,11 +14,9 @@
   "per_month_salary",
   "enabled",
   "location_section",
-  "country",
-  "city",
+  "territory_type",
   "column_break_urxw",
-  "state",
-  "area",
+  "territory",
   "target_config_section",
   "include_sundays",
   "include_holidays",
@@ -40,39 +38,8 @@
    "label": "Location"
   },
   {
-   "fieldname": "country",
-   "fieldtype": "Link",
-   "in_global_search": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Country",
-   "options": "Country"
-  },
-  {
-   "fieldname": "state",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "State",
-   "options": "States"
-  },
-  {
    "fieldname": "column_break_urxw",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "city",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "City / District",
-   "options": "Districts"
-  },
-  {
-   "fieldname": "area",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Area",
-   "options": "Area"
   },
   {
    "fieldname": "target_config_section",
@@ -180,11 +147,26 @@
    "fieldname": "monthly_revisit_target",
    "fieldtype": "Int",
    "label": "Monthly Revisit Target"
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Territory",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "territory_type",
+   "fieldtype": "Link",
+   "label": "Territory Type",
+   "options": "Territory Type"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-10 12:08:08.606285",
+ "modified": "2025-05-05 11:55:58.405925",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Breakdown",
