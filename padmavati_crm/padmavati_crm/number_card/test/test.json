@@ -1,0 +1,21 @@
+{
+ "creation": "2024-11-12 14:35:37.994227",
+ "docstatus": 0,
+ "doctype": "Number Card",
+ "filters_json": "null",
+ "function": "Count",
+ "idx": 0,
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Test",
+ "method": "/api/method/silverblue_otp.py.addressAPI.dummy",
+ "modified": "2024-11-12 14:35:37.994227",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Test",
+ "owner": "Administrator",
+ "report_function": "Sum",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Daily",
+ "type": "Custom"
+}

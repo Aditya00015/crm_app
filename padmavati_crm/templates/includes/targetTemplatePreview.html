@@ -1,0 +1,46 @@
+  <head>
+    <style>
+      #targetTemplateSelect {
+        width: 90px;
+        padding: 5px 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-color: #fff;
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+      }
+      .table-hover {
+        margin : 0 !important;
+      }
+    </style>
+  </head>
+    <select id="targetTemplateSelect">
+      {% set months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] %}
+      {% for m in months %}
+        <option value="{{ m }}" {% if month == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+    <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">Item Group</th>
+            <th scope="col">Per Day Target</th>
+          </tr>
+        </thead>
+        <tbody id="targetBody">
+        {% for data in itemData %}
+          <tr>
+            <td>{{ data.itemGroup }}</td>
+            <td>{{ data.target }}</td>
+          </tr>
+          <tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    <script>
+      {% include "templates/includes/targetTemplatePreview.js" %}
+    </script>

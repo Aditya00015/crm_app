@@ -1,0 +1,179 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:SPTA-{###}",
+ "creation": "2024-09-03 11:59:28.110114",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "area_details_section",
+  "country",
+  "district",
+  "designation",
+  "status",
+  "column_break_lfbk",
+  "state",
+  "district_zone",
+  "area",
+  "sales_person",
+  "target_details_section",
+  "from_date",
+  "include_sundays",
+  "consider_holiday_list",
+  "type",
+  "column_break_gldj",
+  "to_date",
+  "holiday_list",
+  "section_break_aafo",
+  "item_target_table",
+  "lead_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "column_break_lfbk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation"
+  },
+  {
+   "fieldname": "area_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details "
+  },
+  {
+   "fieldname": "target_details_section",
+   "fieldtype": "Section Break",
+   "label": "Target Timeline"
+  },
+  {
+   "fieldname": "column_break_gldj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.consider_holiday_list === 1;",
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "label": "Country",
+   "options": "Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Link",
+   "label": "State",
+   "options": "States"
+  },
+  {
+   "fieldname": "section_break_aafo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Set the Item Group, its target quantity and target amount",
+   "fieldname": "item_target_table",
+   "fieldtype": "Table",
+   "label": "Item Target",
+   "options": "Item Group Target"
+  },
+  {
+   "default": "0",
+   "fieldname": "include_sundays",
+   "fieldtype": "Check",
+   "label": "Include Sundays"
+  },
+  {
+   "default": "0",
+   "fieldname": "consider_holiday_list",
+   "fieldtype": "Check",
+   "label": "Consider Holiday List"
+  },
+  {
+   "fieldname": "lead_target",
+   "fieldtype": "Int",
+   "label": "Lead Target"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Link",
+   "label": "District",
+   "options": "Districts",
+   "read_only": 1
+  },
+  {
+   "fieldname": "area",
+   "fieldtype": "Link",
+   "label": "Area",
+   "options": "Area",
+   "read_only": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To"
+  },
+  {
+   "fieldname": "district_zone",
+   "fieldtype": "Link",
+   "label": "District Zone",
+   "options": "District Zone",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nFor Distribution\nSelf Distributed\nAllocated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "label": "Type"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-12-09 12:30:55.751159",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Sales Person Target Allocation",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

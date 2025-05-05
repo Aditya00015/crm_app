@@ -1,0 +1,54 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-11-06 11:02:19.248526",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "designations",
+  "sales_target_grace_period_days",
+  "day_for_a_kyc_verification_expiry_days"
+ ],
+ "fields": [
+  {
+   "description": "After the set amount of days the target will be taken in consideration.",
+   "fieldname": "sales_target_grace_period_days",
+   "fieldtype": "Int",
+   "label": "Sales Target Grace Period (Days)"
+  },
+  {
+   "fieldname": "designations",
+   "fieldtype": "Table MultiSelect",
+   "label": "Designations",
+   "options": "Template Assignees"
+  },
+  {
+   "fieldname": "day_for_a_kyc_verification_expiry_days",
+   "fieldtype": "Data",
+   "label": "Day for a KYC Verification Expiry Days"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-03-05 16:14:38.178892",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Target Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

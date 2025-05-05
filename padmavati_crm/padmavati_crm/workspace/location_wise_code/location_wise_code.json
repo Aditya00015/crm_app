@@ -1,0 +1,160 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"EMRas_3sj1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h3\\\">Location wise Code</span>\",\"col\":12}},{\"id\":\"nHW_Jibers\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Location</span>\",\"col\":12}},{\"id\":\"NZasrFEEn3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country\",\"col\":3}},{\"id\":\"reKxjDZfbz\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Zone\",\"col\":3}},{\"id\":\"X91gr7X84l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"States\",\"col\":3}},{\"id\":\"QWyXXWdCP2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"State Zone\",\"col\":3}},{\"id\":\"s99-DGOhUw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Districts\",\"col\":3}},{\"id\":\"RadM9FI4K2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"District Zone\",\"col\":3}},{\"id\":\"LGhgr0LEV3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area\",\"col\":3}},{\"id\":\"QmI323Kj-S\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Zone\",\"col\":3}},{\"id\":\"1QbhY6UEdR\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Society\",\"col\":3}},{\"id\":\"pfypmwUzpZ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sub Society\",\"col\":3}},{\"id\":\"ExChqL9W0W\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Street\",\"col\":3}},{\"id\":\"_f_zWxU4Qc\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Other</b></span>\",\"col\":12}},{\"id\":\"448THiQhiL\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Allocation\",\"col\":3}},{\"id\":\"0EIIHUlr79\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Country Code Logic\",\"col\":3}},{\"id\":\"F7c0EOJNWi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Person Target Allocation\",\"col\":3}},{\"id\":\"9Das66Sy6Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Target Distribution\",\"col\":3}},{\"id\":\"Pbldj3uPJy\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Report</b></span>\",\"col\":12}},{\"id\":\"b20Q1c1s7f\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Area Allocation To Sales Person\",\"col\":3}},{\"id\":\"lNVzqJKH7I\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Group Target Vs Achieved\",\"col\":3}},{\"id\":\"jPnkHcI0BY\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Lead Target Vs Achieved\",\"col\":3}}]",
+ "creation": "2024-12-05 16:40:05.332766",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "map",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Location wise Code",
+ "links": [],
+ "modified": "2024-12-09 15:42:06.863451",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Location wise Code",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Country",
+   "type": "URL",
+   "url": "/app/country"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area Allocation",
+   "link_to": "Area Allocation",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Country Zone",
+   "type": "URL",
+   "url": "/app/country-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Country Code Logic",
+   "link_to": "Country Code Logic",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "States",
+   "type": "URL",
+   "url": "/app/states"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Sales Person Target Allocation",
+   "link_to": "Sales Person Target Allocation",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area Allocation To Sales Person",
+   "link_to": "Area Allocation To Sales Person",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "State Zone",
+   "type": "URL",
+   "url": "/app/state-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Target Distribution",
+   "link_to": "Target Distribution",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Item Group Target Vs Achieved",
+   "link_to": "Item Group Target Vs Achieved",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Districts",
+   "type": "URL",
+   "url": "/app/districts"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Lead Target Vs Achieved",
+   "link_to": "Lead Target Vs Achieved",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "District Zone",
+   "type": "URL",
+   "url": "/app/district-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area",
+   "type": "URL",
+   "url": "/app/area"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Area Zone",
+   "type": "URL",
+   "url": "/app/area-zone"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Society",
+   "type": "URL",
+   "url": "/app/society"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Sub Society",
+   "type": "URL",
+   "url": "/app/sub-society"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Street",
+   "type": "URL",
+   "url": "/app/street"
+  }
+ ],
+ "title": "Location wise Code"
+}

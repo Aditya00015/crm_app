@@ -1,0 +1,61 @@
+{
+ "add_total_row": 0,
+ "columns": [],
+ "creation": "2024-11-12 11:43:44.218791",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": "Commom Header",
+ "letterhead": null,
+ "modified": "2024-11-22 16:56:45.119176",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Quarter Wise Order Target Vs Achievement",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Sales Person",
+ "report_name": "Quarter Wise Order Target Vs Achievement",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "Sales Master Head"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Guest"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Master Head"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Zonal Sales Head"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Sales Master Manager"
+  },
+  {
+   "role": "Sales Officer"
+  }
+ ],
+ "timeout": 0
+}

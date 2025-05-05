@@ -1,0 +1,64 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-01-07 13:00:11.598226",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "month",
+  "working_days",
+  "total_allowance",
+  "salary",
+  "year"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "month",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Month"
+  },
+  {
+   "columns": 2,
+   "fieldname": "working_days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Working Days"
+  },
+  {
+   "columns": 2,
+   "fieldname": "total_allowance",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Total Allowance",
+   "precision": "2"
+  },
+  {
+   "columns": 2,
+   "fieldname": "salary",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Salary",
+   "precision": "2"
+  },
+  {
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "label": "Year"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-01-09 12:35:53.506559",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Salary Breakdown",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
