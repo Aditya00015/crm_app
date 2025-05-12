@@ -8,6 +8,6 @@ def validate_sales_order(doc, method):
         doc.append("sales_team", {
             "sales_person": doc.custom_sales_person,
             "allocated_percentage": 100,
-            "incentives": doc.rounded_total,
+            "allocated_amount": doc.rounded_total,
         })
 

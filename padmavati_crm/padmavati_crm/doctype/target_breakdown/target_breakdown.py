@@ -26,16 +26,10 @@ months = [
 class TargetBreakdown(Document):
     def before_naming(self):
         code = ""
-        if self.country:
+        if self.territory:
             code += frappe.db.get_value(
-                "Country", {"country_name": self.country}, "custom_country_code"
+                "Territory", {"name": self.territory}, "custom_unique_code"
             )
-        if self.state and self.country:
-            code += frappe.db.get_value("States", {"name": self.state}, "unique_code")
-        if self.state and self.country and self.city:
-            code += frappe.db.get_value("Districts", {"name": self.city}, "unique_code")
-        if self.state and self.country and self.city and self.area:
-            code += frappe.db.get_value("Area", {"name": self.area}, "unique_code")
         self.unique_code = code
 
     def validate(self):
