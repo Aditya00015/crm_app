@@ -291,3 +291,5 @@ fixtures = [
     {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
     {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
 ]
+
+
