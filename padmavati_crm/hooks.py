@@ -189,11 +189,11 @@ scheduler_events = {
             "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
         ]
     },
-    "autoFetchCoords": {
-        "*/1 * * * *": [
-            "padmavati_crm.public.py.address.autoFetchCoords"
-        ]
-    }
+    # "autoFetchCoords": {
+    #     "*/1 * * * *": [
+    #         "padmavati_crm.public.py.address.autoFetchCoords"
+    #     ]
+    # }
 }
 
 # Testing
