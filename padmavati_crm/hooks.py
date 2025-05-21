@@ -174,9 +174,6 @@ doc_events = {
      "Sales Order": {
         "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
-      "Address": {
-        "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
-    }
 }
 
 
@@ -190,6 +187,11 @@ scheduler_events = {
     "monthly_template_target_update": {
         "00 23 * * *": [
             "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
+        ]
+    },
+    "autoFetchCoords": {
+        "*/1 * * * *": [
+            "padmavati_crm.public.py.address.autoFetchCoords"
         ]
     }
 }
