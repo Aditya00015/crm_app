@@ -65,17 +65,47 @@ class customAddress(Address):
                 frappe.msgprint(f"Updated Route Allocation {route['name']} for Lead {lead_doc.name}, Address {self.name}")
 
 
-def autoFetchCoords():
-    addresses = frappe.get_all("Address", filters={"custom_latitude": "", "custom_longitude": ""})
-    for address in addresses:
-        address_doc = frappe.get_doc("Address", address.name)
-        try:
-            address_doc.getLatLng()
-            frappe.msgprint(f"Updated coordinates for Address: {address.name}")
-        except Exception as e:
-            frappe.log_error(f"Error updating coordinates for Address {address.name}: {str(e)}")
-        address_doc.save()
-        frappe.db.commit()
+def autoFetchCoords(doc, method):
+    entireAddress = " ".join(filter(None, [
+        doc.address_line1,
+        doc.address_line2,
+        doc.city,
+        doc.state,
+        doc.pincode
+    ]))
+
+    API_URL = f"{olaCreds().get('api_url')}/places/v1/geocode"
+    Params = {
+        "address": entireAddress,
+        "api_key": olaCreds().get('api_key'),
+    }
+
+    try:
+        apiResponse = requests.get(url=API_URL, params=Params).json()
+
+        if apiResponse.get("status") == "FAILURE":
+            frappe.throw(f"{apiResponse.get('error_message')}")
+
+        results = apiResponse.get("geocodingResults")
+        if not results:
+            frappe.throw("No geocoding results found for this address.")
+
+        geometry = results[0].get("geometry", {})
+        location = geometry.get("location", {})
+        lat = location.get("lat")
+        lng = location.get("lng")
+
+        if lat and lng:
+            doc.custom_latitude = lat
+            doc.custom_longitude = lng
+            doc.save()
+            frappe.db.commit()
+        else:
+            frappe.throw("Latitude and Longitude not found in API response.")
+
+    except Exception as e:
+        frappe.log_error(f"Geo API Error: {str(e)}", "Address Coordinate Fetch Error")
+        frappe.throw("There was an error fetching the coordinates.")
 
 
 

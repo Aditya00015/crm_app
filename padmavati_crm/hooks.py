@@ -174,6 +174,9 @@ doc_events = {
      "Sales Order": {
         "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
+       "Address": {
+        "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
+    }
 }
 
 
