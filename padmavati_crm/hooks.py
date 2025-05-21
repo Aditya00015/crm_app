@@ -189,11 +189,11 @@ scheduler_events = {
             "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
         ]
     },
-    "autoFetchCoords": {
-        "*/1 * * * *": [
-            "padmavati_crm.public.py.address.autoFetchCoords"
-        ]
-    }
+    # "autoFetchCoords": {
+    #     "*/1 * * * *": [
+    #         "padmavati_crm.public.py.address.autoFetchCoords"
+    #     ]
+    # }
 }
 
 # Testing
@@ -288,6 +288,8 @@ fixtures = [
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
     {"dt": "Letter Head"},
-    {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User"]]]},
-    {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User"]]]},
+    {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
+    {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
 ]
+
+
