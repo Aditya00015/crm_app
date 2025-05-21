@@ -43,7 +43,7 @@
   "letter_head_name": "Offer Letter Header",
   "modified": "2025-04-29 12:18:30.393509",
   "name": "Offer Letter Header",
-  "source": "HTML"
+  "source": "Image"
  },
  {
   "align": "Left",
@@ -66,6 +66,6 @@
   "letter_head_name": "Commom Header",
   "modified": "2025-04-29 16:37:48.357897",
   "name": "Commom Header",
-  "source": "HTML"
+  "source": "Image"
  }
 ]
