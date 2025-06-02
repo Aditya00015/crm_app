@@ -176,7 +176,11 @@ doc_events = {
     },
        "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
-    }
+    },
+    
+     "Sales Order": {
+        "validate": "padmavati_crm.public.py.salesorder.set_terms_and_contact",
+    },
 }
 
 
