@@ -7,13 +7,15 @@
  "engine": "InnoDB",
  "field_order": [
   "designation",
-  "per_day_lead_target",
-  "per_day_revisit_target",
-  "per_order_margin",
-  "default_item_group",
+  "enable",
+  "column_break_soze",
   "include_sundays",
   "consider_holidays",
-  "enable"
+  "target_details_section",
+  "per_day_lead_target",
+  "per_day_revisit_target",
+  "default_item_group",
+  "items"
  ],
  "fields": [
   {
@@ -38,14 +40,6 @@
    "set_only_once": 1
   },
   {
-   "fieldname": "per_order_margin",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Per Order Margin",
-   "precision": "2",
-   "set_only_once": 1
-  },
-  {
    "default": "0",
    "fieldname": "include_sundays",
    "fieldtype": "Check",
@@ -61,10 +55,10 @@
   },
   {
    "fieldname": "default_item_group",
-   "fieldtype": "Link",
+   "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Default Item Group",
-   "options": "Item Group",
+   "label": "Target Based On",
+   "options": "Item\nItem Group",
    "set_only_once": 1
   },
   {
@@ -73,11 +67,27 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Enable"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "options": "Item Target Breakdown"
+  },
+  {
+   "fieldname": "column_break_soze",
+   "fieldtype": "Column Break"
+  },
+  {
+   "bold": 1,
+   "fieldname": "target_details_section",
+   "fieldtype": "Section Break",
+   "label": "Target Details"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-05 11:22:45.505873",
+ "modified": "2025-06-05 12:11:00.140857",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Designation Wise Target",
@@ -97,6 +107,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

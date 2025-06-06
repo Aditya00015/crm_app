@@ -16,15 +16,14 @@ frappe.model.document.Document.check_if_latest = check_if_latest
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "padmavati_crm",
-# 		"logo": "/assets/padmavati_crm/logo.png",
-# 		"title": "Padmavati_CRM",
-# 		"route": "/padmavati_crm",
-# 		"has_permission": "padmavati_crm.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+    {
+        "name": "crm",
+        "logo": "/assets/padmavati_crm/images/crm.png",
+        "title": "CRM",
+        "route": "/app/crm",
+    }
+]
 
 # Includes in <head>
 # ------------------
@@ -58,7 +57,8 @@ doctype_js = {
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Address": "public/js/address.js",
-    
+    # "Delivery Note": "public/js/delivery_note.js",
+    # "Sales Order":"public/js/sales_order.js"
 }
 doctype_list_js = {"Employee": "public/js/employeeList.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -152,7 +152,6 @@ override_doctype_class = {
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
-
 }
 
 # Document Events
@@ -171,15 +170,11 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-     "Sales Order": {
+    "Sales Order": {
         "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
-       "Address": {
+    "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
-    },
-    
-     "Sales Order": {
-        "validate": "padmavati_crm.public.py.salesorder.set_terms_and_contact",
     },
 }
 
@@ -188,19 +183,9 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-    "update_employee_target": {
-        "55 23 * * *": ["padmavati_crm.public.py.employee.update_employee_target"]
-    },
     "monthly_template_target_update": {
-        "00 23 * * *": [
-            "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
-        ]
+        "00 23 * * *": ["padmavati_crm.public.py.salesPerson.updateTarget"]
     },
-    # "autoFetchCoords": {
-    #     "*/1 * * * *": [
-    #         "padmavati_crm.public.py.address.autoFetchCoords"
-    #     ]
-    # }
 }
 
 # Testing
@@ -295,8 +280,24 @@ fixtures = [
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
     {"dt": "Letter Head"},
-    {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
-    {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
+    {
+        "dt": "Role",
+        "filters": [
+            [
+                "role_name",
+                "in",
+                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+            ]
+        ],
+    },
+    {
+        "dt": "Custom DocPerm",
+        "filters": [
+            [
+                "role",
+                "in",
+                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+            ]
+        ],
+    },
 ]
-
-
