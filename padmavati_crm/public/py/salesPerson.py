@@ -307,7 +307,7 @@ def updateTarget():
         frappe.db.commit()
 
 
-def allocateImmediateTarget(record="TD-331"):
+def allocateImmediateTarget(record):
     targetDistribution = frappe.get_doc("Target Distribution", record)
     distribution_from = targetDistribution.get("from_date")
     distribution_to = targetDistribution.get("to_date")
@@ -431,7 +431,9 @@ def allocateImmediateTarget(record="TD-331"):
                                 frappe.db.commit()
                     newTargetAssignment = frappe.new_doc("Target Assignment")
                     newTargetAssignment.employee = employeeData.get("name")
-                    newTargetAssignment.sales_person_id = frappe.db.get_value("Sales Person", {"employee": employeeData.get("name")}, "name")
+                    newTargetAssignment.sales_person_id = frappe.db.get_value(
+                        "Sales Person", {"employee": employeeData.get("name")}, "name"
+                    )
                     newTargetAssignment.fromdate = distribution_from
                     newTargetAssignment.to_date = distribution_to
                     newTargetAssignment.target_type = "Occasion Based"

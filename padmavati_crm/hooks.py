@@ -19,7 +19,7 @@ frappe.model.document.Document.check_if_latest = check_if_latest
 add_to_apps_screen = [
     {
         "name": "crm",
-        "logo": "/assets/padmavati_crm/images/crm.png",
+        "logo": "/assets/padmavati_crm/images/CRM.png",
         "title": "CRM",
         "route": "/app/crm",
     }
@@ -30,7 +30,7 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 # app_include_css = "public/css/targetTemplatePreview.css"
-# app_include_js = "/assets/padmavati_crm/js/padmavati_crm.js"
+# app_include_js = "/assets/padmavati_crm/js/module_dashboard.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/padmavati_crm/css/padmavati_crm.css"
@@ -57,8 +57,7 @@ doctype_js = {
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Address": "public/js/address.js",
-    # "Delivery Note": "public/js/delivery_note.js",
-    # "Sales Order":"public/js/sales_order.js"
+    "Delivery Note": "public/js/delivery_note.js"
 }
 doctype_list_js = {"Employee": "public/js/employeeList.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}

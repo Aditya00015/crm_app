@@ -8,12 +8,13 @@
  "field_order": [
   "customer",
   "customer_name",
-  "sales_order",
-  "delivery_note",
+  "posting_date",
+  "posting_time",
   "column_break_clvl",
   "sales_person",
   "approver",
   "company",
+  "return_reason",
   "section_break_qubd",
   "items"
  ],
@@ -39,7 +40,7 @@
    "fieldname": "items",
    "fieldtype": "Table",
    "label": "Items",
-   "options": "Delivery Note Item"
+   "options": "Return Request Items"
   },
   {
    "fieldname": "column_break_clvl",
@@ -61,25 +62,33 @@
    "fieldname": "approver",
    "fieldtype": "Link",
    "label": "Approver",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
-   "fieldname": "delivery_note",
-   "fieldtype": "Link",
-   "label": "Delivery Note",
-   "options": "Delivery Note"
+   "fieldname": "return_reason",
+   "fieldtype": "Small Text",
+   "label": "Return Reason"
   },
   {
-   "fieldname": "sales_order",
-   "fieldtype": "Link",
-   "label": "Sales Order",
-   "options": "Sales Order"
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Posting Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "posting_time",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "Posting Time",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-06 12:46:43.908166",
+ "modified": "2025-06-10 10:48:20.124210",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Return Request",

@@ -30,12 +30,15 @@ class TargetDistribution(Document):
             return salesPersonRecord
 
     def validate(self):
-        self.total_days = (datetime.strptime(self.to_date, "%Y-%m-%d") - datetime.strptime(self.from_date, "%Y-%m-%d")).days
+        self.total_days = (
+            datetime.strptime(self.to_date, "%Y-%m-%d")
+            - datetime.strptime(self.from_date, "%Y-%m-%d")
+        ).days
 
     def on_submit(self):
         frappe.enqueue(
             "padmavati_crm.public.py.salesPerson.allocateImmediateTarget",
-            queue='long',
+            queue="long",
             timeout=600,
             record=self.name,
         )
