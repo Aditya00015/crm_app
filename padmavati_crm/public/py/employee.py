@@ -110,6 +110,17 @@ class CustomEmployee(Employee):
 
     @frappe.whitelist()
     def updateTemplatetarget(self):
+        currentDate = datetime.today().date()
+        record_name = frappe.db.exists(
+            "Target Assignment",
+            {
+                "employee": self.name,
+                "fromdate": ["<=", currentDate],
+                "to_date": [">=", currentDate]
+            }
+        )
+        if record_name:
+            return "Target Allocated Already!"
         salesAssignmentRecord = frappe.new_doc("Target Assignment")
         itemGroupData = []
         currentMonthsWorkingDays = 0
@@ -120,7 +131,6 @@ class CustomEmployee(Employee):
         last_day_current_month = (
             first_day_next_month.replace(day=1) - timedelta(days=1)
         ).date()
-        currentDate = datetime.today().date()
         yesterdayDate = currentDate - timedelta(days=1)
         currentMonthName = datetime.today().strftime("%B")
         currentYear = datetime.now().strftime("%Y")
@@ -200,6 +210,7 @@ class CustomEmployee(Employee):
                 )
             salesAssignmentRecord.save()
             frappe.db.commit()
+            return "Target Has Been Allocated Successfully!"
         elif not self.custom_target_template:
             targetAssignmentRecord = frappe.get_list(
                 "Target Assignment",
@@ -270,3 +281,4 @@ class CustomEmployee(Employee):
                 )
             salesAssignmentRecord.save()
             frappe.db.commit()
+            return "Target Has Been Allocated Successfully!"

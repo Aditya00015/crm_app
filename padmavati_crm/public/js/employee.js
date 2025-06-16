@@ -29,7 +29,9 @@ frappe.ui.form.on('Employee', {
             frappe.confirm(
               'Are you sure you want to proceed?',
               () => {
-                frm.call('updateTemplatetarget')
+                frm.call('updateTemplatetarget').then(r => {
+                  frappe.show_alert(r.message, 10)
+                })
               },
               () => {
                 frappe.show_alert("You didn't allocate the target", 5)
@@ -46,10 +48,12 @@ frappe.ui.form.on('Employee', {
             frappe.confirm(
               'Are you sure you want to proceed?',
               () => {
-                frm.call('updateTemplatetarget')
+                frm.call('updateTemplatetarget').then(r => {
+                  frappe.show_alert(r.message, 10)
+                })
               },
               () => {
-                frappe.show_alert("Target wasn`t allocated!", 5)
+                frappe.show_alert('Target wasn`t allocated!', 5)
               }
             )
           },
@@ -61,7 +65,6 @@ frappe.ui.form.on('Employee', {
   custom_target_template (frm) {
     if (frm.doc.custom_target_template.length > 0) {
       frm.call('targetTemplatePreview').then(r => {
-        console.log(r.message)
         frm.set_df_property('custom_template_preview', 'hidden', 0)
         frm.set_df_property('custom_template_preview', 'options', r.message)
       })
@@ -86,7 +89,10 @@ function toggleTargetFields (frm) {
 
 // Function to show the target template preview
 function showTargetTemplatePreview (frm) {
-  if (frm.doc.custom_target_template && frm.doc.custom_target_template.length > 0) {
+  if (
+    frm.doc.custom_target_template &&
+    frm.doc.custom_target_template.length > 0
+  ) {
     frm.call('targetTemplatePreview').then(r => {
       frm.set_df_property('custom_template_preview', 'hidden', 0)
       frm.set_df_property('custom_template_preview', 'options', r.message)

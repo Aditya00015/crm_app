@@ -36,6 +36,13 @@ frappe.ui.form.on('Item Breakdown', {
     child.salary_per_month = Math.round(child.margin * child.target_per_month)
     frm.refresh_field('itemgroups')
   },
+  margin (frm, cdt, cdn) {
+    let child = locals[cdt][cdn]
+    if (child.target_per_month) {
+      child.salary_per_month = Math.round(child.margin * child.target_per_month)
+      frm.refresh_field('itemgroups')
+    }
+  },
   itemgroups_add (frm, cdt, cdn) {
     let child = locals[cdt][cdn]
     child.target_based_on = frm.doc.target_based_on
