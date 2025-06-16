@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{employee}-{MM}-{YY}-{#####}",
+ "creation": "2025-06-02 15:09:37.285334",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "employee_details_section",
+  "employee",
+  "designation",
+  "column_break_rkib",
+  "sales_person_id",
+  "created_at",
+  "target_details_section",
+  "fromdate",
+  "to_date",
+  "column_break_azqb",
+  "holiday_list",
+  "target_type",
+  "column_break_frlt",
+  "including_sundays",
+  "working_on_holidays",
+  "salary_per_month",
+  "section_break_ownt",
+  "daily_lead_target",
+  "column_break_plcy",
+  "daily_revisit_target",
+  "section_break_bqof",
+  "target_based_on",
+  "daily_item_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Employee",
+   "options": "Employee",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.designation",
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Designation",
+   "options": "Designation",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "employee_details_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Details"
+  },
+  {
+   "fieldname": "column_break_rkib",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_person_id",
+   "fieldtype": "Link",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Sales Person ID",
+   "options": "Sales Person",
+   "read_only": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "created_at",
+   "fieldtype": "Date",
+   "label": "Created At",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "target_details_section",
+   "fieldtype": "Section Break",
+   "label": "Target Details"
+  },
+  {
+   "fieldname": "column_break_azqb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "employee.holiday_list",
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_type",
+   "fieldtype": "Select",
+   "label": "Target Type",
+   "options": "\nTemplate Based\nDesignation Based\nOccasion Based",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_frlt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "including_sundays",
+   "fieldtype": "Check",
+   "label": "Including Sundays",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "working_on_holidays",
+   "fieldtype": "Check",
+   "label": "Working on Holidays",
+   "read_only": 1
+  },
+  {
+   "fieldname": "salary_per_month",
+   "fieldtype": "Data",
+   "label": "Salary (Per Month)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_ownt",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "daily_lead_target",
+   "fieldtype": "Data",
+   "label": "Daily Lead Target",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_plcy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "daily_revisit_target",
+   "fieldtype": "Data",
+   "label": "Daily Revisit Target",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_bqof",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "daily_item_target",
+   "fieldtype": "Table",
+   "label": "Daily Item Target",
+   "options": "Daily Item Group Target",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fromdate",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "From",
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "target_based_on",
+   "fieldtype": "Select",
+   "label": "Target Based On",
+   "options": "Item\nItem Group",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-06-06 15:02:11.307800",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Target Assignment",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

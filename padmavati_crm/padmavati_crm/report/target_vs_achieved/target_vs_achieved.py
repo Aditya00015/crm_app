@@ -1,14 +1,9 @@
 import frappe
 from frappe.utils import today, getdate, date_diff
 from datetime import timedelta
+from collections import defaultdict
+from padmavati_crm.padmavati_crm.report.year_order_target_vs_achievement.year_order_target_vs_achievement import check_parent_sales_person
 
-def execute(filters=None):
-    columns = get_columns()
-    data = get_data(filters)
-    return columns, data
-import frappe
-from frappe.utils import today, getdate, date_diff
-from datetime import timedelta
 
 def execute(filters=None):
     columns = get_columns()
@@ -18,336 +13,193 @@ def execute(filters=None):
 def get_columns():
     return [
         {
-            'label': 'Sales Person',
-            'fieldname': 'custom_sales_person',
-            'fieldtype': 'Link',
-            'options': 'Sales Person'
+            "label": "Sales Person",
+            "fieldname": "custom_sales_person",
+            "fieldtype": "Link",
+            "width": 400,
+            "options": "Sales Person",
         },
         {
-            'label': 'Employee ID',
-            'fieldname': 'employee',
-            'fieldtype': 'Link',
-            'width': 150,
-            'options': 'Employee'
+            "label": "Employee ID",
+            "fieldname": "employee",
+            "fieldtype": "Link",
+            "width": 200,
+            "options": "Employee",
         },
         {
-            'label': 'Designation',
-            'fieldname': 'designation',
-            'fieldtype': 'Data',
-            'width': 150
+            "label": "Designation",
+            "fieldname": "designation",
+            "fieldtype": "Data",
+            "width": 150,
         },
         {
-            'label': 'Sales Order Count',
-            'fieldname': 'sales_order_count',
-            'fieldtype': 'Int',
-            'width': 150
+            "label": "Category",
+            "fieldname": "category",
+            "width": 200,
         },
         {
-            'label': 'Daily Target',
-            'fieldname': 'daily_item_group_target_name',
-            'fieldtype': 'Data',
-            'width': 200
+            "label": "Item / Item Group",
+            "fieldname": "item",
+            "fieldtype": "Data",
+            "width": 200,
+        },
+        {
+            "label": "Daily Item Group Target",
+            "fieldname": "daily_item_group_target_name",
+            "fieldtype": "Data",
+            "width": 200,
+        },
+        {
+            "label": "Sales Order Count",
+            "fieldname": "sales_order_count",
+            "fieldtype": "Int",
+            "width": 150,
         },
     ]
 
+
 def get_data(filters):
-    from_date = getdate(filters.get('from_date', today()))
-    to_date = getdate(filters.get('to_date', today()))
-    sales_person = filters.get('sales_person')
-    include_team = filters.get('team_details', False)
-
+    from_date = getdate(filters.get("from_date", today()))
+    toDate = getdate(filters.get("to_date", today()))
+    sales_person = filters.get("sales_person")
+    include_team = filters.get("team_details")
     sales_persons = []
-
     if include_team and sales_person:
         team_sales_persons = check_parent_sales_person(sales_person)
-        team_sales_persons = [sp['name'] for sp in team_sales_persons]
+        team_sales_persons = [sp["name"] for sp in team_sales_persons]
         sales_persons = [sales_person] + team_sales_persons
     elif sales_person and not include_team:
         sales_persons = [sales_person]
 
     if not sales_persons:
-        sales_persons = ['']
+        return []
 
     try:
         query = """
             SELECT 
                 sp.name AS custom_sales_person, 
                 sp.employee AS employee,
-                emp.designation AS designation,
-               IFNULL(SUM(soi.qty), 0) AS sales_order_count,
-                COALESCE(sit.target, 0) AS daily_item_group_target,
-                sit.included_sundays as included_sundays,
-                sit.consider_holiday_list as consider_holiday_list,
-                MIN(sit.date) AS from_date,
-                MAX(sit.to_date) AS to_date
+                sp.custom_employee_designation AS designation,
+                ta.fromdate AS from_date,
+                ta.to_date AS to_date,
+                ta.including_sundays,
+                ta.working_on_holidays,
+                ta.holiday_list,
+                ta.target_based_on,
+                sit.target,
+                sit.items
             FROM 
                 `tabSales Person` sp
             LEFT JOIN 
-                `tabSales Order` so ON sp.name = so.custom_sales_person 
-                AND so.transaction_date BETWEEN %s AND %s
-            LEFT JOIN 
-                `tabDaily Item Group Target` sit ON sp.name = sit.parent
-            LEFT JOIN 
-                `tabEmployee` emp ON emp.name = sp.employee
-            LEFT JOIN `tabSales Order Item` soi ON so.name = soi.parent
+                `tabTarget Assignment` ta 
+                ON sp.name = ta.sales_person_id
+            LEFT JOIN
+                `tabDaily Item Group Target` sit
+                ON ta.name = sit.parent
             WHERE 
                 sp.name IN %s
-            GROUP BY 
-                sp.name, emp.name, emp.designation, sit.target
             ORDER BY 
                 sp.name
         """
+        result = frappe.db.sql(query, (tuple(sales_persons),), as_dict=True)
 
-        result = frappe.db.sql(query, (from_date, to_date, tuple(sales_persons)), as_dict=True)
         adjusted_data = []
-        total_sales_order_count = 0
-        total_daily_target = 0
-
+        finalData = []
         for row in result:
-            target_from_date = getdate(row.get('from_date'))
-            target_to_date = getdate(row.get('to_date'))
-
-            overlap_start = target_from_date
-            overlap_end = min(to_date, target_to_date)
-
-            if overlap_start <= overlap_end:
-                overlap_days = date_diff(overlap_end, overlap_start) + 1
-                total_target = row['daily_item_group_target'] * overlap_days
-
-                if not (row['included_sundays'] and row['consider_holiday_list']):
-                    holidays = get_employee_holidays(row['employee'], overlap_start, overlap_end, row['included_sundays'], row['consider_holiday_list'])
-                    overlap_days -= len(holidays)
-                    total_target = row['daily_item_group_target'] * max(overlap_days, 0)
-
-            else:
-                total_target = 0
-
-            row['daily_item_group_target_name'] = total_target
-            adjusted_data.append(row)
-
-            total_sales_order_count += row.get('sales_order_count', 0)
-            total_daily_target += total_target
-
-        total_row = {
-            'custom_sales_person': 'Total',
-            'employee': '',
-            'designation': '',
-            'sales_order_count': total_sales_order_count,
-            'daily_item_group_target_name': total_daily_target
-        }
-        adjusted_data.append(total_row)
-
-        return adjusted_data
+            if row["from_date"] is None or row["to_date"] is None:
+                adjusted_data.append(row)
+            elif row["from_date"] <= toDate and row["to_date"] >= from_date:
+                adjusted_data.append(row)
+        for row in adjusted_data:
+            days = 1
+            if row.get("from_date") and row.get("to_date"):
+                days = getTotalDays(
+                    from_date,
+                    toDate,
+                    row["including_sundays"],
+                    row["working_on_holidays"],
+                    row["holiday_list"]
+                )
+            finalData.append({
+                "custom_sales_person": row["custom_sales_person"],
+                "employee": row["employee"],
+                "designation": row["designation"],
+                "item_group": row["items"],
+                "daily_item_group_target_name": (row["target"] or 0) * days,
+                "category": row["target_based_on"],
+                "item": row["items"],
+                "sales_order_count": get_sales_order_count(
+                    row["custom_sales_person"],
+                    row["from_date"],
+                    row["to_date"],
+                    row["target_based_on"],
+                    row["items"]
+                )
+            })
+        return finalData
 
     except Exception as e:
         frappe.log_error(f"SQL Error: {e}", "Target Vs Achieved Report")
-
     return []
 
 
-def get_employee_holidays(employee, start_date, end_date, included_sundays, consider_holiday_list):
-    holiday_list = frappe.db.get_value('Employee', employee, 'holiday_list')
-    if not holiday_list:
-        return []
 
-    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
+def getTotalDays(
+    start_date, end_date, included_sundays, consider_holiday_list, holiday_list
+):
+    totalDays = 0
+    if holiday_list:
+        holiday_list_dets =  frappe.get_doc("Holiday List", holiday_list)
+        if included_sundays and consider_holiday_list:
+            totalDays = date_diff(end_date, start_date) + 1
+        elif included_sundays and not consider_holiday_list:
+            holidays_to_subtract = 0
+            for h in holiday_list_dets.holidays:
+                holiday_date = getdate(h.holiday_date)
+                if start_date <= holiday_date <= end_date and h.weekly_off == 0:
+                    holidays_to_subtract += 1
+            totalDays = (date_diff(end_date, start_date) + 1) - holidays_to_subtract
+        elif not included_sundays and consider_holiday_list:
+            holidays_to_subtract = 0
+            for h in holiday_list_dets.holidays:
+                holiday_date = getdate(h.holiday_date)
+                if start_date <= holiday_date <= end_date and h.weekly_off == 1:
+                    holidays_to_subtract += 1
+            totalDays = (date_diff(end_date, start_date) + 1) - holidays_to_subtract
+        else:
+            holidays_to_subtract = 0
+            for h in holiday_list_dets.holidays:
+                holiday_date = getdate(h.holiday_date)
+                if start_date <= holiday_date <= end_date and (h.weekly_off == 1 or h.weekly_off == 0):
+                    holidays_to_subtract += 1
+            totalDays = (date_diff(end_date, start_date) + 1) - holidays_to_subtract
+    return totalDays
 
-    sql_conditions = """
-        SELECT holiday_date
-        FROM `tabHoliday`
-        WHERE parent = %(holiday_list)s
-        AND holiday_date BETWEEN %(start_date)s AND %(end_date)s
+# Sales Order Count
+def get_sales_order_count(sales_person, from_date, to_date, category, item):
+    total_qty = 0
+    if not sales_person:
+        return 0
+
+    query = """
+        SELECT name
+        FROM `tabSales Order`
+        WHERE custom_sales_person = %s
+        AND transaction_date BETWEEN %s AND %s
+        AND docstatus = 1
     """
-    filters = {
-        "holiday_list": holiday_list,
-        "start_date": start_date,
-        "end_date": end_date
-    }
+    sales_orders = frappe.db.sql(query, (sales_person, from_date, to_date), as_dict=True)
+    for order in sales_orders:
+        filters = {"parent": order["name"]}
+        if category == "Item Group":
+            filters["item_group"] = item
+        elif category == "Item":
+            filters["item_code"] = item
 
-    if included_sundays == 1 and consider_holiday_list == 1:
-        sql_conditions += " AND (weekly_off = 1 OR weekly_off != 1)"
-    elif included_sundays != 1:
-        sql_conditions += " AND weekly_off = 1"
-    elif consider_holiday_list != 1:
-        sql_conditions += " AND weekly_off != 1"
-
-    holidays = frappe.db.sql(sql_conditions, filters, as_dict=True)
-    
-    return list({getdate(holiday['holiday_date']) for holiday in holidays})
-
-
-def check_parent_sales_person(sales_person_name):
-    if not sales_person_name:
-        return []
-
-    team_members = []
-
-    def fetch_subordinates(parent_name):
-        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
-        for sub in subordinates:
-            team_members.append(sub)
-            fetch_subordinates(sub.name)
-
-    fetch_subordinates(sales_person_name)
-    return team_members
-
-def get_columns():
-    return [
-        {
-            'label': 'Sales Person',
-            'fieldname': 'custom_sales_person',
-            'fieldtype': 'Link',
-            'options': 'Sales Person'
-        },
-        {
-            'label': 'Employee ID',
-            'fieldname': 'employee',
-            'fieldtype': 'Link',
-            'width': 150,
-            'options': 'Employee'
-        },
-        {
-            'label': 'Designation',
-            'fieldname': 'designation',
-            'fieldtype': 'Data',
-            'width': 150
-        },
-        {
-            'label': 'Sales Order Count',
-            'fieldname': 'sales_order_count',
-            'fieldtype': 'Int',
-            'width': 150
-        },
-        {
-            'label': 'Daily Item Group Target',
-            'fieldname': 'daily_item_group_target_name',
-            'fieldtype': 'Data',
-            'width': 200
-        },
-    ]
-
-def get_data(filters):
-    from_date = getdate(filters.get('from_date', today()))
-    to_date = getdate(filters.get('to_date', today()))
-    sales_person = filters.get('sales_person')
-    include_team = filters.get('team_details', True)
-
-    sales_persons = []
-
-    if include_team and sales_person:
-        team_sales_persons = check_parent_sales_person(sales_person)
-        team_sales_persons = [sp['name'] for sp in team_sales_persons]
-        sales_persons = [sales_person] + team_sales_persons
-    elif sales_person and not include_team:
-        sales_persons = [sales_person]
-
-    if not sales_persons:
-        sales_persons = ['']
-
-    try:
-        query = """
-            SELECT 
-                sp.name AS custom_sales_person, 
-                sp.employee AS employee,
-                emp.designation AS designation,
-               IFNULL(SUM(soi.qty), 0) AS sales_order_count,
-                COALESCE(sit.target, 0) AS daily_item_group_target,
-                sit.included_sundays as included_sundays,
-                sit.consider_holiday_list as consider_holiday_list,
-                MIN(sit.date) AS from_date,
-                MAX(sit.to_date) AS to_date
-            FROM 
-                `tabSales Person` sp
-            LEFT JOIN 
-                `tabSales Order` so ON sp.name = so.custom_sales_person 
-                AND so.transaction_date BETWEEN %s AND %s
-            LEFT JOIN 
-                `tabDaily Item Group Target` sit ON sp.name = sit.parent
-            LEFT JOIN 
-                `tabEmployee` emp ON emp.name = sp.employee
-            LEFT JOIN `tabSales Order Item` soi ON so.name = soi.parent
-            WHERE 
-                sp.name IN %s
-            GROUP BY 
-                sp.name, emp.name, emp.designation, sit.target
-            ORDER BY 
-                sp.name
-        """
-
-        result = frappe.db.sql(query, (from_date, to_date, tuple(sales_persons)), as_dict=True)
-        adjusted_data = []
-
-        for row in result:
-            target_from_date = getdate(row.get('from_date'))
-            target_to_date = getdate(row.get('to_date'))
-
-            overlap_start =  target_from_date
-            overlap_end = min(to_date, target_to_date)
-
-            if overlap_start <= overlap_end:
-                overlap_days = date_diff(overlap_end, overlap_start) + 1
-                total_target = row['daily_item_group_target'] * overlap_days
-
-                if not (row['included_sundays'] and row['consider_holiday_list']):
-                    holidays = get_employee_holidays(row['employee'], overlap_start, overlap_end,row['included_sundays'],row['consider_holiday_list'])
-                    overlap_days -= len(holidays)
-                    total_target = row['daily_item_group_target'] * max(overlap_days, 0)
-
-            else:
-                total_target = 0
-
-            row['daily_item_group_target_name'] = total_target
-            adjusted_data.append(row)
-
-        return adjusted_data
-
-    except Exception as e:
-        frappe.log_error(f"SQL Error: {e}", "Target Vs Achieved Report")
-
-    return []
-
-def get_employee_holidays(employee, start_date, end_date, included_sundays, consider_holiday_list):
-    holiday_list = frappe.db.get_value('Employee', employee, 'holiday_list')
-    if not holiday_list:
-        return []
-
-    week_of = frappe.db.get_value('Holiday List', holiday_list, 'weekly_off')
-
-    sql_conditions = """
-        SELECT holiday_date
-        FROM `tabHoliday`
-        WHERE parent = %(holiday_list)s
-        AND holiday_date BETWEEN %(start_date)s AND %(end_date)s
-    """
-    filters = {
-        "holiday_list": holiday_list,
-        "start_date": start_date,
-        "end_date": end_date
-    }
-
-    if included_sundays == 1 and consider_holiday_list == 1:
-        sql_conditions += " AND (weekly_off = 1 OR weekly_off != 1)"
-    elif included_sundays != 1:
-        sql_conditions += " AND weekly_off = 1"
-    elif consider_holiday_list != 1:
-        sql_conditions += " AND weekly_off != 1"
-
-    holidays = frappe.db.sql(sql_conditions, filters, as_dict=True)
-    
-    return list({getdate(holiday['holiday_date']) for holiday in holidays})
-
-
-def check_parent_sales_person(sales_person_name):
-    if not sales_person_name:
-        return []
-
-    team_members = []
-
-    def fetch_subordinates(parent_name):
-        subordinates = frappe.get_all('Sales Person', filters={'parent_sales_person': parent_name}, fields=['name'])
-        for sub in subordinates:
-            team_members.append(sub)
-            fetch_subordinates(sub.name)
-
-    fetch_subordinates(sales_person_name)
-    return team_members
+        qty = frappe.db.get_value(
+            "Sales Order Item",
+            filters=filters,
+            fieldname="SUM(qty)",
+        )
+        total_qty += qty or 0  
+    return total_qty

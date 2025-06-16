@@ -154,3 +154,80 @@ def getHolidaysWithData(
         )
 
     return monthData
+
+
+def getWorkingDays(holidayList, includeSundays, includeHolidays):
+    """
+    Get working days based on holiday list and inclusion of Sundays and holidays.
+    """
+    holidayRecord = frappe.get_doc("Holiday List", holidayList).get("holidays")
+    currentYear = datetime.now().strftime("%Y")
+    currentMonth = datetime.now().strftime("%B")
+    first_date = datetime.strptime(f"{currentYear} {currentMonth} 1", "%Y %B %d").date()
+    last_date = datetime.strptime(
+        f"{currentYear} {currentMonth} {calendar.monthrange(int(currentYear), months.index(currentMonth) + 1)[1]}",
+        "%Y %B %d",
+    ).date()
+    working_days = (last_date - first_date).days + 1
+
+    if includeHolidays and includeSundays:
+            pass
+    elif not includeHolidays and includeSundays:
+        for dates in holidayRecord:
+            holiday_date = dates.get("holiday_date")
+            if (
+                first_date <= holiday_date <= last_date
+                and dates.get("weekly_off") == 0
+            ):
+                working_days -= 1
+    elif includeHolidays and not includeSundays:
+        for dates in holidayRecord:
+            holiday_date = dates.get("holiday_date")
+            if (
+                first_date <= holiday_date <= last_date
+                and dates.get("weekly_off") == 1
+            ):
+                working_days -= 1
+    else:
+        for dates in holidayRecord:
+            holiday_date = dates.get("holiday_date")
+            if first_date <= holiday_date <= last_date:
+                working_days -= 1
+    return working_days
+
+def workingDaysInMonth(year, month, includeSundays, includeHolidays, holidayList):
+    """
+    Get working days in a specific month and year based on holiday list and inclusion of Sundays and holidays.
+    """
+    first_date = datetime.strptime(f"{year} {month} 1", "%Y %B %d").date()
+    last_date = datetime.strptime(
+        f"{year} {month} {calendar.monthrange(int(year), months.index(month) + 1)[1]}",
+        "%Y %B %d",
+    ).date()
+    working_days = (last_date - first_date).days + 1
+
+    if includeHolidays and includeSundays:
+        pass
+    elif not includeHolidays and includeSundays:
+        for dates in frappe.get_doc("Holiday List", holidayList).get("holidays"):
+            holiday_date = dates.get("holiday_date")
+            if (
+                first_date <= holiday_date <= last_date
+                and dates.get("weekly_off") == 0
+            ):
+                working_days -= 1
+    elif includeHolidays and not includeSundays:
+        for dates in frappe.get_doc("Holiday List", holidayList).get("holidays"):
+            holiday_date = dates.get("holiday_date")
+            if (
+                first_date <= holiday_date <= last_date
+                and dates.get("weekly_off") == 1
+            ):
+                working_days -= 1
+    else:
+        for dates in frappe.get_doc("Holiday List", holidayList).get("holidays"):
+            holiday_date = dates.get("holiday_date")
+            if first_date <= holiday_date <= last_date:
+                working_days -= 1
+
+    return working_days
