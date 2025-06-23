@@ -1,8 +1,8 @@
 import frappe, requests
 from frappe.contacts.doctype.address.address import Address
 from padmavati_crm.controllers.olaCreds import olaCreds
-
-
+ 
+ 
 class customAddress(Address):
     @frappe.whitelist()
     def getLatLng(self):
@@ -14,7 +14,7 @@ class customAddress(Address):
             "api_key": olaCreds().get('api_key'),
         }
         apiResponse = requests.get(url=API_URL, params=Params).json()
-
+ 
         if apiResponse.get("status") == "FAILURE":
             frappe.throw(f"{apiResponse.get('error_message')}")
         else:
@@ -25,13 +25,12 @@ class customAddress(Address):
             frappe.db.commit()
             return result
         
-    # def after_insert(self):
-    #     self.update_lead_route_allocation()
-
+    def after_insert(self):
+        self.update_lead_route_allocation()
+ 
     def update_lead_route_allocation(self):
         linked_lead = next((link.link_name for link in self.links if link.link_doctype == "Lead"), None)
         if not linked_lead:
-            frappe.msgprint(f"No Lead found linked to Address: {self.name}")
             return
         lead_doc = frappe.get_doc("Lead", linked_lead)
         route_allocations = frappe.get_list(
@@ -40,7 +39,6 @@ class customAddress(Address):
             fields=["name", "sales_person"]
         )
         if not route_allocations:
-            frappe.msgprint(f"No Working Route Allocations found.")
             return
         address_info = ", ".join(filter(None, [
             self.address_line1,
@@ -51,7 +49,7 @@ class customAddress(Address):
             self.country
         ]))
         for route in route_allocations:
-            if route.get("sales_person") == lead_doc.custom_sales_person:
+            if route.get("sales_person") == lead_doc.custom_sales_person and route.get("area") == lead_doc.territory:
                 route_doc = frappe.get_doc("Route Allocation", route["name"])
                 route_doc.append("lead_list", {
                     "lead": lead_doc.name,
@@ -62,9 +60,9 @@ class customAddress(Address):
                     "address": address_info
                 })
                 route_doc.save(ignore_permissions=True)
-                frappe.msgprint(f"Updated Route Allocation {route['name']} for Lead {lead_doc.name}, Address {self.name}")
-
-
+                frappe.db.commit()
+ 
+ 
 def autoFetchCoords(doc, method):
     entireAddress = " ".join(filter(None, [
         doc.address_line1,
@@ -73,28 +71,28 @@ def autoFetchCoords(doc, method):
         doc.state,
         doc.pincode
     ]))
-
+ 
     API_URL = f"{olaCreds().get('api_url')}/places/v1/geocode"
     Params = {
         "address": entireAddress,
         "api_key": olaCreds().get('api_key'),
     }
-
+ 
     try:
         apiResponse = requests.get(url=API_URL, params=Params).json()
-
+ 
         if apiResponse.get("status") == "FAILURE":
             frappe.throw(f"{apiResponse.get('error_message')}")
-
+ 
         results = apiResponse.get("geocodingResults")
         if not results:
             frappe.throw("No geocoding results found for this address.")
-
+ 
         geometry = results[0].get("geometry", {})
         location = geometry.get("location", {})
         lat = location.get("lat")
         lng = location.get("lng")
-
+ 
         if lat and lng:
             doc.custom_latitude = lat
             doc.custom_longitude = lng
@@ -102,10 +100,7 @@ def autoFetchCoords(doc, method):
             frappe.db.commit()
         else:
             frappe.throw("Latitude and Longitude not found in API response.")
-
+ 
     except Exception as e:
         frappe.log_error(f"Geo API Error: {str(e)}", "Address Coordinate Fetch Error")
         frappe.throw("There was an error fetching the coordinates.")
-
-
-
