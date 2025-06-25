@@ -38,9 +38,6 @@ frappe.query_reports["Target Vs Achieved"] = {
             let sales_person = report.get_filter_value('sales_person');
             let from_date = report.get_filter_value('from_date');
             let to_date = report.get_filter_value('to_date');
-
-            console.log(sales_person, from_date, to_date);
-
             let formatted_from_date = formatDate(from_date);
             let formatted_to_date = formatDate(to_date);
 
@@ -50,8 +47,6 @@ frappe.query_reports["Target Vs Achieved"] = {
             let custom_sales_person = encodeURIComponent(sales_person);
 
             let url = `${base_url}/app/sales-order?transaction_date=${encoded_date_range}&custom_sales_person=${custom_sales_person}`;
-            console.log(url);
-
             window.location.href = url;
         });
     },

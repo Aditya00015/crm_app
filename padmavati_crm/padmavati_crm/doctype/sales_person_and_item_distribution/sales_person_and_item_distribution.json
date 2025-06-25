@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-06-06 12:06:14.559224",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "target_to",
+  "target_based_on",
+  "sales_person__designation",
+  "brand",
+  "item__item_group",
+  "uom",
+  "target__per_day_",
+  "amount__per_day_"
+ ],
+ "fields": [
+  {
+   "fieldname": "target_to",
+   "fieldtype": "Link",
+   "label": "Target To",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "target_based_on",
+   "fieldtype": "Link",
+   "label": "Target Based On",
+   "options": "DocType"
+  },
+  {
+   "columns": 2,
+   "fieldname": "sales_person__designation",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Sales Person / Designation",
+   "options": "target_to"
+  },
+  {
+   "columns": 1,
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Brand",
+   "options": "Brand"
+  },
+  {
+   "columns": 2,
+   "fieldname": "item__item_group",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Item / Item Group ",
+   "options": "target_based_on"
+  },
+  {
+   "columns": 1,
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "columns": 1,
+   "fieldname": "target__per_day_",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Target ( Per Day )"
+  },
+  {
+   "columns": 2,
+   "fieldname": "amount__per_day_",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Amount ( Per Day )"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-06-06 12:10:21.416659",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Sales Person and Item Distribution",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

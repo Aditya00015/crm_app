@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import get_datetime
+from padmavati_crm.padmavati_crm.report.year_order_target_vs_achievement.year_order_target_vs_achievement import check_parent_sales_person
 
 def execute(filters=None):
     columns, data = get_columns(), get_data(filters)
@@ -28,57 +29,53 @@ def get_data(filters):
     if team_details and sales_person:
         team_members = check_parent_sales_person(sales_person)
         sales_persons = [member["name"] for member in team_members]
+    query = f"""
+                SELECT 
+                    sp.name AS sales_person,
+                    COUNT(l.name) AS lead_count,
+                    sp.employee AS sales_person_name,
+                    e.designation AS designation,
+                    e.employee_name AS full_name,
+                    SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) AS order_count,
+                    CASE 
+                        WHEN COUNT(l.name) = 0 THEN 0 
+                        ELSE (SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) / COUNT(l.name)) * 100
+                    END AS conversion_percentage
+                FROM 
+                    `tabSales Person` sp
+                LEFT JOIN 
+                    `tabEmployee` e ON e.name = sp.employee
+                LEFT JOIN 
+                    `tabLead` l ON l.custom_sales_person = sp.name 
+                        AND l.creation BETWEEN %s AND %s
+                LEFT JOIN 
+                    `tabCustomer` c ON c.customer_name = l.company_name
+                LEFT JOIN 
+                    `tabSales Order` so ON so.customer_name = c.customer_name
+            """
 
-    query = """
-        SELECT 
-            l.custom_sales_person AS sales_person,
-            COUNT(l.name) AS lead_count,
-            sp.employee AS sales_person_name,
-            e.designation as designation,
-            e.employee_name AS full_name,
-            SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) AS order_count,
-            -- Calculate the conversion percentage (order_count / lead_count)
-            CASE 
-                WHEN COUNT(l.name) = 0 THEN 0 
-                ELSE (SUM(CASE WHEN so.name IS NOT NULL THEN 1 ELSE 0 END) / COUNT(l.name)) * 100
-            END AS conversion_percentage
-        FROM 
-            `tabLead` l
-        LEFT JOIN 
-            `tabCustomer` c ON c.customer_name = l.company_name
-        LEFT JOIN
-            `tabSales Order` so ON so.customer_name = c.customer_name
-        LEFT JOIN
-            `tabSales Person` sp ON sp.name = l.custom_sales_person
-        LEFT JOIN
-            `tabEmployee` e ON e.name = sp.employee
-        WHERE 
-            l.custom_sales_person IS NOT NULL
-            AND l.creation >= %s
-            AND l.creation <= %s
-    """
     
     query_args = [from_date, to_date]
 
     if sales_persons:
         placeholders = ", ".join(["%s"] * len(sales_persons))
-        query += f" AND l.custom_sales_person IN ({placeholders})"
+        query += f" WHERE sp.name IN ({placeholders})"
         query_args.extend(sales_persons)
-    
+    else:
+        query += " WHERE 1=1"
+
     if designation:
         query += " AND e.designation = %s"
         query_args.append(designation)
-    
-    query += " GROUP BY l.custom_sales_person"
+
+    query += " GROUP BY sp.name"
+
 
     data = frappe.db.sql(query, tuple(query_args), as_dict=True)
     
     total_lead_count = sum(row.get('lead_count', 0) for row in data)
     total_order_count = sum(row.get('order_count', 0) for row in data)
-    total_conversion_percentage = (
-        sum(row.get('conversion_percentage', 0) for row in data) / len(data)
-        if data else 0
-    )
+    total_conversion_percentage = total_lead_count / total_order_count * 100 if total_order_count > 0 else 0
     
     total_row = {
         'sales_person': 'Total',
@@ -94,25 +91,3 @@ def get_data(filters):
     
     return data
 
-
-def check_parent_sales_person(sales_person_name):
-    if not sales_person_name:
-        return []
-
-    team_members = []
-
-    def fetch_team_members(parent_name):
-        members = frappe.db.sql("""
-            SELECT name 
-            FROM `tabSales Person` 
-            WHERE parent_sales_person = %(parent_name)s
-        """, {"parent_name": parent_name}, as_dict=1)
-
-        for member in members:
-            team_members.append(member)
-            fetch_team_members(member['name'])
-
-    fetch_team_members(sales_person_name)
-    team_members.append({"name": sales_person_name})
-
-    return team_members

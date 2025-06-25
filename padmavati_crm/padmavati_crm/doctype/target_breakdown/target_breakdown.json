@@ -26,6 +26,7 @@
   "allowance",
   "holiday_list",
   "overview_section",
+  "target_based_on",
   "itemgroups",
   "overview"
  ],
@@ -162,11 +163,18 @@
    "fieldtype": "Link",
    "label": "Territory Type",
    "options": "Territory Type"
+  },
+  {
+   "fieldname": "target_based_on",
+   "fieldtype": "Select",
+   "label": "Target Based On",
+   "options": "Item\nItem Group"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-05 11:55:58.405925",
+ "modified": "2025-06-04 15:21:40.922961",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Breakdown",
@@ -186,6 +194,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "search_fields": "ctc",
  "show_title_field_in_link": 1,
  "sort_field": "modified",

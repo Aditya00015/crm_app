@@ -16,22 +16,21 @@ frappe.model.document.Document.check_if_latest = check_if_latest
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "padmavati_crm",
-# 		"logo": "/assets/padmavati_crm/logo.png",
-# 		"title": "Padmavati_CRM",
-# 		"route": "/padmavati_crm",
-# 		"has_permission": "padmavati_crm.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+    {
+        "name": "crm",
+        "logo": "/assets/padmavati_crm/images/CRM.png",
+        "title": "CRM",
+        "route": "/app/crm",
+    }
+]
 
 # Includes in <head>
 # ------------------
 
 # include js, css files in header of desk.html
 # app_include_css = "public/css/targetTemplatePreview.css"
-# app_include_js = "/assets/padmavati_crm/js/padmavati_crm.js"
+# app_include_js = "/assets/padmavati_crm/js/module_dashboard.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/padmavati_crm/css/padmavati_crm.css"
@@ -58,9 +57,8 @@ doctype_js = {
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Address": "public/js/address.js",
-    
+    "Delivery Note": "public/js/delivery_note.js"
 }
-doctype_list_js = {"Employee": "public/js/employeeList.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -147,12 +145,11 @@ doctype_list_js = {"Employee": "public/js/employeeList.js"}
 
 override_doctype_class = {
     "Lead": "padmavati_crm.public.py.lead.CustomLead",
-    "Event": "padmavati_crm.public.py.event.customEvent",
+    # "Event": "padmavati_crm.public.py.event.customEvent",
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
-
 }
 
 # Document Events
@@ -171,12 +168,12 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-     "Sales Order": {
+    "Sales Order": {
         "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
     },
-       "Address": {
+    "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
-    }
+    },
 }
 
 
@@ -184,19 +181,9 @@ doc_events = {
 # ---------------
 
 scheduler_events = {
-    "update_employee_target": {
-        "55 23 * * *": ["padmavati_crm.public.py.employee.update_employee_target"]
-    },
     "monthly_template_target_update": {
-        "00 23 * * *": [
-            "padmavati_crm.public.py.salesPerson.updateTemplateSPTarget"
-        ]
+        "00 23 * * *": ["padmavati_crm.public.py.salesPerson.updateTarget"]
     },
-    # "autoFetchCoords": {
-    #     "*/1 * * * *": [
-    #         "padmavati_crm.public.py.address.autoFetchCoords"
-    #     ]
-    # }
 }
 
 # Testing
@@ -291,8 +278,24 @@ fixtures = [
         "filters": [["module", "=", "Padmavati_CRM"]],
     },
     {"dt": "Letter Head"},
-    {"dt": "Role", "filters": [["role_name", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
-    {"dt": "Custom DocPerm", "filters": [["role", "in", ["Cash Collection Manager", "Cash Collection User","Survey User"]]]},
+    {
+        "dt": "Role",
+        "filters": [
+            [
+                "role_name",
+                "in",
+                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+            ]
+        ],
+    },
+    {
+        "dt": "Custom DocPerm",
+        "filters": [
+            [
+                "role",
+                "in",
+                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+            ]
+        ],
+    },
 ]
-
-
