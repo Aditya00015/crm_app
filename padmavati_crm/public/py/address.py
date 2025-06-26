@@ -25,8 +25,8 @@ class customAddress(Address):
             frappe.db.commit()
             return result
         
-    def after_insert(self):
-        self.update_lead_route_allocation()
+    # def after_insert(self):
+    #     self.update_lead_route_allocation()
  
     def update_lead_route_allocation(self):
         linked_lead = next((link.link_name for link in self.links if link.link_doctype == "Lead"), None)
