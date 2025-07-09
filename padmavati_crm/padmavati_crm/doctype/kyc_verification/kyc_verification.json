@@ -29,7 +29,10 @@
   "document_checklist",
   "shop_inside_photo",
   "shop_outside_photo",
-  "owner_photo"
+  "owner_photo",
+  "quiz_tab",
+  "question_list",
+  "lms_quiz_result"
  ],
  "fields": [
   {
@@ -164,11 +167,29 @@
    "fieldtype": "Data",
    "label": "Customer Company Name",
    "read_only": 1
+  },
+  {
+   "fieldname": "quiz_tab",
+   "fieldtype": "Tab Break",
+   "label": "Question"
+  },
+  {
+   "fieldname": "question_list",
+   "fieldtype": "HTML",
+   "label": "Question List"
+  },
+  {
+   "fieldname": "lms_quiz_result",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Question Answer",
+   "options": "LMS Quiz Result"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-07 18:30:05.733296",
+ "modified": "2025-06-26 11:10:45.677618",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",
@@ -188,6 +209,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

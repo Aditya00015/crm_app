@@ -57,7 +57,8 @@ doctype_js = {
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Address": "public/js/address.js",
-    "Delivery Note": "public/js/delivery_note.js"
+    "Delivery Note": "public/js/delivery_note.js",
+     "Opportunity":"public/js/opportunity.js"
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -150,6 +151,7 @@ override_doctype_class = {
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
+   
 }
 
 # Document Events
@@ -174,6 +176,9 @@ doc_events = {
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
     },
+     "Sales Order": {
+    "validate": "padmavati_crm.public.py.rate.override_item_prices"
+    }
 }
 
 
