@@ -150,12 +150,9 @@ def employee_details(employee_name):
             "include_holidays"
         )
         salesAssignmentRecord.salary_per_month = templateDetail.get("per_month_salary")
-        salesAssignmentRecord.daily_lead_target = round(
-            templateDetail.get("monthly_lead_target") / currentMonthsWorkingDays
-        )
-        salesAssignmentRecord.daily_revisit_target = round(
-            templateDetail.get("monthly_revisit_target") / currentMonthsWorkingDays
-        )
+        salesAssignmentRecord.daily_lead_target = templateDetail.get("monthly_lead_target") 
+        salesAssignmentRecord.daily_revisit_target = templateDetail.get("monthly_revisit_target") 
+        salesAssignmentRecord.daily_amount_target = round(templateDetail.get("monthly_amount_target") / currentMonthsWorkingDays, 2)
         for itemgrouptarget in finalItemgroupData:
             salesAssignmentRecord.append(
                 "daily_item_target",
@@ -241,13 +238,11 @@ def updateTarget():
             assignment.including_sundays = target_record.get("include_sundays")
             assignment.working_on_holidays = target_record.get("include_holidays")
             assignment.salary_per_month = target_record.get("per_month_salary")
-            assignment.daily_lead_target = round(
-                target_record.get("monthly_lead_target") / working_days
+            assignment.daily_lead_target = target_record.get("monthly_lead_target")
+            assignment.daily_revisit_target = target_record.get("monthly_revisit_target")
+            assignment.daily_amount_target = round(
+                target_record.get("monthly_amount_target") / working_days, 2
             )
-            assignment.daily_revisit_target = round(
-                target_record.get("monthly_revisit_target") / working_days
-            )
-
         # Designation-Based Logic
         elif designation in designation_based_designations:
             designation_target_list = frappe.get_list(
