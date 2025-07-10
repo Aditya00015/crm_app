@@ -198,10 +198,10 @@ class CustomEmployee(Employee):
                 "per_month_salary"
             )
             salesAssignmentRecord.daily_lead_target = round(
-                templateDetail.get("monthly_lead_target") / currentMonthsWorkingDays
+                templateDetail.get("monthly_lead_target")
             )
             salesAssignmentRecord.daily_revisit_target = round(
-                templateDetail.get("monthly_revisit_target") / currentMonthsWorkingDays
+                templateDetail.get("monthly_revisit_target")
             )
             for itemgrouptarget in itemGroupData:
                 salesAssignmentRecord.append(

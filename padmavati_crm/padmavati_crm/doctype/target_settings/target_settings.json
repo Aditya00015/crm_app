@@ -8,6 +8,7 @@
   "designations",
   "sales_target_grace_period_days",
   "day_for_a_kyc_verification_expiry_days",
+  "number_of_leads_per_route",
   "location_config_tab",
   "fetch_location_in_minutes",
   "distance_circumference"
@@ -44,13 +45,18 @@
    "fieldname": "distance_circumference",
    "fieldtype": "Int",
    "label": "Distance Circumference"
+  },
+  {
+   "fieldname": "number_of_leads_per_route",
+   "fieldtype": "Int",
+   "label": "Number Of Leads Per Route"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-07-01 10:52:57.552247",
+ "modified": "2025-07-02 16:31:17.110152",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Settings",

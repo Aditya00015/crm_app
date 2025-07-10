@@ -1,4 +1,5 @@
 {
+ "_liked_by": "[\"Administrator\"]",
  "actions": [],
  "allow_rename": 1,
  "creation": "2025-01-07 13:00:11.598226",
@@ -9,6 +10,9 @@
   "month",
   "working_days",
   "total_allowance",
+  "this_month_lead_target",
+  "this_month_revisit_target",
+  "this_month_amount_target",
   "salary",
   "year"
  ],
@@ -21,14 +25,14 @@
    "label": "Month"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "working_days",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Working Days"
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "total_allowance",
    "fieldtype": "Float",
    "in_list_view": 1,
@@ -40,24 +44,47 @@
    "fieldname": "salary",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Salary",
+   "label": "Total Payout",
    "precision": "2"
   },
   {
    "fieldname": "year",
    "fieldtype": "Int",
    "label": "Year"
+  },
+  {
+   "columns": 1,
+   "fieldname": "this_month_lead_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "This Month Lead Target"
+  },
+  {
+   "columns": 1,
+   "fieldname": "this_month_revisit_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "This Month Revisit Target"
+  },
+  {
+   "columns": 1,
+   "fieldname": "this_month_amount_target",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Daily Amount Target"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-01-09 12:35:53.506559",
+ "modified": "2025-07-10 16:13:21.459604",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Salary Breakdown",
  "owner": "Administrator",
  "permissions": [],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

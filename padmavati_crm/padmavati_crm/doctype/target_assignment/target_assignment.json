@@ -24,6 +24,7 @@
   "salary_per_month",
   "section_break_ownt",
   "daily_lead_target",
+  "daily_amount_target",
   "column_break_plcy",
   "daily_revisit_target",
   "section_break_bqof",
@@ -151,6 +152,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "depends_on": "eval:doc.target_based_on !== \"Amount\" ",
    "fieldname": "daily_item_target",
    "fieldtype": "Table",
    "label": "Daily Item Target",
@@ -179,12 +181,18 @@
    "label": "Target Based On",
    "options": "Item\nItem Group",
    "read_only": 1
+  },
+  {
+   "fieldname": "daily_amount_target",
+   "fieldtype": "Int",
+   "label": "Daily Amount Target",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-06 15:02:11.307800",
+ "modified": "2025-07-10 16:16:41.187035",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Assignment",
