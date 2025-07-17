@@ -7,7 +7,7 @@ def get_customer():
     data = frappe.get_list("Customer", fields=["*"])
     return data
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest=True)
 def salesPersonLocationTracking(id, lat, lng, centerLat, centerLng):
     if id and lat and lng and centerLat and centerLng:
         salesPerson = frappe.db.get_value(
@@ -16,7 +16,7 @@ def salesPersonLocationTracking(id, lat, lng, centerLat, centerLng):
             "name",
         )
         if salesPerson:
-            doc = frappe.new_doc("New Sales Location Mapping")
+            doc = frappe.new_doc("Sales Location Mapping")
             doc.sales_person = salesPerson
             doc.latitude = lat
             doc.longitude = lng
