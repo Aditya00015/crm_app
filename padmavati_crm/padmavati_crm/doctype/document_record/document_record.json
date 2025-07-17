@@ -1,0 +1,95 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:DOC-{YYYY}-{#####}",
+ "creation": "2025-07-16 14:24:09.027963",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "documents_details_section",
+  "documents_name",
+  "documet_number",
+  "issue_date",
+  "expiry_date",
+  "status",
+  "validity_period_months",
+  "link_section",
+  "links"
+ ],
+ "fields": [
+  {
+   "fieldname": "documents_name",
+   "fieldtype": "Link",
+   "label": "Document Name",
+   "options": "KYC Documents"
+  },
+  {
+   "fieldname": "documet_number",
+   "fieldtype": "Data",
+   "label": "Documet Number"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "label": "Issue Date"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Expiry Date"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status\t"
+  },
+  {
+   "fieldname": "validity_period_months",
+   "fieldtype": "Int",
+   "label": "Validity Period (Months)"
+  },
+  {
+   "fieldname": "link_section",
+   "fieldtype": "Section Break",
+   "label": "Link"
+  },
+  {
+   "fieldname": "documents_details_section",
+   "fieldtype": "Section Break",
+   "label": "Documents Details"
+  },
+  {
+   "fieldname": "links",
+   "fieldtype": "Table",
+   "label": "Links",
+   "options": "Dynamic Link"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-07-17 11:54:29.467891",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Document Record",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
