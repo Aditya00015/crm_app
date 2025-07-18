@@ -292,7 +292,7 @@ fixtures = [
             [
                 "role_name",
                 "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+                ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
             ]
         ],
     },
@@ -302,7 +302,7 @@ fixtures = [
             [
                 "role",
                 "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
+                ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
             ]
         ],
     },
