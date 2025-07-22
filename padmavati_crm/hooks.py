@@ -59,7 +59,7 @@ doctype_js = {
     "Address": "public/js/address.js",
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
-    "Vehicle":"public/js/vehicle.js"
+    # "Vehicle":"public/js/vehicle.js"
     
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -152,7 +152,8 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
-    "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog"
+    # "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog",
+    # "Vehicle": "padmavati_crm.public.py.vehicle.CustomVehicle",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
    
 }
@@ -181,6 +182,9 @@ doc_events = {
     },
      "Sales Order": {
     "validate": "padmavati_crm.public.py.rate.override_item_prices"
+    },
+       "*": {
+        "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
     }
 }
 

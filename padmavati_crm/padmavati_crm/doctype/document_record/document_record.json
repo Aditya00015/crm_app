@@ -41,7 +41,8 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status\t"
+   "label": "Status\t",
+   "options": "Approved\nRejected\nExpired\nRenewal Pending\nRenewed"
   },
   {
    "fieldname": "validity_period_months",
@@ -68,7 +69,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-17 11:54:29.467891",
+ "modified": "2025-07-18 11:14:58.795919",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Document Record",
