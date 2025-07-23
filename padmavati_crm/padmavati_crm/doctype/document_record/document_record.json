@@ -21,7 +21,7 @@
    "fieldname": "documents_name",
    "fieldtype": "Link",
    "label": "Document Name",
-   "options": "KYC Documents"
+   "options": "Documents"
   },
   {
    "fieldname": "documet_number",
@@ -69,7 +69,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-18 11:14:58.795919",
+ "modified": "2025-07-23 17:26:59.223986",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Document Record",

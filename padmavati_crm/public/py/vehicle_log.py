@@ -54,23 +54,25 @@ def get_document_records_for_vehicle(doctype, vehicle_name):
                 "attached_to_doctype": "Document Record",
                 "attached_to_name": record["name"],
             },
-            fields=["file_name", "file_url"]
+            fields=["file_name", "file_url"],
         )
         record["attachments"] = attachments
 
     return records
 
+
 @frappe.whitelist()
 def get_documents(doctype):
-    return frappe.db.sql("""
+    return frappe.db.sql(
+        """
         SELECT kd.name 
-        FROM `tabKYC Documents` kd
+        FROM `tabDocuments` kd
         JOIN `tabGlobal Search DocType` uf ON uf.parent = kd.name
         WHERE uf.document_type = %s
-    """, (doctype,), as_dict=True)
-
-
-
+    """,
+        (doctype,),
+        as_dict=True,
+    )
 
 
 @frappe.whitelist()
@@ -83,40 +85,43 @@ def custom_kyc_documents_query(doctype, txt, searchfield, start, page_len, filte
     if not linked_doctypes:
         return []
 
-    return frappe.db.sql("""
+    return frappe.db.sql(
+        """
         SELECT kd.name
-        FROM `tabKYC Documents` kd
+        FROM `tabDocuments` kd
         JOIN `tabGlobal Search DocType` uf ON uf.parent = kd.name
         WHERE uf.document_type IN (%s)
         AND kd.name LIKE %s
         LIMIT %s OFFSET %s
-    """ % (", ".join(["%s"] * len(linked_doctypes)), "%s", "%s", "%s"),
-    tuple(linked_doctypes) + ("%%%s%%" % txt, page_len, start))
+    """
+        % (", ".join(["%s"] * len(linked_doctypes)), "%s", "%s", "%s"),
+        tuple(linked_doctypes) + ("%%%s%%" % txt, page_len, start),
+    )
 
 
 @frappe.whitelist()
-def create_html_custom_field(doctype_name,insert_after=None):
+def create_html_custom_field(doctype_name, insert_after=None):
     meta = frappe.get_meta(doctype_name)
     last_fieldname = meta.fields[-1].fieldname if meta.fields else None
 
-    section_fieldname = 'dynamic_tab_section'
-    column_break = 'dynamic_column_break'
-    html_fieldname = 'dynamic_html'
+    section_fieldname = "dynamic_tab_section"
+    column_break = "dynamic_column_break"
+    html_fieldname = "dynamic_html"
 
-    custom_fields = {
-        doctype_name: []
-    }
+    custom_fields = {doctype_name: []}
 
-    if not frappe.db.exists("Custom Field", {"dt": doctype_name, "fieldname": section_fieldname}):
-        custom_fields[doctype_name].append(
-            dict(
-                fieldname=section_fieldname,
-                label='Dynamic Tab',
-                fieldtype='Tab Break',
-                insert_after=last_fieldname,
-                collapsible=1,  # <-- Acts as a tab
-            )
-        )
+    # if not frappe.db.exists(
+    #     "Custom Field", {"dt": doctype_name, "fieldname": section_fieldname}
+    # ):
+    #     custom_fields[doctype_name].append(
+    #         dict(
+    #             fieldname=section_fieldname,
+    #             label="Dynamic Tab",
+    #             fieldtype="Tab Break",
+    #             insert_after=last_fieldname,
+    #             collapsible=1,  # <-- Acts as a tab
+    #         )
+    #     )
 
     # ✅ 2. Add Column Break inside the section
     # if not frappe.db.exists("Custom Field", {"dt": doctype_name, "fieldname": column_break}):
@@ -128,14 +133,15 @@ def create_html_custom_field(doctype_name,insert_after=None):
     #             insert_after=section_fieldname,
     #         )
     #     )
-
-    if not frappe.db.exists("Custom Field", {"dt": doctype_name, "fieldname": html_fieldname}):
+    if not frappe.db.exists(
+        "Custom Field", {"dt": doctype_name, "fieldname": html_fieldname}
+    ):
         custom_fields[doctype_name].append(
             dict(
                 fieldname=html_fieldname,
-                label='Dynamic HTML',
-                fieldtype='HTML',
-                insert_after=section_fieldname,
+                label="Dynamic HTML",
+                fieldtype="HTML",
+                insert_after=insert_after,
                 options=f'<div><p style="color: blue;">Dynamic HTML Field Created in {doctype_name}</p></div>',
             )
         )
@@ -147,14 +153,12 @@ def create_html_custom_field(doctype_name,insert_after=None):
     return f"Dynamic collapsible tab and HTML field already exist in {doctype_name}."
 
 
-
-
 @frappe.whitelist()
 def remove_deleted_fields(docname, current_used_for=None):
     """
     Removes the dynamic HTML field and Client Script for document types removed from the child table.
     """
-    doc = frappe.get_doc("KYC Documents", docname)
+    doc = frappe.get_doc("Documents", docname)
     old_doc = frappe.get_doc(doc.doctype, docname)
 
     old_used_for = {row.document_type for row in old_doc.get("used_for")}
@@ -164,19 +168,17 @@ def remove_deleted_fields(docname, current_used_for=None):
 
     for doctype_name in removed:
         fieldname = "dynamic_html"
-        tab_section="dynamic_tab_section"
-        script="CustomDocumentList"
+        tab_section = "dynamic_tab_section"
+        script = "CustomDocumentList"
         custom_field_name = f"{doctype_name}-{fieldname}"
-        dynamic_section=f"{doctype_name}-{tab_section}",
-        dynamic_script=f"{doctype_name}-{script}"
+        dynamic_section = (f"{doctype_name}-{tab_section}",)
+        dynamic_script = f"{doctype_name}-{script}"
 
         if frappe.db.exists("Custom Field", custom_field_name):
             frappe.delete_doc("Custom Field", custom_field_name, force=True)
             frappe.delete_doc("Custom Field", dynamic_section, force=True)
             frappe.delete_doc("Client Script", dynamic_script, force=True)
-            
-            
-            
+
             frappe.clear_cache(doctype=doctype_name)
             # frappe.msgprint(f"Deleted field '{fieldname}' from '{doctype_name}'.")
 
@@ -194,7 +196,6 @@ def remove_deleted_fields(docname, current_used_for=None):
             # frappe.msgprint(f"Client Script '{client_script_name}' not found.")
 
     return "Removed fields and client scripts for deleted child rows."
-
 
 
 @frappe.whitelist()
@@ -317,34 +318,23 @@ frappe.ui.form.on('{doctype_name}', {{
     script_doc.script_type = "Client"
     script_doc.script = script_content
     script_doc.name = script_name
-    script_doc.enabled=1
+    script_doc.enabled = 1
     script_doc.insert(ignore_permissions=True)
 
     return f"Dynamic Client Script created for {doctype_name}"
 
 
-
-
-
-
-
-
 def create_document_records_generic(doc, method):
-    documents = get_documents(doc.doctype)  
+    documents = get_documents(doc.doctype)
     if not documents:
         # frappe.msgprint(f"No documents found to create Document Records for {doc.doctype}.")
         return
 
     for d in documents:
-        document_name = d['name']
+        document_name = d["name"]
 
         # Check if Document Record with same documents_name and linked to this doc already exists
-        exists = frappe.db.exists(
-            "Document Record",
-            {
-                "documents_name": document_name
-            }
-        )
+        exists = frappe.db.exists("Document Record", {"documents_name": document_name})
 
         if exists:
             # Further check if Dynamic Link child row matches
@@ -354,8 +344,8 @@ def create_document_records_generic(doc, method):
                     "parenttype": "Document Record",
                     "parent": exists,
                     "link_doctype": doc.doctype,
-                    "link_name": doc.name
-                }
+                    "link_name": doc.name,
+                },
             )
 
             if dynamic_link_exists:
@@ -366,10 +356,7 @@ def create_document_records_generic(doc, method):
         new_doc = frappe.new_doc("Document Record")
         new_doc.documents_name = document_name
 
-        new_doc.append("links", {
-            "link_doctype": doc.doctype,
-            "link_name": doc.name
-        })
+        new_doc.append("links", {"link_doctype": doc.doctype, "link_name": doc.name})
 
         new_doc.insert(ignore_permissions=True)
 

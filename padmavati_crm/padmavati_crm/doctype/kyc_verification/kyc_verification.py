@@ -24,7 +24,7 @@ class KYCVerification(Document):
 
         query = """
             SELECT kyc.name, wcg.customer_group
-            FROM `tabKYC Documents` kyc
+            FROM `tabDocuments` kyc
             LEFT JOIN `tabWarehouse Customer Group` wcg ON kyc.name = wcg.parent
             WHERE kyc.docstatus < 2
             AND wcg.customer_group IN ({})
@@ -52,7 +52,7 @@ class KYCVerification(Document):
             self.status = "Visit Completed"
 
     def fetch_customer_company(self):
-        """Fetch customer company from KYC Documents."""
+        """Fetch customer company from Documents."""
         if self.reference_type == "Customer":
             customerLeadID = frappe.db.get_value("Customer", {"name" : self.reference_name}, "lead_name")
             if customerLeadID:

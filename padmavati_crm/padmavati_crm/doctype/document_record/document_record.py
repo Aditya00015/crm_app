@@ -7,9 +7,10 @@ from frappe.model.document import Document
 
 class DocumentRecord(Document):
 	def validate(self):
-		if self.documents_name:
-			has_expiry = frappe.db.get_value("KYC Documents", self.documents_name, "has_expiry")
-			if has_expiry:
-				if not self.issue_date or not self.expiry_date:
-					frappe.throw("Issue Date and Expiry Date are mandatory for documents with expiry.")
+		pass
+		# if self.documents_name:
+		# 	has_expiry = frappe.db.get_value("Documents", self.documents_name, "has_expiry")
+		# 	if has_expiry:
+		# 		if not self.issue_date or not self.expiry_date:
+		# 			frappe.throw("Issue Date and Expiry Date are mandatory for documents with expiry.")
 

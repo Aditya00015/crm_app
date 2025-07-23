@@ -4,7 +4,7 @@
 frappe.ui.form.on("Document Record", {
     documents_name: function(frm) {
         if (frm.doc.documents_name) {
-            frappe.db.get_value("KYC Documents", frm.doc.documents_name, "has_expiry")
+            frappe.db.get_value("Documents", frm.doc.documents_name, "has_expiry")
                 .then(r => {
                     const has_expiry = r.message.has_expiry;
                     

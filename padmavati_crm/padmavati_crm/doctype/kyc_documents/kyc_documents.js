@@ -1,4 +1,4 @@
-frappe.ui.form.on('KYC Documents', {
+frappe.ui.form.on('Documents', {
     validate: function(frm) {
         frm.doc.used_for = frm.doc.used_for.filter(row => row.document_type);
 
@@ -15,7 +15,7 @@ frappe.ui.form.on('KYC Documents', {
 					freeze_message: __("Updating related documents, please wait..."),
                     args: {
                         doctype_name: row.document_type,
-                        // insert_after:row.custom_select_field
+                        insert_after:row.custom_select_field
                     },
                     callback: function(r) {
                         if (r.message) {
@@ -70,19 +70,17 @@ frappe.ui.form.on('KYC Documents', {
 frappe.ui.form.on('Global Search DocType', {
     document_type: function(frm, cdt, cdn) {
         let row = locals[cdt][cdn];
-
         if (!row.document_type) return;
 
         console.log("Child row document_type changed:", row.document_type);
 
         frappe.model.with_doctype(row.document_type, function() {
+            console.log(frappe.meta.get_docfields(row.document_type));
             let fields = frappe.meta.get_docfields(row.document_type)
-                .filter(df => df.fieldtype === 'Tab Break')  // ✅ Only Tab Break
-                .map(df => `${df.fieldname} (${df.label})`);
+                .filter(df => !['Section Break', 'Column Break', 'Tab Break'].includes(df.fieldtype))
+                .map(df => `${df.fieldname}`); // ✅ use fieldname here
 
-            console.log("Available Tab Break fields:", fields);
-
-            // ✅ Update custom_select_field options dynamically
+            // ✅ Update select_field options dynamically
             frm.fields_dict.used_for.grid.update_docfield_property(
                 'custom_select_field',
                 'options',
