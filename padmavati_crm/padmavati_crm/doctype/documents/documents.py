@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class KYCDocuments(Document):
+class Documents(Document):
 	pass

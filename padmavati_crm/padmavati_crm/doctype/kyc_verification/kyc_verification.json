@@ -52,7 +52,7 @@
   {
    "fieldname": "kyc_documents_tab",
    "fieldtype": "Tab Break",
-   "label": "KYC Documents"
+   "label": "Documents"
   },
   {
    "fieldname": "document_checklist",
