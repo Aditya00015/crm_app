@@ -69,7 +69,6 @@ frappe.ui.form.on('Documents', {
 }
 });
 
-
 frappe.ui.form.on('Global Search DocType', {
     document_type: function(frm, cdt, cdn) {
         let row = locals[cdt][cdn];
@@ -81,7 +80,7 @@ frappe.ui.form.on('Global Search DocType', {
             console.log(frappe.meta.get_docfields(row.document_type));
             let fields = frappe.meta.get_docfields(row.document_type)
                 .filter(df => !['Section Break', 'Column Break', 'Tab Break'].includes(df.fieldtype))
-                .map(df => `${df.fieldname}`); // ✅ use fieldname here
+                .map(df => `${df.fieldname}`);
 
             // ✅ Update select_field options dynamically
             frm.fields_dict.used_for.grid.update_docfield_property(
@@ -92,6 +91,13 @@ frappe.ui.form.on('Global Search DocType', {
 
             frm.refresh_field('used_for');
         });
+
+        if (["Customer", "Lead"].includes(row.document_type)) {
+            frm.set_df_property('customer_group', 'reqd', 1);
+        } else {
+            frm.set_df_property('customer_group', 'reqd', 0);
+        }
+
+        frm.refresh_field('customer_group');
     }
 });
-

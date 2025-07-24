@@ -270,7 +270,7 @@ frappe.ui.form.on('{doctype_name}', {{
         frappe.call({{
             method: "padmavati_crm.public.py.vehicle_log.get_document_records_for_vehicle",
             args: {{
-                doctype:frm.doc.doctype,
+                doctype: frm.doc.doctype,
                 vehicle_name: frm.doc.name
             }},
             callback: function(r) {{
@@ -305,27 +305,46 @@ frappe.ui.form.on('{doctype_name}', {{
                         }}
 
                         html += `
-                                <h5 style="margin-top:0;margin-bottom:5px;">
-                                    <a href="/app/document-record/${{record.name}}" target="_blank">
-                                        ${{record.documents_name || "Untitled"}}
-                                    </a>
-                                </h5>
-                                <p style="margin: 0;">
-                                    <strong>Number:</strong> ${{record.documet_number || "-"}}
-                                </p>
-                                <p style="margin: 0;">
-                                    <strong>Issue Date:</strong> ${{record.issue_date || "-"}}
-                                </p>
-                                <p style="margin: 0;">
-                                    <strong>Expiry Date:</strong> ${{record.expiry_date || "-"}}
-                                </p>
-                                <p style="margin: 0;">
-                                    <strong>Validity (months):</strong> ${{record.validity_period_months || "-"}}
-                                </p>
-                                <p style="margin: 0;">
-                                    <strong>Status:</strong> ${{record.expiry_status || "-"}}
-                                </p>
+                            <h5 style="margin-top:0;margin-bottom:5px;">
+                                <a href="/app/document-record/${{record.name}}" target="_blank">
+                                    ${{record.documents_name || "Untitled"}}
+                                </a>
+                            </h5>`;
 
+                        if (record.documet_number) {{
+                            html += `
+                                <p style="margin: 0;">
+                                    <strong>Number:</strong> ${{record.documet_number}}
+                                </p>
+                            `;
+                        }}
+
+                        if (record.issue_date) {{
+                            html += `
+                                <p style="margin: 0;">
+                                    <strong>Issue Date:</strong> ${{record.issue_date}}
+                                </p>
+                            `;
+                        }}
+
+                        if (record.expiry_date) {{
+                            html += `
+                                <p style="margin: 0;">
+                                    <strong>Expiry Date:</strong> ${{record.expiry_date}}
+                                </p>
+                            `;
+                        }}
+
+                        
+                        if (record.workflow_state) {{
+                            html += `
+                                <p style="margin: 0;">
+                                    <strong>Status:</strong> ${{record.workflow_state}}
+                                </p>
+                            `;
+                        }}
+
+                        html += `
                                 <button 
                                     style="
                                         margin-top:10px;
@@ -356,6 +375,7 @@ frappe.ui.form.on('{doctype_name}', {{
     }}
 }});
 """
+
 
     # Create Client Script
     script_doc = frappe.new_doc("Client Script")
