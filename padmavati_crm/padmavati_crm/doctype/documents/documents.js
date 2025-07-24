@@ -1,4 +1,7 @@
 frappe.ui.form.on('Documents', {
+    refresh: function (frm) {
+        console.log("ooooo",frm.doc)
+    },
     validate: function(frm) {
         frm.doc.used_for = frm.doc.used_for.filter(row => row.document_type);
 

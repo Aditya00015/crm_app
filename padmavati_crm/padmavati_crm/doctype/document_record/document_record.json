@@ -11,8 +11,6 @@
   "documet_number",
   "issue_date",
   "expiry_date",
-  "status",
-  "validity_period_months",
   "link_section",
   "links"
  ],
@@ -39,17 +37,6 @@
    "label": "Expiry Date"
   },
   {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status\t",
-   "options": "Approved\nRejected\nExpired\nRenewal Pending\nRenewed"
-  },
-  {
-   "fieldname": "validity_period_months",
-   "fieldtype": "Int",
-   "label": "Validity Period (Months)"
-  },
-  {
    "fieldname": "link_section",
    "fieldtype": "Section Break",
    "label": "Link"
@@ -69,7 +56,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-07-23 17:26:59.223986",
+ "modified": "2025-07-24 16:05:11.411561",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Document Record",
