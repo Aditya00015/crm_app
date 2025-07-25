@@ -99,59 +99,6 @@ def custom_kyc_documents_query(doctype, txt, searchfield, start, page_len, filte
     )
 
 
-# @frappe.whitelist()
-# def create_html_custom_field(doctype_name, insert_after=None):
-#     meta = frappe.get_meta(doctype_name)
-#     last_fieldname = meta.fields[-1].fieldname if meta.fields else None
-
-#     section_fieldname = "dynamic_tab_section"
-#     column_break = "dynamic_column_break"
-#     html_fieldname = "dynamic_html"
-
-#     custom_fields = {doctype_name: []}
-
-#     # if not frappe.db.exists(
-#     #     "Custom Field", {"dt": doctype_name, "fieldname": section_fieldname}
-#     # ):
-#     #     custom_fields[doctype_name].append(
-#     #         dict(
-#     #             fieldname=section_fieldname,
-#     #             label="Dynamic Tab",
-#     #             fieldtype="Tab Break",
-#     #             insert_after=last_fieldname,
-#     #             collapsible=1,  # <-- Acts as a tab
-#     #         )
-#     #     )
-
-#     # ✅ 2. Add Column Break inside the section
-#     # if not frappe.db.exists("Custom Field", {"dt": doctype_name, "fieldname": column_break}):
-#     #     custom_fields[doctype_name].append(
-#     #         dict(
-#     #             fieldname=column_break,
-#     #             label='Dynamic Column',
-#     #             fieldtype='Column Break',
-#     #             insert_after=section_fieldname,
-#     #         )
-#     #     )
-#     if not frappe.db.exists(
-#         "Custom Field", {"dt": doctype_name, "fieldname": html_fieldname}
-#     ):
-#         custom_fields[doctype_name].append(
-#             dict(
-#                 fieldname=html_fieldname,
-#                 label="Dynamic HTML",
-#                 fieldtype="HTML",
-#                 insert_after=insert_after,
-#                 options=f'<div><p style="color: blue;">Dynamic HTML Field Created in {doctype_name}</p></div>',
-#             )
-#         )
-
-#     if custom_fields[doctype_name]:
-#         create_custom_fields(custom_fields)
-#         return f"Dynamic collapsible tab and HTML field created successfully in {doctype_name}."
-
-#     return f"Dynamic collapsible tab and HTML field already exist in {doctype_name}."
-
 @frappe.whitelist()
 def create_html_custom_field(doctype_name, insert_after=None):
     meta = frappe.get_meta(doctype_name)
@@ -196,7 +143,11 @@ def create_html_custom_field(doctype_name, insert_after=None):
 
     return f"Dynamic tab and HTML field already exist in {doctype_name}."
 
-
+,
+          {
+            "item_code": "Regular Energy Drink Can-250 ML",
+            "qty": 1
+        }
 
 @frappe.whitelist()
 def remove_deleted_fields(docname, current_used_for=None):
@@ -388,15 +339,69 @@ frappe.ui.form.on('{doctype_name}', {{
 
     return f"Dynamic Client Script created for {doctype_name}"
 
+# def create_document_records_generic(doc, method):
+#     documents = get_documents(doc.doctype)
+#     if not documents:
+#         return
+
+#     for d in documents:
+#         document_name = d["name"]
+
+#         existing_record = frappe.db.sql("""
+#             SELECT dr.name
+#             FROM `tabDocument Record` dr
+#             JOIN `tabDynamic Link` dl ON dl.parent = dr.name
+#             WHERE dr.documents_name = %s
+#             AND dl.link_doctype = %s
+#             AND dl.link_name = %s
+#             LIMIT 1
+#         """, (document_name, doc.doctype, doc.name), as_dict=True)
+
+#         if existing_record:
+#             print(f"Document Record already exists: {existing_record[0].name}")
+#             continue
+
+#         new_doc = frappe.new_doc("Document Record")
+#         new_doc.documents_name = document_name
+#         new_doc.workflow_state="Pending"
+#         new_doc.append("links", {"link_doctype": doc.doctype, "link_name": doc.name})
+#         new_doc.insert(ignore_permissions=True)
+#         print(f"Created Document Record: {new_doc.name}")
+
 def create_document_records_generic(doc, method):
     documents = get_documents(doc.doctype)
     if not documents:
         return
 
+    doctype_group_field_map = {
+        "Customer": "customer_group",
+        "Lead": "lead_group",
+        "KYC Verification": "group"
+    }
+
+    group_field = doctype_group_field_map.get(doc.doctype)
+    customer_group = getattr(doc, group_field, None) if group_field else None
+
     for d in documents:
         document_name = d["name"]
 
-        # Single query to check existing Document Record with same documents_name and link
+        if customer_group:
+            document_customer_groups = frappe.get_all(
+                'Warehouse Customer Group',
+                filters={
+                    'parent': document_name,
+                    'parenttype': 'Documents',
+                    'parentfield': 'customer_group'
+                },
+                fields=['customer_group']
+            )
+
+            document_customer_groups_list = [entry.customer_group for entry in document_customer_groups]
+
+            if customer_group not in document_customer_groups_list:
+                print(f"Skipping document {document_name} as customer group {customer_group} not matched")
+                continue
+
         existing_record = frappe.db.sql("""
             SELECT dr.name
             FROM `tabDocument Record` dr
@@ -408,14 +413,12 @@ def create_document_records_generic(doc, method):
         """, (document_name, doc.doctype, doc.name), as_dict=True)
 
         if existing_record:
-            # Record already exists with same document_name and linked doc
             print(f"Document Record already exists: {existing_record[0].name}")
             continue
 
-        # Else create new Document Record
         new_doc = frappe.new_doc("Document Record")
         new_doc.documents_name = document_name
-        new_doc.workflow_state="Pending"
+        new_doc.workflow_state = "Pending"
         new_doc.append("links", {"link_doctype": doc.doctype, "link_name": doc.name})
         new_doc.insert(ignore_permissions=True)
         print(f"Created Document Record: {new_doc.name}")
