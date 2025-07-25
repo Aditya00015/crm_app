@@ -33,7 +33,6 @@ def get_document_records_for_vehicle(doctype, vehicle_name):
             dr.name, 
             dr.creation, 
             dr.modified,
-            dr.expiry_status,
             dr.documents_name,
             dr.documet_number,
             dr.issue_date,
