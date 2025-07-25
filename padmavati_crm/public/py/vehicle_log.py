@@ -143,11 +143,7 @@ def create_html_custom_field(doctype_name, insert_after=None):
 
     return f"Dynamic tab and HTML field already exist in {doctype_name}."
 
-,
-          {
-            "item_code": "Regular Energy Drink Can-250 ML",
-            "qty": 1
-        }
+
 
 @frappe.whitelist()
 def remove_deleted_fields(docname, current_used_for=None):
