@@ -259,3 +259,21 @@ def add_meeting_agendas(meeting_id, source_name):
 
 
 
+import frappe
+from frappe import _
+
+@frappe.whitelist()
+def get_contract_items(doctype, txt, searchfield, start, page_len, filters):
+    return frappe.db.sql("""
+        SELECT DISTINCT ct.item, i.item_name
+        FROM `tabContract Type` ct
+        JOIN `tabItem` i ON ct.item = i.name
+        WHERE ct.docstatus = 1
+        AND (ct.item LIKE %(txt)s OR i.item_name LIKE %(txt)s)
+        ORDER BY i.item_name
+        LIMIT %(start)s, %(page_len)s
+    """, {
+        "txt": f"%{txt}%",
+        "start": start,
+        "page_len": page_len
+    })

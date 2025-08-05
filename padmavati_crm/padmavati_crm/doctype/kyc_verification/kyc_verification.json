@@ -10,6 +10,7 @@
   "request_from",
   "reference_type",
   "reference_name",
+  "contract_item",
   "customer_company_name",
   "name1",
   "contact_no",
@@ -184,12 +185,18 @@
    "hidden": 1,
    "label": "Question Answer",
    "options": "LMS Quiz Result"
+  },
+  {
+   "fieldname": "contract_item",
+   "fieldtype": "Link",
+   "label": "Contract Item",
+   "options": "Item"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-06-26 11:10:45.677618",
+ "modified": "2025-08-05 14:35:13.726531",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",
