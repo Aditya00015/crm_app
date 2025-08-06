@@ -296,10 +296,6 @@ frappe.ui.form.on("KYC Verification", {
                 renderPage(currentPage);
             }
         });
-
-
-
-
     },
     reference_type: function (frm) {
         frm.set_value({
