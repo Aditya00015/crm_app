@@ -185,7 +185,7 @@ doc_events = {
     },
        "*": {
         "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
-    }
+    },
 }
 
 
@@ -276,38 +276,48 @@ override_whitelisted_methods = {
 
 
 fixtures = [
-    {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
+    # {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
+    # {
+    #     "dt": "Workspace",
+    #     "filters": [["title", "=", "Target"]],
+    # },
+    # {
+    #     "dt": "Property Setter",
+    #     "filters": [["module", "=", "Padmavati_CRM"]],
+    # },
+    # {
+    #     "dt": "Print Format",
+    #     "filters": [["module", "=", "Padmavati_CRM"]],
+    # },
+    # {"dt": "Letter Head"},
+    # {
+    #     "dt": "Role",
+    #     "filters": [
+    #         [
+    #             "role_name",
+    #             "in",
+    #             ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
+    #         ]
+    #     ],
+    # },
+    # {
+    #     "dt": "Custom DocPerm",
+    #     "filters": [
+    #         [
+    #             "role",
+    #             "in",
+    #             ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
+    #         ]
+    #     ],
+    # },
     {
-        "dt": "Workspace",
-        "filters": [["title", "=", "Target"]],
+        "dt": "Workflow",
+        "filters": [["workflow_name", "in", ["Document Record"]]]
     },
     {
-        "dt": "Property Setter",
-        "filters": [["module", "=", "Padmavati_CRM"]],
+        "dt": "Workflow Action Master",
     },
     {
-        "dt": "Print Format",
-        "filters": [["module", "=", "Padmavati_CRM"]],
-    },
-    {"dt": "Letter Head"},
-    {
-        "dt": "Role",
-        "filters": [
-            [
-                "role_name",
-                "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
-            ]
-        ],
-    },
-    {
-        "dt": "Custom DocPerm",
-        "filters": [
-            [
-                "role",
-                "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
-            ]
-        ],
+        "dt": "Workflow State",
     },
 ]

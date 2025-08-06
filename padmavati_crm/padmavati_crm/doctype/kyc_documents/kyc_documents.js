@@ -1,4 +1,7 @@
 frappe.ui.form.on('Documents', {
+    refresh: function (frm) {
+        console.log("ooooo")
+    },
     validate: function(frm) {
         frm.doc.used_for = frm.doc.used_for.filter(row => row.document_type);
 
@@ -19,7 +22,7 @@ frappe.ui.form.on('Documents', {
                     },
                     callback: function(r) {
                         if (r.message) {
-                            // frappe.msgprint(r.message);
+                            frappe.msgprint(r.message);
                         }
                     }
                 });
@@ -78,9 +81,7 @@ frappe.ui.form.on('Global Search DocType', {
             console.log(frappe.meta.get_docfields(row.document_type));
             let fields = frappe.meta.get_docfields(row.document_type)
                 .filter(df => !['Section Break', 'Column Break', 'Tab Break'].includes(df.fieldtype))
-                .map(df => `${df.fieldname}`); // ✅ use fieldname here
-
-            // ✅ Update select_field options dynamically
+                .map(df => `${df.fieldname}`); 
             frm.fields_dict.used_for.grid.update_docfield_property(
                 'custom_select_field',
                 'options',
