@@ -57,7 +57,10 @@ doctype_js = {
     "Employee": "public/js/employee.js",
     "Sales Invoice": "public/js/sales_invoice.js",
     "Address": "public/js/address.js",
-    "Delivery Note": "public/js/delivery_note.js"
+    "Delivery Note": "public/js/delivery_note.js",
+    "Opportunity":"public/js/opportunity.js",
+    # "Vehicle":"public/js/vehicle.js"
+    
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -149,7 +152,10 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
+    # "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog",
+    # "Vehicle": "padmavati_crm.public.py.vehicle.CustomVehicle",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
+   
 }
 
 # Document Events
@@ -173,6 +179,12 @@ doc_events = {
     },
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
+    },
+     "Sales Order": {
+    "validate": "padmavati_crm.public.py.rate.override_item_prices"
+    },
+       "*": {
+        "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
     },
 }
 
@@ -264,38 +276,48 @@ override_whitelisted_methods = {
 
 
 fixtures = [
-    {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
+    # {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
+    # {
+    #     "dt": "Workspace",
+    #     "filters": [["title", "=", "Target"]],
+    # },
+    # {
+    #     "dt": "Property Setter",
+    #     "filters": [["module", "=", "Padmavati_CRM"]],
+    # },
+    # {
+    #     "dt": "Print Format",
+    #     "filters": [["module", "=", "Padmavati_CRM"]],
+    # },
+    # {"dt": "Letter Head"},
+    # {
+    #     "dt": "Role",
+    #     "filters": [
+    #         [
+    #             "role_name",
+    #             "in",
+    #             ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
+    #         ]
+    #     ],
+    # },
+    # {
+    #     "dt": "Custom DocPerm",
+    #     "filters": [
+    #         [
+    #             "role",
+    #             "in",
+    #             ["Cash Collection Manager", "Cash Collection User", "Survey User","Fleet User","Fleet Manager","KYC User","KYC Verifier"],
+    #         ]
+    #     ],
+    # },
     {
-        "dt": "Workspace",
-        "filters": [["title", "=", "Target"]],
+        "dt": "Workflow",
+        "filters": [["workflow_name", "in", ["Document Record"]]]
     },
     {
-        "dt": "Property Setter",
-        "filters": [["module", "=", "Padmavati_CRM"]],
+        "dt": "Workflow Action Master",
     },
     {
-        "dt": "Print Format",
-        "filters": [["module", "=", "Padmavati_CRM"]],
-    },
-    {"dt": "Letter Head"},
-    {
-        "dt": "Role",
-        "filters": [
-            [
-                "role_name",
-                "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
-            ]
-        ],
-    },
-    {
-        "dt": "Custom DocPerm",
-        "filters": [
-            [
-                "role",
-                "in",
-                ["Cash Collection Manager", "Cash Collection User", "Survey User"],
-            ]
-        ],
+        "dt": "Workflow State",
     },
 ]

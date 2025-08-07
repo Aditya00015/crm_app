@@ -10,6 +10,7 @@
   "request_from",
   "reference_type",
   "reference_name",
+  "contract_item",
   "customer_company_name",
   "name1",
   "contact_no",
@@ -29,7 +30,10 @@
   "document_checklist",
   "shop_inside_photo",
   "shop_outside_photo",
-  "owner_photo"
+  "owner_photo",
+  "quiz_tab",
+  "question_list",
+  "lms_quiz_result"
  ],
  "fields": [
   {
@@ -49,7 +53,7 @@
   {
    "fieldname": "kyc_documents_tab",
    "fieldtype": "Tab Break",
-   "label": "KYC Documents"
+   "label": "Documents"
   },
   {
    "fieldname": "document_checklist",
@@ -164,11 +168,35 @@
    "fieldtype": "Data",
    "label": "Customer Company Name",
    "read_only": 1
+  },
+  {
+   "fieldname": "quiz_tab",
+   "fieldtype": "Tab Break",
+   "label": "Question"
+  },
+  {
+   "fieldname": "question_list",
+   "fieldtype": "HTML",
+   "label": "Question List"
+  },
+  {
+   "fieldname": "lms_quiz_result",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Question Answer",
+   "options": "LMS Quiz Result"
+  },
+  {
+   "fieldname": "contract_item",
+   "fieldtype": "Link",
+   "label": "Contract Item",
+   "options": "Item"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-03-07 18:30:05.733296",
+ "modified": "2025-08-05 14:35:13.726531",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "KYC Verification",
@@ -188,6 +216,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

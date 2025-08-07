@@ -45,6 +45,12 @@ frappe.ui.form.on('Item Breakdown', {
   },
   itemgroups_add (frm, cdt, cdn) {
     let child = locals[cdt][cdn]
-    child.target_based_on = frm.doc.target_based_on
+    if (frm.doc.target_based_on == 'Amount') {
+      child.target_based_on = "Item Group"
+      frm.refresh_field('itemgroups')
+    } else {
+      child.target_based_on = frm.doc.target_based_on
+      frm.refresh_field('itemgroups')
+    }
   }
 })

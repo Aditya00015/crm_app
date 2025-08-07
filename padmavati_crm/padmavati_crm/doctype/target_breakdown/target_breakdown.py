@@ -50,7 +50,10 @@ class TargetBreakdown(Document):
             monthsToShow,
             current_year,
             allowance,
-            salaryPerMonth,
+            self.per_month_salary,
+            self.monthly_lead_target,
+            self.monthly_revisit_target,
+            self.monthly_target_amount
         )
         for targetDets in self.itemgroups:
             salaryPerMonth += targetDets.salary_per_month
@@ -63,37 +66,61 @@ class TargetBreakdown(Document):
             self.overview = []
             for data in final_result:
                 self.append("overview", data)
-            total_working_days = sum(item["working_days"] for item in final_result)
-            total_aggregated_allowance = sum(
-                item["total_allowance"] for item in final_result
-            )
-            total_aggregated_salary = sum(item["salary"] for item in final_result)
-            self.append(
-                "overview",
-                {
-                    "month": "<b>Total</b>",
-                    "working_days": total_working_days,
-                    "total_allowance": total_aggregated_allowance,
-                    "salary": total_aggregated_salary,
-                },
-            )
+            # total_working_days = sum(item["working_days"] for item in final_result)
+            # total_aggregated_allowance = sum(
+            #     item["total_allowance"] for item in final_result
+            # )
+            # total_aggregated_salary = sum(item["salary"] for item in final_result)
+            # this_month_lead_target = sum(
+            #     item["this_month_lead_target"] for item in final_result
+            # )
+            # this_month_revisit_target = sum(
+            #     item["this_month_revisit_target"] for item in final_result
+            # )
+            # this_month_amount_target = sum(
+            #     item["this_month_amount_target"] for item in final_result
+            # )
+            # self.append(
+            #     "overview",
+            #     {
+            #         "month": "<b>Total</b>",
+            #         "working_days": total_working_days,
+            #         "total_allowance": total_aggregated_allowance,
+            #         "salary": total_aggregated_salary,
+            #         "this_month_lead_target": this_month_lead_target,
+            #         "this_month_revisit_target": this_month_revisit_target,
+            #         "this_month_amount_target": this_month_amount_target,
+            #     },
+            # )
         else:
             for data in final_result:
                 self.append("overview", data)
-            total_working_days = sum(item["working_days"] for item in final_result)
-            total_aggregated_allowance = sum(
-                item["total_allowance"] for item in final_result
-            )
-            total_aggregated_salary = sum(item["salary"] for item in final_result)
-            self.append(
-                "overview",
-                {
-                    "month": "<b>Total</b>",
-                    "working_days": total_working_days,
-                    "total_allowance": total_aggregated_allowance,
-                    "salary": total_aggregated_salary,
-                },
-            )
+            # total_working_days = sum(item["working_days"] for item in final_result)
+            # total_aggregated_allowance = sum(
+            #     item["total_allowance"] for item in final_result
+            # )
+            # total_aggregated_salary = sum(item["salary"] for item in final_result)
+            # this_month_lead_target = sum(
+            #     item["this_month_lead_target"] for item in final_result
+            # )
+            # this_month_revisit_target = sum(
+            #     item["this_month_revisit_target"] for item in final_result
+            # )
+            # this_month_amount_target = sum(
+            #     item["this_month_amount_target"] for item in final_result
+            # )
+            # self.append(
+            #     "overview",
+            #     {
+            #         "month": "<b>Total</b>",
+            #         "working_days": total_working_days,
+            #         "total_allowance": total_aggregated_allowance,
+            #         "salary": total_aggregated_salary,
+            #         "this_month_lead_target": this_month_lead_target,
+            #         "this_month_revisit_target": this_month_revisit_target,
+            #         "this_month_amount_target": this_month_amount_target,
+            #     },
+            # )
 
 
 def getHolidaysWithData(
@@ -104,6 +131,9 @@ def getHolidaysWithData(
     current_year,
     allowance,
     salaryPerMonth,
+    dailyLead,
+    dailyRevisit,
+    monthlyTargetAmount
 ):
     
     holidayRecord = frappe.get_doc("Holiday List", holidayList).get("holidays")
@@ -148,7 +178,10 @@ def getHolidaysWithData(
                 "month": month_name,
                 "working_days": working_days,
                 "total_allowance": allowance * working_days,
-                "salary": salaryPerMonth - (allowance * working_days),
+                "salary": salaryPerMonth + (allowance * working_days),
+                "this_month_lead_target": dailyLead * working_days,
+                "this_month_revisit_target": dailyRevisit * working_days,
+                "this_month_amount_target": round(monthlyTargetAmount / working_days, 2),
                 "year": currentYear
             }
         )

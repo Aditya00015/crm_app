@@ -15,8 +15,9 @@
   "address_for_installation",
   "employee",
   "answered_quiz_list",
-  "section_break_losq",
-  "questions"
+  "questions_tab",
+  "questions",
+  "question_list"
  ],
  "fields": [
   {
@@ -29,7 +30,8 @@
   {
    "fieldname": "questions",
    "fieldtype": "Table",
-   "label": "Questions",
+   "hidden": 1,
+   "label": "Question Answers",
    "options": "LMS Quiz Result"
   },
   {
@@ -69,10 +71,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "section_break_losq",
-   "fieldtype": "Section Break"
-  },
-  {
    "fieldname": "employee",
    "fieldtype": "Link",
    "label": "Employee",
@@ -82,11 +80,22 @@
    "fieldname": "answered_quiz_list",
    "fieldtype": "Small Text",
    "label": "Answered Quiz List"
+  },
+  {
+   "fieldname": "questions_tab",
+   "fieldtype": "Tab Break",
+   "label": "Questions"
+  },
+  {
+   "fieldname": "question_list",
+   "fieldtype": "HTML",
+   "label": "Question List"
   }
  ],
+ "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-05-08 10:42:48.204473",
+ "modified": "2025-06-26 11:10:28.350338",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",
@@ -105,6 +114,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

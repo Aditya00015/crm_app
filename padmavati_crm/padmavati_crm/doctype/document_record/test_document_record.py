@@ -1,9 +1,9 @@
-# Copyright (c) 2024, Sanskar and Contributors
+# Copyright (c) 2025, Sanskar and Contributors
 # See license.txt
 
 # import frappe
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestKYCDocuments(FrappeTestCase):
+class TestDocumentRecord(FrappeTestCase):
 	pass

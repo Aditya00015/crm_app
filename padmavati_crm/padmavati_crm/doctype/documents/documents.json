@@ -8,14 +8,19 @@
  "field_order": [
   "document_name",
   "customer_group",
-  "suppler_group",
-  "sales_partner"
+  "description",
+  "column_break_kcij",
+  "has_expiry",
+  "section_break_okjy",
+  "used_for"
  ],
  "fields": [
   {
    "fieldname": "document_name",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Document Name",
+   "reqd": 1,
    "unique": 1
   },
   {
@@ -25,24 +30,38 @@
    "options": "Warehouse Customer Group"
   },
   {
-   "fieldname": "suppler_group",
-   "fieldtype": "Table MultiSelect",
-   "label": "Suppler Group",
-   "options": "Multiselect Supplier Group"
+   "default": "0",
+   "fieldname": "has_expiry",
+   "fieldtype": "Check",
+   "label": "Has expiry"
   },
   {
-   "fieldname": "sales_partner",
-   "fieldtype": "Table MultiSelect",
-   "label": "Sales Partner",
-   "options": "Multiselect Sales Partner"
+   "fieldname": "column_break_kcij",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_okjy",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "used_for",
+   "fieldtype": "Table",
+   "label": "Used For",
+   "options": "Global Search DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-02-27 16:35:30.261736",
+ "modified": "2025-07-21 17:44:44.884192",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
- "name": "KYC Documents",
+ "name": "Documents",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [
@@ -59,6 +78,7 @@
    "write": 1
   }
  ],
+ "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []
