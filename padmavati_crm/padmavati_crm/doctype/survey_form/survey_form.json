@@ -9,15 +9,16 @@
   "first_name",
   "contact_no",
   "contact",
-  "address",
-  "column_break_keyt",
   "email",
-  "address_for_installation",
+  "column_break_keyt",
   "employee",
-  "answered_quiz_list",
+  "reference_doctype",
+  "reference_docname",
+  "customer_group",
   "questions_tab",
   "questions",
-  "question_list"
+  "question_list",
+  "amended_from"
  ],
  "fields": [
   {
@@ -25,12 +26,12 @@
    "fieldname": "user",
    "fieldtype": "Link",
    "label": "User ",
-   "options": "User"
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "questions",
    "fieldtype": "Table",
-   "hidden": 1,
    "label": "Question Answers",
    "options": "LMS Quiz Result"
   },
@@ -50,21 +51,10 @@
    "label": "Contact No "
   },
   {
-   "fieldname": "address_for_installation",
-   "fieldtype": "Small Text",
-   "label": "Address for Installation"
-  },
-  {
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
    "options": "Contact"
-  },
-  {
-   "fieldname": "address",
-   "fieldtype": "Link",
-   "label": "Address",
-   "options": "Address"
   },
   {
    "fieldname": "column_break_keyt",
@@ -74,12 +64,8 @@
    "fieldname": "employee",
    "fieldtype": "Link",
    "label": "Employee",
-   "options": "Employee"
-  },
-  {
-   "fieldname": "answered_quiz_list",
-   "fieldtype": "Small Text",
-   "label": "Answered Quiz List"
+   "options": "Employee",
+   "read_only": 1
   },
   {
    "fieldname": "questions_tab",
@@ -90,12 +76,41 @@
    "fieldname": "question_list",
    "fieldtype": "HTML",
    "label": "Question List"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Survey Form",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Docname",
+   "options": "reference_doctype"
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2025-06-26 11:10:28.350338",
+ "modified": "2025-08-26 18:13:16.424793",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",
