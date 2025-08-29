@@ -319,7 +319,7 @@ fixtures = [
     # },
     {
         "dt": "Workflow",
-        "filters": [["workflow_name", "in", ["Document Record"]]]
+        "filters": [["workflow_name", "in", ["Reward Product Order Approval"]]]
     },
     {
         "dt": "Workflow Action Master",

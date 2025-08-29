@@ -21,6 +21,78 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2025-01-23 16:13:53.274575",
+  "name": "Meeting Done",
+  "style": "",
+  "workflow_state_name": "Meeting Done"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-24 16:20:07.834020",
+  "name": "Meeting Started",
+  "style": "",
+  "workflow_state_name": "Meeting Started"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-05-06 11:18:44.827489",
+  "name": "Cancel Meeting",
+  "style": "",
+  "workflow_state_name": "Cancel Meeting"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-14 12:30:45.106702",
+  "name": "Meeting End",
+  "style": "",
+  "workflow_state_name": "Meeting End"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-05-06 14:48:09.999220",
+  "name": "Start Meeting",
+  "style": "",
+  "workflow_state_name": "Start Meeting"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-05 17:13:41.984305",
+  "name": "Meeting Rescheduled",
+  "style": "",
+  "workflow_state_name": "Meeting Rescheduled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-07-24 15:59:36.297597",
+  "name": "Pending Verification",
+  "style": "",
+  "workflow_state_name": "Pending Verification"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-07-24 15:59:59.813178",
+  "name": "Expired",
+  "style": "",
+  "workflow_state_name": "Expired"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2025-01-02 15:34:16.728852",
   "name": "Open",
   "style": "",
@@ -39,10 +111,46 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-03-03 18:30:50.504706",
-  "name": "Requested",
+  "modified": "2025-01-03 16:42:28.557496",
+  "name": "Closed",
   "style": "",
-  "workflow_state_name": "Requested"
+  "workflow_state_name": "Closed"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-02 15:35:13.188901",
+  "name": "Scheduled",
+  "style": "",
+  "workflow_state_name": "Scheduled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-01-03 15:22:28.695141",
+  "name": "Visitor Checkin",
+  "style": "",
+  "workflow_state_name": "Visitor Checkin"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-28 13:26:33.135911",
+  "name": "Submitted",
+  "style": "Primary",
+  "workflow_state_name": "Submitted"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-02-28 13:26:33.139055",
+  "name": "Voided",
+  "style": "Inverse",
+  "workflow_state_name": "Voided"
  },
  {
   "docstatus": 0,
@@ -120,6 +228,15 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
+  "modified": "2024-12-25 14:51:10.267622",
+  "name": "Draft",
+  "style": "",
+  "workflow_state_name": "Draft"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
   "modified": "2017-05-12 16:50:35.835340",
   "name": "Cheque Deducted",
   "style": "Success",
@@ -174,154 +291,10 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-02-28 13:26:33.139055",
-  "name": "Voided",
-  "style": "Inverse",
-  "workflow_state_name": "Voided"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-28 13:26:33.135911",
-  "name": "Submitted",
-  "style": "Primary",
-  "workflow_state_name": "Submitted"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-23 16:13:53.274575",
-  "name": "Meeting Done",
+  "modified": "2025-08-06 10:41:38.490037",
+  "name": "Journey Ended",
   "style": "",
-  "workflow_state_name": "Meeting Done"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-03 16:42:28.557496",
-  "name": "Closed",
-  "style": "",
-  "workflow_state_name": "Closed"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-03 15:22:28.695141",
-  "name": "Visitor Checkin",
-  "style": "",
-  "workflow_state_name": "Visitor Checkin"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-24 16:20:07.834020",
-  "name": "Meeting Started",
-  "style": "",
-  "workflow_state_name": "Meeting Started"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:56.437192",
-  "name": "Cancelled",
-  "style": "",
-  "workflow_state_name": "Cancelled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-05-06 11:18:44.827489",
-  "name": "Cancel Meeting",
-  "style": "",
-  "workflow_state_name": "Cancel Meeting"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "ok-sign",
-  "modified": "2024-07-31 13:04:17.700646",
-  "name": "Approved",
-  "style": "Success",
-  "workflow_state_name": "Approved"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:29.405173",
-  "name": "Approval Pending",
-  "style": "",
-  "workflow_state_name": "Approval Pending"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-14 12:30:45.106702",
-  "name": "Meeting End",
-  "style": "",
-  "workflow_state_name": "Meeting End"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-05-06 14:48:09.999220",
-  "name": "Start Meeting",
-  "style": "",
-  "workflow_state_name": "Start Meeting"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-02-05 17:13:41.984305",
-  "name": "Meeting Rescheduled",
-  "style": "",
-  "workflow_state_name": "Meeting Rescheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-01-02 15:35:13.188901",
-  "name": "Scheduled",
-  "style": "",
-  "workflow_state_name": "Scheduled"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2024-12-25 14:51:10.267622",
-  "name": "Draft",
-  "style": "",
-  "workflow_state_name": "Draft"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-07-24 15:59:36.297597",
-  "name": "Pending Verification",
-  "style": "",
-  "workflow_state_name": "Pending Verification"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
-  "modified": "2025-07-24 15:59:59.813178",
-  "name": "Expired",
-  "style": "",
-  "workflow_state_name": "Expired"
+  "workflow_state_name": "Journey Ended"
  },
  {
   "docstatus": 0,
@@ -340,5 +313,68 @@
   "name": "Rejected",
   "style": "Danger",
   "workflow_state_name": "Rejected"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:56.437192",
+  "name": "Cancelled",
+  "style": "",
+  "workflow_state_name": "Cancelled"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2024-12-25 14:51:29.405173",
+  "name": "Approval Pending",
+  "style": "",
+  "workflow_state_name": "Approval Pending"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-03-03 18:30:50.504706",
+  "name": "Requested",
+  "style": "",
+  "workflow_state_name": "Requested"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-08-06 10:40:45.481433",
+  "name": "Journey Started",
+  "style": "",
+  "workflow_state_name": "Journey Started"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "ok-sign",
+  "modified": "2024-07-31 13:04:17.700646",
+  "name": "Approved",
+  "style": "Success",
+  "workflow_state_name": "Approved"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-07-24 12:39:04.898437",
+  "name": "End Journey",
+  "style": "",
+  "workflow_state_name": "End Journey"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-07-24 12:38:43.276885",
+  "name": "Start Journey",
+  "style": "",
+  "workflow_state_name": "Start Journey"
  }
 ]
