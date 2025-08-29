@@ -1,10 +1,12 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:SUR-{YY}-{####}",
  "creation": "2025-05-07 14:35:14.497385",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "survey_type",
   "user",
   "first_name",
   "contact_no",
@@ -15,6 +17,7 @@
   "reference_doctype",
   "reference_docname",
   "customer_group",
+  "sample_qty",
   "questions_tab",
   "questions",
   "question_list",
@@ -25,7 +28,7 @@
    "default": "__user",
    "fieldname": "user",
    "fieldtype": "Link",
-   "label": "User ",
+   "label": "Survey User",
    "options": "User",
    "read_only": 1
   },
@@ -38,7 +41,8 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
-   "label": "First Name"
+   "label": "First Name",
+   "reqd": 1
   },
   {
    "fieldname": "email",
@@ -48,7 +52,8 @@
   {
    "fieldname": "contact_no",
    "fieldtype": "Data",
-   "label": "Contact No "
+   "label": "Contact No ",
+   "reqd": 1
   },
   {
    "fieldname": "contact",
@@ -104,16 +109,30 @@
    "fieldtype": "Link",
    "label": "Customer Group",
    "options": "Customer Group"
+  },
+  {
+   "fieldname": "survey_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Survey Type",
+   "options": "Survey Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sample_qty",
+   "fieldtype": "Int",
+   "label": "Sample Qty"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-26 18:13:16.424793",
+ "modified": "2025-08-28 10:54:51.636988",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {

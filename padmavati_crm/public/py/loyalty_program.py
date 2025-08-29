@@ -46,13 +46,25 @@ class customLoyaltyProgram(LoyaltyProgram):
 
 @frappe.whitelist(allow_guest=True)
 def loyalty_program_month_end_rollover():
-    """On last day of the month, assign next month's Loyalty Program to all matching customers"""
+    """On last day of the month, expire old program and assign next month's Loyalty Program"""
     current_date = getdate(today())
     last_day = getdate(get_last_day(current_date))
 
     if current_date != last_day:
-        return
+        return "Not last day of the month, skipping rollover."
 
+    # ---- 1. Expire the program that ends today ----
+    expiring_programs = frappe.get_all(
+        "Loyalty Program",
+        filters={"to_date": current_date},
+        fields=["name", "custom_status"],
+    )
+
+    for prog in expiring_programs:
+        frappe.db.set_value("Loyalty Program", prog.name, "custom_status", "Expired")
+        frappe.db.set_value("Loyalty Program", prog.name, "auto_opt_in", 0)
+
+    # ---- 2. Find next month's program ----
     next_month_start = add_months(current_date, 1).replace(day=1)
     next_month_end = get_last_day(add_months(current_date, 1))
 
@@ -61,16 +73,23 @@ def loyalty_program_month_end_rollover():
         filters={
             "from_date": ["between", [next_month_start, next_month_end]],
         },
-        fields=["name", "customer_group", "customer_territory"],
+        fields=["name", "customer_group", "customer_territory", "custom_status"],
         limit=1,
     )
 
     if not upcoming_program:
-        return
+        return "No upcoming Loyalty Program found for next month."
 
     lp = upcoming_program[0]
+
+    # ---- 3. Mark as ongoing ----
+    frappe.db.set_value("Loyalty Program", lp.name, "custom_status", "Ongoing")
+
+    # ---- 4. Assign program to customers ----
     assign_loyalty_to_customers(lp)
 
+    frappe.db.commit()
+    return f"✅ Loyalty Program {lp.name} assigned to customers. Previous programs expired."
 
 
 @frappe.whitelist()
@@ -104,9 +123,11 @@ def assign_custom_loyalty_now(program_name):
     for cust in customers:
         frappe.db.set_value("Customer", cust, "loyalty_program", program.name)
 
+    program.custom_status = "Ongoing"
+    program.save(ignore_permissions=True)
+
     frappe.db.commit()
     return f"✅ Assigned Loyalty Program {program.name} to {len(customers)} customers"
-
 
 
 def assign_loyalty_to_customers(lp):

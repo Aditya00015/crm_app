@@ -8,7 +8,7 @@ frappe.ui.form.on("Survey Form", {
         method: "silverblue_otp.py.kyc_verification.get_kyc_question_list",
         args: {
           use_for: frm.doc.doctype,
-          refrence_doctype: frm.doc.refrence_doctype,
+          survey_type: frm.doc.survey_type,
           group: frm.doc.customer_group,
         },
         callback: function (r) {
@@ -316,4 +316,17 @@ frappe.ui.form.on("Survey Form", {
       });
     }
   },
+  survey_type: function(frm) {
+        if (frm.doc.survey_type) {
+            frappe.db.get_value("Survey Type", frm.doc.survey_type, "is_sample_type", (r) => {
+                if (r && r.is_sample_type) {
+                    frm.set_df_property("sample_qty", "reqd", 1);
+                } else {
+                    frm.set_df_property("sample_qty", "reqd", 0);
+                }
+            });
+        } else {
+            frm.set_df_property("sample_qty", "reqd", 0);
+        }
+    }
 });
