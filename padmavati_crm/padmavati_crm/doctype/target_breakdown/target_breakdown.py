@@ -181,7 +181,7 @@ def getHolidaysWithData(
                 "salary": salaryPerMonth + (allowance * working_days),
                 "this_month_lead_target": dailyLead * working_days,
                 "this_month_revisit_target": dailyRevisit * working_days,
-                "this_month_amount_target": round(monthlyTargetAmount / working_days, 2),
+                "this_month_amount_target": round(monthlyTargetAmount / working_days, 2) if monthlyTargetAmount else None,
                 "year": currentYear
             }
         )

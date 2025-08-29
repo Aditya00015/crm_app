@@ -59,6 +59,7 @@ doctype_js = {
     "Address": "public/js/address.js",
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
+    "Loyalty Program":"public/js/loyalty_program.js"
     # "Vehicle":"public/js/vehicle.js"
     
 }
@@ -133,6 +134,7 @@ doctype_js = {
 # Permissions
 # -----------
 # Permissions evaluated in scripted ways
+# override_taxes_and_totals = "padmavati_crm.overrides.tax.CustomTaxesAndTotals"
 
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
@@ -152,6 +154,8 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
+    # "Sales Order": "padmavati_crm.overrides.tax.CustomTaxesAndTotals",
+    "Loyalty Program":"padmavati_crm.public.py.loyalty_program.customLoyaltyProgram",
     # "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog",
     # "Vehicle": "padmavati_crm.public.py.vehicle.CustomVehicle",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
@@ -196,6 +200,9 @@ scheduler_events = {
     "monthly_template_target_update": {
         "00 23 * * *": ["padmavati_crm.public.py.salesPerson.updateTarget"]
     },
+    "daily": [
+        "padmavati_crm.public.py.loyalty_program.loyalty_program_month_end_rollover"
+    ]
 }
 
 # Testing

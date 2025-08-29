@@ -58,7 +58,6 @@ frappe.ui.form.on("Holiday List", {
                     },
                     callback: (r) => {
                         let response = r.message[0].name;
-                        console.log(response);
                         frm.set_value("custom_geographic_state", response);
                         frm.refresh_field("custom_geographic_state");
                     }

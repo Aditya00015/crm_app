@@ -1,43 +1,48 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:SUR-{YY}-{####}",
  "creation": "2025-05-07 14:35:14.497385",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "survey_type",
   "user",
   "first_name",
   "contact_no",
   "contact",
-  "address",
-  "column_break_keyt",
   "email",
-  "address_for_installation",
+  "column_break_keyt",
   "employee",
-  "answered_quiz_list",
+  "reference_doctype",
+  "reference_docname",
+  "customer_group",
+  "sample_qty",
   "questions_tab",
   "questions",
-  "question_list"
+  "question_list",
+  "amended_from"
  ],
  "fields": [
   {
    "default": "__user",
    "fieldname": "user",
    "fieldtype": "Link",
-   "label": "User ",
-   "options": "User"
+   "label": "Survey User",
+   "options": "User",
+   "read_only": 1
   },
   {
    "fieldname": "questions",
    "fieldtype": "Table",
-   "hidden": 1,
    "label": "Question Answers",
    "options": "LMS Quiz Result"
   },
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
-   "label": "First Name"
+   "label": "First Name",
+   "reqd": 1
   },
   {
    "fieldname": "email",
@@ -47,24 +52,14 @@
   {
    "fieldname": "contact_no",
    "fieldtype": "Data",
-   "label": "Contact No "
-  },
-  {
-   "fieldname": "address_for_installation",
-   "fieldtype": "Small Text",
-   "label": "Address for Installation"
+   "label": "Contact No ",
+   "reqd": 1
   },
   {
    "fieldname": "contact",
    "fieldtype": "Link",
    "label": "Contact",
    "options": "Contact"
-  },
-  {
-   "fieldname": "address",
-   "fieldtype": "Link",
-   "label": "Address",
-   "options": "Address"
   },
   {
    "fieldname": "column_break_keyt",
@@ -74,12 +69,8 @@
    "fieldname": "employee",
    "fieldtype": "Link",
    "label": "Employee",
-   "options": "Employee"
-  },
-  {
-   "fieldname": "answered_quiz_list",
-   "fieldtype": "Small Text",
-   "label": "Answered Quiz List"
+   "options": "Employee",
+   "read_only": 1
   },
   {
    "fieldname": "questions_tab",
@@ -90,15 +81,58 @@
    "fieldname": "question_list",
    "fieldtype": "HTML",
    "label": "Question List"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Survey Form",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Docname",
+   "options": "reference_doctype"
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "survey_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Survey Type",
+   "options": "Survey Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sample_qty",
+   "fieldtype": "Int",
+   "label": "Sample Qty"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2025-06-26 11:10:28.350338",
+ "modified": "2025-08-28 10:54:51.636988",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
