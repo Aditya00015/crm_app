@@ -12,10 +12,14 @@ def execute(filters=None):
         data.append({
             "name": "Total",
             "survey_user": "",
+            "user_email": "",
+            "employee_id": "",
+            "employee_name": "",
             "first_name": "",
             "contact_no": "",
             "customer_group": "",
-            # "sample_qty": total_sample,
+            "item_code": "",
+            "stock_uom": "",
             "sample_qty_nos": total_sample,
             "distributed_qty": distibute_sample,
             "creation": ""
@@ -28,16 +32,19 @@ def get_columns():
     return [
         {"label": "Survey Form ID", "fieldname": "name", "fieldtype": "Link", "options": "Survey Form", "width": 180},
         {"label": "Survey User", "fieldname": "survey_user", "fieldtype": "Data", "width": 150},
+        # {"label": "User Email", "fieldname": "user_email", "fieldtype": "Data", "width": 200},
+        {"label": "Employee ID", "fieldname": "employee_id", "fieldtype": "Link", "options": "Employee", "width": 150},
+        {"label": "Employee Name", "fieldname": "employee_name", "fieldtype": "Data", "width": 180},
         {"label": "First Name", "fieldname": "first_name", "fieldtype": "Data", "width": 150},
         {"label": "Contact No", "fieldname": "contact_no", "fieldtype": "Data", "width": 120},
         {"label": "Customer Group", "fieldname": "customer_group", "fieldtype": "Link", "options": "Customer Group", "width": 120},
         {"label": "Item Code", "fieldname": "item_code", "fieldtype": "Link", "options": "Item", "width": 150},
         {"label": "Stock UOM", "fieldname": "stock_uom", "fieldtype": "Data", "width": 100},
-        # {"label": "Transferred Qty (Box)", "fieldname": "sample_qty", "fieldtype": "Float", "width": 150},
         {"label": "Transferred Qty (Nos)", "fieldname": "sample_qty_nos", "fieldtype": "Float", "width": 150},
         {"label": "Distributed Qty", "fieldname": "distributed_qty", "fieldtype": "Float", "width": 150},
         {"label": "Creation Date", "fieldname": "creation", "fieldtype": "Datetime", "width": 180},
     ]
+
 
 def get_data(filters):
     conditions = ["sf.docstatus = 1"]
@@ -54,21 +61,26 @@ def get_data(filters):
         SELECT
             sf.name,
             sf.user as survey_user,
+            u.email as user_email,
+            emp.name as employee_id,
+            emp.employee_name,
             sf.first_name,
             sf.contact_no,
             sf.customer_group,
             sf.sample_qty as distributed_qty,
-            
+
             -- ✅ Sum qty (Box)
             COALESCE(SUM(sei.qty), 0) as sample_qty,
-            
+
             -- ✅ Convert to Nos using UOM Conversion
             COALESCE(SUM(sei.qty * ucd.conversion_factor), 0) as sample_qty_nos,
-            
+
             sf.creation,
             sei.item_code,
             sei.uom as stock_uom
         FROM `tabSurvey Form` sf
+        LEFT JOIN `tabUser` u ON u.name = sf.user
+        LEFT JOIN `tabEmployee` emp ON emp.user_id = sf.user
         LEFT JOIN `tabWarehouse` w ON w.custom_user = sf.user
         LEFT JOIN `tabWarehouse Type` wt 
             ON wt.name = w.warehouse_type 
@@ -79,7 +91,7 @@ def get_data(filters):
             AND se.docstatus = 1
         LEFT JOIN `tabUOM Conversion Detail` ucd 
             ON ucd.parent = sei.item_code 
-            AND ucd.uom = 'Nos'   -- 🔑 You want Nos conversion
+            AND ucd.uom = 'Nos'
         WHERE {where_clause}
         GROUP BY sf.name, sei.item_code
         ORDER BY sf.creation DESC

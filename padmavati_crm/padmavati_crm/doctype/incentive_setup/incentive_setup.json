@@ -1,58 +1,46 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:INC--{MM}/{YY}-{####}",
  "creation": "2025-08-29 12:07:23.231880",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "incentive_name",
-  "validity",
   "period_from",
   "period_to",
-  "customer_group",
   "territory",
-  "target_amount",
   "designation",
+  "calculation_type",
   "incentive_slabs"
  ],
  "fields": [
   {
    "fieldname": "incentive_name",
    "fieldtype": "Data",
-   "label": "Incentive Name"
-  },
-  {
-   "fieldname": "validity",
-   "fieldtype": "Select",
-   "label": "Validity",
-   "options": "Monthly\nQuarterly\nYearly"
+   "in_list_view": 1,
+   "label": "Incentive Name",
+   "reqd": 1
   },
   {
    "fieldname": "period_from",
    "fieldtype": "Date",
-   "label": "Period From"
+   "in_list_view": 1,
+   "label": "Period From",
+   "reqd": 1
   },
   {
    "fieldname": "period_to",
    "fieldtype": "Date",
-   "label": "Period To"
-  },
-  {
-   "fieldname": "customer_group",
-   "fieldtype": "Link",
-   "label": "Customer Group",
-   "options": "Customer Group"
+   "in_list_view": 1,
+   "label": "Period To",
+   "reqd": 1
   },
   {
    "fieldname": "territory",
    "fieldtype": "Link",
    "label": "Territory",
    "options": "Territory"
-  },
-  {
-   "fieldname": "target_amount",
-   "fieldtype": "Currency",
-   "label": "Target Amount"
   },
   {
    "fieldname": "designation",
@@ -65,15 +53,23 @@
    "fieldtype": "Table",
    "label": "Incentive Slabs",
    "options": "Incentive Slabs"
+  },
+  {
+   "fieldname": "calculation_type",
+   "fieldtype": "Select",
+   "label": "Calculation Type",
+   "options": "Assigned Incentive\nTeam Performance",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-29 12:13:33.879562",
+ "modified": "2025-09-01 11:33:43.644038",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Incentive Setup",
+ "naming_rule": "Expression (old style)",
  "owner": "Administrator",
  "permissions": [
   {

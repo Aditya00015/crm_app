@@ -9,6 +9,8 @@
   "sales_target_grace_period_days",
   "day_for_a_kyc_verification_expiry_days",
   "number_of_leads_per_route",
+  "column_break_etog",
+  "target_achieved_based_on",
   "location_config_tab",
   "fetch_location_in_minutes",
   "distance_circumference"
@@ -50,13 +52,24 @@
    "fieldname": "number_of_leads_per_route",
    "fieldtype": "Int",
    "label": "Number Of Leads Per Route"
+  },
+  {
+   "fieldname": "column_break_etog",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Net Total",
+   "fieldname": "target_achieved_based_on",
+   "fieldtype": "Select",
+   "label": "Target Achieved Based On",
+   "options": "Grand Total\nNet Total"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2025-07-02 16:31:17.110152",
+ "modified": "2025-09-01 17:32:36.491287",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Target Settings",

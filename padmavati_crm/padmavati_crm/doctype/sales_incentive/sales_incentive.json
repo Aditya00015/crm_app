@@ -9,10 +9,9 @@
   "sales_person",
   "period_from",
   "period_to",
-  "customer_group",
   "territory",
-  "target_amount",
   "achieved_amount",
+  "target_amount",
   "achievement_",
   "incentive_amount"
  ],
@@ -42,21 +41,10 @@
    "label": "Period To"
   },
   {
-   "fieldname": "customer_group",
-   "fieldtype": "Link",
-   "label": "Customer Group",
-   "options": "Customer Group"
-  },
-  {
    "fieldname": "territory",
    "fieldtype": "Link",
    "label": "Territory",
    "options": "Territory"
-  },
-  {
-   "fieldname": "target_amount",
-   "fieldtype": "Int",
-   "label": "Target Amount"
   },
   {
    "fieldname": "achieved_amount",
@@ -72,12 +60,17 @@
    "fieldname": "incentive_amount",
    "fieldtype": "Int",
    "label": "Incentive Amount"
+  },
+  {
+   "fieldname": "target_amount",
+   "fieldtype": "Int",
+   "label": "Target Amount"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-29 12:27:58.706211",
+ "modified": "2025-09-01 15:14:07.737336",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Incentive",
