@@ -316,17 +316,17 @@ frappe.ui.form.on("Survey Form", {
       });
     }
   },
-  survey_type: function(frm) {
-        if (frm.doc.survey_type) {
-            frappe.db.get_value("Survey Type", frm.doc.survey_type, "is_sample_type", (r) => {
-                if (r && r.is_sample_type) {
-                    frm.set_df_property("sample_qty", "reqd", 1);
-                } else {
-                    frm.set_df_property("sample_qty", "reqd", 0);
-                }
-            });
-        } else {
-            frm.set_df_property("sample_qty", "reqd", 0);
-        }
-    }
+  // survey_type: function(frm) {
+  //       if (frm.doc.survey_type) {
+  //           frappe.db.get_value("Survey Type", frm.doc.survey_type, "is_sample_type", (r) => {
+  //               if (r && r.is_sample_type) {
+  //                   frm.set_df_property("sample_qty", "reqd", 1);
+  //               } else {
+  //                   frm.set_df_property("sample_qty", "reqd", 0);
+  //               }
+  //           });
+  //       } else {
+  //           frm.set_df_property("sample_qty", "reqd", 0);
+  //       }
+  //   }
 });

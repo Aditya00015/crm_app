@@ -14,7 +14,8 @@
   "column_break_vbge",
   "points",
   "description",
-  "gift_product_image"
+  "gift_product_image",
+  "terms_conditions"
  ],
  "fields": [
   {
@@ -57,12 +58,18 @@
    "fieldtype": "Table",
    "label": "Gift Product Image",
    "options": "Product Gift Child Table"
+  },
+  {
+   "fieldname": "terms_conditions",
+   "fieldtype": "Table",
+   "label": "Terms & Conditions",
+   "options": "Website Item Tabbed Section"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-26 18:16:17.362533",
+ "modified": "2025-09-01 12:23:10.331818",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Gift Product",

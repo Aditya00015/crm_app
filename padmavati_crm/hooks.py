@@ -202,7 +202,22 @@ scheduler_events = {
     },
     "daily": [
         "padmavati_crm.public.py.loyalty_program.loyalty_program_month_end_rollover"
-    ]
+    ],
+  
+    "cron": {
+        # ✅ Update Sales Incentives daily at 11 PM
+        "0 23 * * *": [
+            "padmavati_crm.padmavati_crm.doctype.sales_incentive.sales_incentive.update_daily_achieved"
+        ],
+        # ✅ Monthly target update (your existing one, renamed properly into cron)
+        "0 23 * * *": [
+            "padmavati_crm.public.py.salesPerson.updateTarget"
+        ],
+        # Example if you want 1st day of every month at 1 AM
+        "0 1 1 * *": [
+            "padmavati_crm.padmavati_crm.doctype.incentive_setup.incentive_setup.generate_incentives"
+        ]
+    },
 }
 
 # Testing
