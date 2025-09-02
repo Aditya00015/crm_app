@@ -27,14 +27,26 @@ def generate_incentives(incentive_setup):
 def _generate_incentives(incentive_setup):
     setup = frappe.get_doc("Incentive Setup", incentive_setup)
 
-    sales_persons = frappe.get_all("Sales Person", filters={"enabled": 1}, pluck="name")
+    # Get all enabled sales persons
+    sales_persons = frappe.get_all("Sales Person", filters={"enabled": 1}, fields=["name", "employee"])
 
     for sp in sales_persons:
+        # Fetch employee doc (if linked)
+        if not sp.employee:
+            continue
+
+        emp_territory = frappe.db.get_value("Employee", sp.employee, "custom_territory")
+
+        # ✅ Skip if territory doesn't match Incentive Setup
+        if emp_territory != setup.territory:
+            continue
+
+        # Check if already exists
         exists = frappe.db.exists(
             "Sales Incentive",
             {
                 "reference_incentive": setup.name,
-                "sales_person": sp,
+                "sales_person": sp.name,
                 "period_from": setup.period_from,
                 "period_to": setup.period_to,
             },
@@ -46,7 +58,7 @@ def _generate_incentives(incentive_setup):
         ta = frappe.get_all(
             "Target Assignment",
             filters={
-                "sales_person_id": sp,
+                "sales_person_id": sp.name,
                 "fromdate": ["<=", setup.period_to],
                 "to_date": [">=", setup.period_from]
             },
@@ -62,15 +74,15 @@ def _generate_incentives(incentive_setup):
                 ta_doc.including_sundays,
                 ta_doc.working_on_holidays
             )
-            print("\n\n\n\n\n\n",working_days)
 
             # Sum target_amounts from child table
             for row in ta_doc.daily_item_target:
                 achieved_amount += (row.target_amount * working_days)
 
+        # ✅ Create Sales Incentive
         doc = frappe.new_doc("Sales Incentive")
         doc.reference_incentive = setup.name
-        doc.sales_person = sp
+        doc.sales_person = sp.name
         doc.period_from = setup.period_from
         doc.period_to = setup.period_to
         doc.territory = setup.territory

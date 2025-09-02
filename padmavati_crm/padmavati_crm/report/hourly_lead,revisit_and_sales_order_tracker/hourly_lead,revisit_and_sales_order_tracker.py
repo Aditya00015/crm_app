@@ -3,6 +3,7 @@ from frappe.utils import today
 from frappe.utils import getdate, add_days
 from datetime import timedelta
 
+from frappe.utils import get_datetime, add_to_date
 
 def execute(filters=None):
     columns = get_columns()
@@ -60,30 +61,30 @@ def get_data(filters):
         hour_key = f"{str(hour).zfill(2)}:00"
 
         for single_date in daterange(from_date, from_date):
-            start_time = f"{single_date} {str(hour).zfill(2)}:00:00"
-            end_time = f"{single_date} {str(hour).zfill(2)}:59:59"
+            for hour in range(0, 24):
+                start_time = get_datetime(f"{single_date} {str(hour).zfill(2)}:00:00")
+                end_time = add_to_date(start_time, hours=1, seconds=-1)
 
-            leads = frappe.get_all(
-                "Lead",
-                filters={"creation": ["between", [start_time, end_time]]},
-                fields=["custom_sales_person"],
-            )
-            delivery_note = frappe.get_all(
-                "Delivery Note",
-                filters={"creation": ["between", [start_time, end_time]],"docstatus":1},
-                fields=["name"],
-            )
-            revisits = frappe.get_all(
-                "Event",
-                filters={"starts_on": ["between", [start_time, end_time]]},
-                fields=["custom_sales_person"],
-            )
-
-            sales_orders = frappe.get_all(
-                "Sales Order",
-                filters={"creation": ["between", [start_time, end_time]],"docstatus":1},
-                fields=["name"],
-            )
+                leads = frappe.get_all(
+                    "Lead",
+                    filters={"creation": ["between", [start_time, end_time]]},
+                    fields=["custom_sales_person"],
+                )
+                delivery_note = frappe.get_all(
+                    "Delivery Note",
+                    filters={"creation": ["between", [start_time, end_time]], "docstatus": 1},
+                    fields=["name"],
+                )
+                revisits = frappe.get_all(
+                    "Event",
+                    filters={"starts_on": ["between", [start_time, end_time]]},
+                    fields=["custom_sales_person"],
+                )
+                sales_orders = frappe.get_all(
+                    "Sales Order",
+                    filters={"creation": ["between", [start_time, end_time]], "docstatus": 1},
+                    fields=["name"],
+                )
 
             for user_email, sales_person in sales_person_map.items():
                 if sales_person not in report_data:
