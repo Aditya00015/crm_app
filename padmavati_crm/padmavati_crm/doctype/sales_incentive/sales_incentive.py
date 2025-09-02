@@ -4,12 +4,34 @@
 import frappe
 from frappe.utils import nowdate, getdate
 from frappe.model.document import Document
-
-
 class SalesIncentive(Document):
-	pass
+    def validate(self):
+        self.set_achievement_percent()
+        self.calculate_incentive()
 
+    def set_achievement_percent(self):
+        if self.target_amount and self.target_amount > 0:
+            self.achievement = (self.achieved_amount / self.target_amount) * 100
+        else:
+            self.achievement = 0
 
+    def calculate_incentive(self):
+        self.incentive_amount = 0
+
+        if not self.reference_incentive or not self.achieved_amount:
+            return
+
+        # Get incentive setup document
+        setup = frappe.get_doc("Incentive Setup", self.reference_incentive)
+
+        for row in setup.incentive_slabs:
+            if row.from_ <= self.achieved_amount <= row.to:
+                if row.incentive_type == "Percentage":
+                    self.incentive_amount = (self.achieved_amount * row.incentive_value) / 100
+                elif row.incentive_type == "Fixed":
+                    self.incentive_amount = row.incentive_value
+                break
+        
 
 
 def update_daily_achieved():
