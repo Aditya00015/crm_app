@@ -1,7 +1,9 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "format:SINC-{YY}-{#####}",
  "creation": "2025-08-29 12:23:27.631752",
+ "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -19,12 +21,14 @@
   {
    "fieldname": "reference_incentive",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Reference Incentive",
    "options": "Incentive Setup"
   },
   {
    "fieldname": "sales_person",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Sales Person",
    "options": "Sales Person"
   },
@@ -43,6 +47,7 @@
   {
    "fieldname": "territory",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Territory",
    "options": "Territory"
   },
@@ -70,10 +75,11 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-09-01 15:14:07.737336",
+ "modified": "2025-09-03 12:47:19.681789",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Sales Incentive",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
@@ -90,6 +96,7 @@
   }
  ],
  "row_format": "Dynamic",
+ "search_fields": "sales_person",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": []

@@ -42,3 +42,18 @@ frappe.ui.form.on("Incentive Setup", {
         }
     }
 });
+
+
+frappe.ui.form.on("Incentive Slabs", {
+    incentive_type(frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+        let first_row = frm.doc.incentive_slabs && frm.doc.incentive_slabs[0];
+
+        if (first_row) {
+            if (first_row.incentive_type && row.incentive_type !== first_row.incentive_type) {
+                frappe.msgprint(__("All rows must have the same Incentive Type as the first row (" + first_row.incentive_type + ")."));
+                frappe.model.set_value(cdt, cdn, "incentive_type", first_row.incentive_type);
+            }
+        }
+    }
+});

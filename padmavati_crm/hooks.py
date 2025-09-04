@@ -59,7 +59,9 @@ doctype_js = {
     "Address": "public/js/address.js",
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
-    "Loyalty Program":"public/js/loyalty_program.js"
+    "Loyalty Program":"public/js/loyalty_program.js",
+    "LMS Quiz":"public/js/lms_quiz.js"
+    
     # "Vehicle":"public/js/vehicle.js"
     
 }
@@ -154,7 +156,7 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
-    # "Sales Order": "padmavati_crm.overrides.tax.CustomTaxesAndTotals",
+    # "Sales Order": "padmavati_crm.public.py.salesorder.CustomSalesOrder",
     "Loyalty Program":"padmavati_crm.public.py.loyalty_program.customLoyaltyProgram",
     # "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog",
     # "Vehicle": "padmavati_crm.public.py.vehicle.CustomVehicle",
