@@ -12,10 +12,41 @@ frappe.ui.form.on("Survey Form", {
           group: frm.doc.customer_group,
         },
         callback: function (r) {
-          if (!r.message) return;
-          console.log(r);
+          // ✅ Use server response or fallback to local child table
+          let quizzes = r.message || [];
 
-          const quizzes = r.message;
+          // If no quizzes from backend, build from existing answers
+          if (
+            quizzes.length === 0 &&
+            frm.doc.questions &&
+            frm.doc.questions.length
+          ) {
+            // Group answers by quiz
+            let grouped = {};
+            frm.doc.questions.forEach((q) => {
+              if (!grouped[q.quiz]) {
+                grouped[q.quiz] = {
+                  name: q.quiz,
+                  quiz_title: q.quiz,
+                  questions: [],
+                };
+              }
+              grouped[q.quiz].questions.push({
+                question: q.question_name,
+                question_detail: { question: q.question },
+                options: [],
+              });
+            });
+            quizzes = Object.values(grouped);
+          }
+
+          if (quizzes.length === 0) {
+            frappe.msgprint("No questions available.");
+            return;
+          }
+
+          console.log("Final quizzes", quizzes);
+
           const pageSize = 2;
           let currentPage = 1;
 
@@ -314,6 +345,27 @@ frappe.ui.form.on("Survey Form", {
           renderPage(currentPage);
         },
       });
+    }
+  },
+     survey_type: function (frm) {
+    if (frm.doc.survey_type) {
+      frappe.db.get_value("Survey Type", frm.doc.survey_type, "is_sample_type", (r) => {
+        if (r && r.is_sample_type) {
+          frm.set_df_property("sample_qty", "hidden", 0);
+          frm.set_df_property("sample_qty", "reqd", 1);
+          frm.set_df_property("sample_qty", "read_only", 0);
+        } else {
+          frm.set_df_property("sample_qty", "hidden", 1);
+          frm.set_df_property("sample_qty", "reqd", 0);
+          frm.set_df_property("sample_qty", "read_only", 1);
+          frm.set_value("sample_qty", 0);
+        }
+      });
+    } else {
+      frm.set_df_property("sample_qty", "hidden", 1);
+      frm.set_df_property("sample_qty", "reqd", 0);
+      frm.set_df_property("sample_qty", "read_only", 1);
+      frm.set_value("sample_qty", 0);
     }
   },
   // survey_type: function(frm) {

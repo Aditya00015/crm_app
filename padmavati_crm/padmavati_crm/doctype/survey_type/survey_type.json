@@ -19,7 +19,7 @@
   },
   {
    "fieldname": "select_doctype",
-   "fieldtype": "Table MultiSelect",
+   "fieldtype": "Table",
    "label": "Select Doctype",
    "options": "Global Search DocType"
   },
@@ -33,7 +33,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-08-27 11:01:28.354513",
+ "modified": "2025-09-04 11:33:07.568910",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Type",

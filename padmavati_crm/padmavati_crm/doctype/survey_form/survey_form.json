@@ -10,6 +10,7 @@
   "user",
   "first_name",
   "contact_no",
+  "whatsapp_no",
   "contact",
   "email",
   "column_break_keyt",
@@ -35,6 +36,7 @@
   {
    "fieldname": "questions",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Question Answers",
    "options": "LMS Quiz Result"
   },
@@ -122,13 +124,19 @@
    "fieldname": "sample_qty",
    "fieldtype": "Int",
    "label": "Sample Qty"
+  },
+  {
+   "fieldname": "whatsapp_no",
+   "fieldtype": "Data",
+   "label": "Whatsapp No",
+   "reqd": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-08-28 10:54:51.636988",
+ "modified": "2025-09-04 11:43:22.911797",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",

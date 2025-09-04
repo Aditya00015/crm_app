@@ -9,7 +9,7 @@ frappe.ui.form.on("Opportunity", {
             args: {
                 reference_type: "Customer Group",
                 group: frm.doc.custom_lead_group,
-                use_for:"KYC Verification"
+                use_for:frm.doc.doctype
             },
             callback: function(r) {
                 if (!r.message) return;

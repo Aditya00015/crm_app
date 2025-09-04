@@ -13,7 +13,7 @@ frappe.ui.form.on("KYC Verification", {
         frappe.call({
             method: "silverblue_otp.py.kyc_verification.get_kyc_question_list",
             args: {
-                use_for: "Survey Form",
+                use_for: frm.doc.doctype,
             },
             callback: function (r) {
                 if (!r.message) return;
