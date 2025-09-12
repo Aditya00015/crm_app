@@ -1,0 +1,56 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-09-09 11:24:48.015396",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": "Commom Header",
+ "letterhead": null,
+ "modified": "2025-09-09 11:24:48.015396",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Salesperson Lead Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Lead",
+ "report_name": "Salesperson Lead Summary",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Area Sales Manager"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Zonal Sales Manager"
+  },
+  {
+   "role": "Regional Sales Manager"
+  },
+  {
+   "role": "Sales Manager"
+  },
+  {
+   "role": "Telesales"
+  },
+  {
+   "role": "Meeting User ERP"
+  },
+  {
+   "role": "Meeting User"
+  },
+  {
+   "role": "Sales Master Manager"
+  }
+ ],
+ "timeout": 0
+}
