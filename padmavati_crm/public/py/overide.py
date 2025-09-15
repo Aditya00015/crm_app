@@ -1,19 +1,19 @@
-import frappe
+import frappe, json
 from india_compliance.gst_india.overrides.transaction import ItemGSTDetails as BaseItemGSTDetails
-from india_compliance.gst_india.overrides.transaction import *
-from frappe.utils import flt, cint, rounded
+from frappe.utils import flt, rounded
 
 class CustomItemGSTDetails(BaseItemGSTDetails):
     """Your overridden GST Details class with custom cess logic"""
 
     def set_item_wise_tax_details(self):
         """
-        Extended version of parent set_item_wise_tax_details with custom cess logic.
+        Extended version of parent set_item_wise_tax_details with custom cess logic
+        only if custom_cess_on_mrp is enabled in Item Tax Template.
         """
-        # 1️⃣ First run the original logic to populate self.item_tax_details
+        # 1️⃣ First run the original logic
         super().set_item_wise_tax_details()
-        print("\n\n\n\n\nCustomItemGSTDetails: set_item_wise_tax_details called")
-        # 2️⃣ Now add your custom cess logic and document-level recalculations
+        print("\n\nCustomItemGSTDetails: set_item_wise_tax_details called")
+
         total_cess_amount = 0
         item_wise_cess_map = {}
 
@@ -21,6 +21,13 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             item_key = item.item_code or item.item_name
             item_taxes = self.item_tax_details.get(item_key)
             if not item_taxes:
+                continue
+
+            # 🔑 Check if custom_cess_on_mrp is enabled for this item’s tax template
+            apply_custom_cess = self._is_custom_cess_enabled(item)
+
+            if not apply_custom_cess:
+                # skip custom cess for this item
                 continue
 
             cess_rate = item_taxes.get("cess_rate", 0)
@@ -36,7 +43,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
                 total_cess_amount += new_cess_amount
                 item_wise_cess_map[item_key] = [cess_rate, new_cess_amount]
 
-        # 3️⃣ Update the tax row(s)
+        # 3️⃣ Update tax rows as before
         previous_total = self.doc.total or 0
         for tax_row in self.doc.taxes:
             if tax_row.gst_tax_type == "cess":
@@ -45,7 +52,6 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
                 tax_row.base_tax_amount_after_discount_amount = total_cess_amount
                 tax_row.item_wise_tax_detail = json.dumps(item_wise_cess_map)
 
-            # 🔑 Adjust base_total depending on included_in_print_rate
             if tax_row.included_in_print_rate:
                 tax_row.base_total = flt(previous_total - tax_row.tax_amount)
             else:
@@ -54,7 +60,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             tax_row.total = tax_row.base_total
             previous_total = tax_row.base_total
 
-        # 4️⃣ Update document-level totals
+        # 4️⃣ Document-level totals
         if self.doc.get("taxes"):
             included_tax_sum = sum(
                 tax.tax_amount for tax in self.doc.taxes if tax.included_in_print_rate
@@ -74,3 +80,21 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             self.doc.total_taxes_and_charges = 0.0
 
         frappe.logger().debug("Custom cess logic applied in CustomItemGSTDetails")
+
+    # 🔑 helper to check if custom_cess_on_mrp is enabled for this item
+    def _is_custom_cess_enabled(self, item):
+        """
+        Checks if the linked Item Tax Template (child rows)
+        has custom_cess_on_mrp checked.
+        """
+        if not item.get("item_tax_template"):
+            return False
+
+        template_name = item.get("item_tax_template")
+        child_rows = frappe.get_all(
+            "Item Tax Template Detail",
+            filters={"parent": template_name, "custom_cess_on_mrp": 1},
+            fields=["name"],
+            limit=1
+        )
+        return bool(child_rows)

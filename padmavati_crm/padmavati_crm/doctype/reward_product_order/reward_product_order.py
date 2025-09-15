@@ -17,10 +17,23 @@ class RewardProductOrder(Document):
         customer_points = int(self.customer_points or 0)
         gift_points = int(self.gift_points or 0)
 
-        if customer_points < gift_points:
+        requested_points = frappe.db.sql(
+            """
+            SELECT COALESCE(SUM(gift_points), 0) 
+            FROM `tabReward Product Order`
+            WHERE customer_id = %s
+                AND name != %s
+                AND workflow_state = "Requested"
+            """,
+            (self.customer_id, self.name),
+        )[0][0]
+
+        available_points = customer_points - requested_points
+
+        if available_points < gift_points:
             frappe.throw(
-                f"Customer only has {customer_points} points, "
-                f"but {gift_points} points are required to redeem {self.product_name} gift."
+                f"Customer has only {available_points} points available (after {requested_points} already requested), "
+                f"but {gift_points} points are required to redeem '{self.product_name}'."
             )
 
     def on_update(self):

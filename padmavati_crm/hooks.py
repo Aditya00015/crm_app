@@ -62,8 +62,8 @@ doctype_js = {
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
     "Loyalty Program":"public/js/loyalty_program.js",
-    "LMS Quiz":"public/js/lms_quiz.js"
-    
+    "LMS Quiz":"public/js/lms_quiz.js",
+    "Item Tax Template":"public/js/item_tax_template.js",
     # "Vehicle":"public/js/vehicle.js"
     
 }
