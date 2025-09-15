@@ -46,6 +46,12 @@ frappe.query_reports["Salesperson Order Target"] = {
       options: "Employee",
     },
     {
+      fieldname: "item_group",
+      label: "Item Group",
+      fieldtype: "Link",
+      options: "Item Group",
+    },
+    {
       fieldname: "status",
       label: "Status",
       fieldtype: "Select",
