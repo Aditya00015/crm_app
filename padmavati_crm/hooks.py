@@ -165,6 +165,7 @@ override_doctype_class = {
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
    
 }
+
 # override_whitelisted_methods = {
     
 # }
