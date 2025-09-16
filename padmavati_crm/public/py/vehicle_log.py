@@ -36,8 +36,7 @@ def get_document_records_for_vehicle(doctype, vehicle_name):
             dr.documents_name,
             dr.documet_number,
             dr.issue_date,
-            dr.expiry_date,
-            dr.validity_period_months
+            dr.expiry_date
         FROM `tabDocument Record` dr
         JOIN `tabDynamic Link` dl ON dl.parent = dr.name
         WHERE dl.link_doctype = %s AND dl.link_name = %s

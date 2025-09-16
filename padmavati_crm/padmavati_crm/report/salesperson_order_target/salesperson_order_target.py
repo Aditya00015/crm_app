@@ -30,6 +30,12 @@ def get_columns(filters):
             "fieldtype": "Data",
             "width": 150,
         },
+        {
+            "label": "Item Group",
+            "fieldname": "item_group",
+            "fieldtype": "Data",
+            "width": 150,
+        },
     ]
 
     view_type = filters.get("view_type")
@@ -148,7 +154,7 @@ def get_data(filters):
     else:
         frappe.throw("Invalid View Type")
 
- 
+    # ---- Map employees to sales persons ----
     sales_person_map = {}
     employee_filters = {}
     
@@ -179,9 +185,9 @@ def get_data(filters):
             "employee_id": emp.name,
             "employee_name": emp.employee_name,
             "designation": emp.designation,
-            
         }
 
+    # ---- Collect data ----
     report_data = {}
 
     for single_date in daterange(from_date, to_date):
@@ -194,130 +200,140 @@ def get_data(filters):
         end_time = f"{single_date} 23:59:59"
         quarter = ((single_date.month - 1) // 3) + 1
         quarter_key = f"quarter_{quarter}"
-        revisits = frappe.get_all(
-			"Lead",
-			filters={"creation": ["between", [start_time, end_time]]},  # removed status if needed
-			fields=["custom_sales_person", "creation", "name"],
-		)
+
+        # ---- Sales Order Items grouped by Sales Person + Item Group ----
+        sales_order_items = frappe.db.sql("""
+            SELECT so.custom_sales_person as sales_person,
+                   soi.item_group,
+                   SUM(soi.qty) as qty,
+                   SUM(soi.amount) as amount
+            FROM `tabSales Order Item` soi
+            JOIN `tabSales Order` so ON so.name = soi.parent
+            WHERE so.creation BETWEEN %(start_time)s AND %(end_time)s
+            GROUP BY so.custom_sales_person, soi.item_group
+        """, {"start_time": start_time, "end_time": end_time}, as_dict=True)
+
+        # ---- Targets (Daily Item Group Target) grouped by Sales Person + Item Group ----
         targets = frappe.db.sql("""
-			SELECT sales_person_id, daily_lead_target
-			FROM `tabTarget Assignment`
-			WHERE fromdate <= %(end_time)s
-			AND to_date >= %(start_time)s
-		""", {"start_time": start_time, "end_time": end_time}, as_dict=True)
+            SELECT 
+                ta.sales_person_id,
+                digt.items as item_group,
+                digt.target as target_qty,         
+                digt.target_amount as target_amount
+            FROM `tabTarget Assignment` ta
+            LEFT JOIN `tabDaily Item Group Target` digt
+                ON digt.parent = ta.name
+                AND digt.parenttype = 'Target Assignment'
+            WHERE ta.fromdate <= %(end_time)s
+            AND ta.to_date >= %(start_time)s
+        """, {"start_time": start_time, "end_time": end_time}, as_dict=True)
 
-        # revisits = frappe.db.sql("""
-        #     SELECT sales_person_id, fromdate, to_date, daily_lead_target, name
-        #     FROM `tabTarget Assignment`
-        #     WHERE fromdate <= %(end_time)s
-        #       AND to_date >= %(start_time)s
-        # """, {"start_time": start_time, "end_time": end_time}, as_dict=True)
-
+        # Initialize report_data for each sales person + item group
         for user_email, details in sales_person_map.items():
-            sales_person = details["sales_person"]
-            if sales_person not in report_data:
-                report_data[sales_person] = {
-					"employee_id": details["employee_id"],
-					"employee_name": details["employee_name"],
-					"designation": details["designation"],
-					"Revisit": {},
-					"Target": {},       # 🔹 add Target dict
-					"Total": 0,
-					"TargetTotal": 0,   # 🔹 add Target total
-				}
-            actual_count = len([r for r in revisits if r.custom_sales_person == sales_person])
-            target_total = sum(
-				flt(t.daily_lead_target) for t in targets if t.sales_person_id == sales_person
-			)
+            sp = details["sales_person"]
+            if sp not in report_data:
+                report_data[sp] = {
+                    "employee_id": details["employee_id"],
+                    "employee_name": details["employee_name"],
+                    "designation": details["designation"],
+                    "Revisit": {},      # {item_group: {period_key: qty}}
+                    "Target": {},       # {item_group: {period_key: qty_target}}
+                }
 
-            # 🔹 Instead of count, sum daily_lead_target
-            # daily_target_total = sum(
-            #     flt(r.daily_lead_target) for r in revisits if r.sales_person_id == sales_person
-            # )
-		    
-            if view_type == "Yearly":
-                report_data[sales_person]["Total"] += actual_count
-                report_data[sales_person]["TargetTotal"] += target_total
-            elif view_type == "Weekly":
-                report_data[sales_person]["Revisit"][week_key] = (
-				report_data[sales_person]["Revisit"].get(week_key, 0) + actual_count
-			)
-                report_data[sales_person]["Target"][week_key] = (
-				report_data[sales_person]["Target"].get(week_key, 0) + target_total
-			)
-            elif view_type == "Monthly":
-                report_data[sales_person]["Revisit"][month_key] = (
-                    report_data[sales_person]["Revisit"].get(month_key, 0) + actual_count
-        						)
-                report_data[sales_person]["Target"][month_key] = (
-                    report_data[sales_person]["Target"].get(month_key, 0) + target_total
-        					)
-            
-            elif view_type == "Daily":
-                report_data[sales_person]["Revisit"][day_key] = (
-            	report_data[sales_person]["Revisit"].get(day_key, 0) + actual_count
-        	)
-                report_data[sales_person]["Target"][day_key] = (
-            	report_data[sales_person]["Target"].get(day_key, 0) + target_total
-        	)
-            elif view_type == "Quarterly":
-                report_data[sales_person]["Revisit"][quarter_key] = (
-                    report_data[sales_person]["Revisit"].get(quarter_key, 0) + actual_count
-                )
-                report_data[sales_person]["Target"][quarter_key] = (
-                    report_data[sales_person]["Target"].get(quarter_key, 0) + target_total
-                )
+        # Populate actual sales (qty) by item group
+        for so_row in sales_order_items:
+            sp = so_row.sales_person
+            if not sp:
+                continue
+            ig = so_row.item_group or "Others"
+            qty = so_row.qty or 0
+
+            if ig not in report_data[sp]["Revisit"]:
+                report_data[sp]["Revisit"][ig] = {}
+
+            key = (view_type == "Yearly" and "year_total") or \
+                  (view_type == "Weekly" and week_key) or \
+                  (view_type == "Monthly" and month_key) or \
+                  (view_type == "Daily" and day_key) or \
+                  (view_type == "Quarterly" and quarter_key)
+
+            report_data[sp]["Revisit"][ig][key] = \
+                report_data[sp]["Revisit"][ig].get(key, 0) + qty
+
+        # Populate targets (qty) by item group
+        for t in targets:
+            sp = t.sales_person_id
+            if not sp:
+                continue
+            ig = t.item_group or "Others"
+            qty_target = flt(t.target_qty)
+
+            if ig not in report_data[sp]["Target"]:
+                report_data[sp]["Target"][ig] = {}
+
+            key = (view_type == "Yearly" and "year_total") or \
+                  (view_type == "Weekly" and week_key) or \
+                  (view_type == "Monthly" and month_key) or \
+                  (view_type == "Daily" and day_key) or \
+                  (view_type == "Quarterly" and quarter_key)
+
+            report_data[sp]["Target"][ig][key] = \
+                report_data[sp]["Target"][ig].get(key, 0) + qty_target
+
+    # ---- Build Final Data ----
     final_data = []
-    for owner, metrics in report_data.items():
-        row = {
-            "employee_id": metrics["employee_id"],
-            "employee_name": metrics["employee_name"],
-            "designation": metrics["designation"],
-            "sales_person": owner,
-			"metric": "Revisit",
-		}
-        if view_type == "Yearly":
-            actual = metrics["Total"]
-            target = metrics.get("TargetTotal", 0)
-            row["year_total"] = f"{actual}/{target}"
-        elif view_type == "Quarterly":
-            for q in range(1, 5):
-                key = f"quarter_{q}"
-                actual = metrics["Revisit"].get(key, 0)
-                target = metrics["Target"].get(key, 0)
-                row[key] = f"{actual}/{target}" if target else actual
-        elif view_type == "Weekly":
-            for i in range(1, 6):
-                key = f"week_{i}"
-                actual = metrics["Revisit"].get(key, 0)
-                target = metrics["Target"].get(key, 0)
-                row[key] = f"{actual}/{target}" if target else actual
-        elif view_type == "Monthly":
-            for month in range(1, 13):
-                key = f"month_{month:02d}"
-                actual = metrics["Revisit"].get(key, 0)
-                target = metrics["Target"].get(key, 0)
-                row[key] = f"{actual}/{target}" if target else actual
-        elif view_type == "Daily":
-            holiday = get_employee_holidays(metrics["employee_id"], filters)
-            holidays_map = {h['holiday_date']: h['status'] for h in holiday}
-            month_number = datetime.strptime(filters.get("month"), "%B").month
-            year_doc = frappe.get_doc("Fiscal Year", filters.get("year"))
-            year = year_doc.year_start_date.year
-            last_day = calendar.monthrange(year, month_number)[1]
-            for day in range(1, last_day + 1):
-                date_key = f"{year}-{month_number:02d}-{day:02d}"
-                if getdate(date_key) in holidays_map:
-                    row[date_key] = holidays_map[getdate(date_key)]
-                else:
-                    actual = metrics["Revisit"].get(date_key, 0)
-                    target = metrics["Target"].get(date_key, 0)
-                    row[date_key] = f"{actual}/{target}" if target else actual
-        final_data.append(row)
-    
-    
-    return final_data
+    for sp, metrics in report_data.items():
+        for ig, revisits_by_period in metrics["Revisit"].items():
+            row = {
+                "employee_id": metrics["employee_id"],
+                "employee_name": metrics["employee_name"],
+                "designation": metrics["designation"],
+                "sales_person": sp,
+                "item_group": ig,
+                "metric": "Qty",
+            }
 
+            if view_type == "Yearly":
+                actual = revisits_by_period.get("year_total", 0)
+                target = metrics["Target"].get(ig, {}).get("year_total", 0)
+                row["year_total"] = f"{actual}/{target}" if target else actual
+            elif view_type == "Quarterly":
+                for q in range(1, 5):
+                    key = f"quarter_{q}"
+                    actual = revisits_by_period.get(key, 0)
+                    target = metrics["Target"].get(ig, {}).get(key, 0)
+                    row[key] = f"{actual}/{target}" if target else actual
+            elif view_type == "Weekly":
+                for i in range(1, 6):
+                    key = f"week_{i}"
+                    actual = revisits_by_period.get(key, 0)
+                    target = metrics["Target"].get(ig, {}).get(key, 0)
+                    row[key] = f"{actual}/{target}" if target else actual
+            elif view_type == "Monthly":
+                for month in range(1, 13):
+                    key = f"month_{month:02d}"
+                    actual = revisits_by_period.get(key, 0)
+                    target = metrics["Target"].get(ig, {}).get(key, 0)
+                    row[key] = f"{actual}/{target}" if target else actual
+            elif view_type == "Daily":
+                holiday = get_employee_holidays(metrics["employee_id"], filters)
+                holidays_map = {h['holiday_date']: h['status'] for h in holiday}
+                month_number = datetime.strptime(filters.get("month"), "%B").month
+                year_doc = frappe.get_doc("Fiscal Year", filters.get("year"))
+                year = year_doc.year_start_date.year
+                last_day = calendar.monthrange(year, month_number)[1]
+                for day in range(1, last_day + 1):
+                    date_key = f"{year}-{month_number:02d}-{day:02d}"
+                    if getdate(date_key) in holidays_map:
+                        row[date_key] = holidays_map[getdate(date_key)]
+                    else:
+                        actual = revisits_by_period.get(date_key, 0)
+                        target = metrics["Target"].get(ig, {}).get(date_key, 0)
+                        row[date_key] = f"{actual}/{target}" if target else actual
+
+            final_data.append(row)
+
+    return final_data
 
 
 def get_employee_holidays(employee_id, filters, from_date=None, to_date=None):

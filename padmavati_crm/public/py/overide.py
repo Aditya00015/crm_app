@@ -16,7 +16,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
         # Always run our extended set_item_code_wise_tax_details
         self.set_item_code_wise_tax_details()
         self.update_tax_details_by_item_code()
-        self.set_item_name_wise_tax_details()
+        # self.set_item_name_wise_tax_details()
 
     def set_item_code_wise_tax_details(self):
         # First run parent logic
