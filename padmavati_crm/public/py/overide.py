@@ -19,7 +19,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
         # self.set_item_name_wise_tax_details()
 
     def set_item_code_wise_tax_details(self):
-        # First run parent logic
+        # 1️⃣ Run the standard ERPNext logic first
         super().set_item_code_wise_tax_details()
 
         total_cess_amount = 0
@@ -31,22 +31,30 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             if not item_taxes:
                 continue
 
-            if not self._is_custom_cess_enabled(item):
-                continue
+            # 2️⃣ If our custom cess flag enabled → override cess amount
+            if self._is_custom_cess_enabled(item):
+                cess_rate = item_taxes.get("cess_rate", 0)
+                if cess_rate:
+                    # MRP-based cess
+                    mrp_value = frappe.db.get_value(
+                        "Item Price",
+                        {"item_code": item.item_code, "price_list": "Standard Selling"},
+                        "price_list_rate",
+                    ) or 0
 
-            cess_rate = item_taxes.get("cess_rate", 0)
-            if cess_rate:
-                mrp_value = frappe.db.get_value(
-                    "Item Price",
-                    {"item_code": item.item_code, "price_list": "Standard Selling"},
-                    "price_list_rate",
-                ) or 0
+                    new_cess_amount = (mrp_value * cess_rate / 100) * item.qty
+                    item_taxes["cess_amount"] = new_cess_amount
+                    total_cess_amount += new_cess_amount
+                    item_wise_cess_map[item_key] = [cess_rate, new_cess_amount]
 
-                new_cess_amount = (mrp_value * cess_rate / 100) * item.qty
-                item_taxes["cess_amount"] = new_cess_amount
-                total_cess_amount += new_cess_amount
-                item_wise_cess_map[item_key] = [cess_rate, new_cess_amount]
+            else:
+                # 3️⃣ Keep ERPNext’s default cess calculation
+                cess_amount = item_taxes.get("cess_amount", 0)
+                if cess_amount:
+                    total_cess_amount += cess_amount
+                    item_wise_cess_map[item_key] = [item_taxes.get("cess_rate", 0), cess_amount]
 
+        # 4️⃣ Push cess amount to tax rows
         previous_total = self.doc.total or 0
         for tax_row in self.doc.taxes:
             if tax_row.gst_tax_type == "cess":
@@ -63,6 +71,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             tax_row.total = tax_row.base_total
             previous_total = tax_row.base_total
 
+        # 5️⃣ Update totals
         if self.doc.get("taxes"):
             included_tax_sum = sum(
                 tax.tax_amount for tax in self.doc.taxes if tax.included_in_print_rate
