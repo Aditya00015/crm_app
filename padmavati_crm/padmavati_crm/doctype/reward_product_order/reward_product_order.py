@@ -14,6 +14,13 @@ from erpnext.accounts.doctype.loyalty_program.loyalty_program import (
 class RewardProductOrder(Document):
 
     def validate(self):
+        if self.workflow_state == "Unable to Process" and not self.notes:
+            frappe.throw(f"Please add notes for 'Unable to Process'.")
+
+        self.check_customer_points()
+
+    def check_customer_points(self):
+
         customer_points = int(self.customer_points or 0)
         gift_points = int(self.gift_points or 0)
 
@@ -38,33 +45,31 @@ class RewardProductOrder(Document):
 
     def on_update(self):
         """Check workflow_state and create Loyalty Point Entry"""
-        if self.workflow_state != "Approved":
-            return
+        if self.workflow_state == "Reserved":
+            exists = frappe.db.exists(
+                "Loyalty Point Entry",
+                {"reference_doctype": self.doctype, "reference_name": self.name},
+            )
+            if exists:
+                return
 
-        exists = frappe.db.exists(
-            "Loyalty Point Entry",
-            {"reference_doctype": self.doctype, "reference_name": self.name},
-        )
-        if exists:
-            return
+            from frappe.utils import flt
 
-        from frappe.utils import flt
-
-        loyalty_entry = frappe.get_doc(
-            {
-                "doctype": "Loyalty Point Entry",
-                "loyalty_program": self.loyalty_program,
-                "loyalty_program_tier": self.product_name,
-                "customer": self.customer_id,
-                "custom_reward_product_order": self.name,
-                "loyalty_points": -abs(flt(self.gift_points)),  # always negative
-                "posting_date": nowdate(),
-                "expiry_date": nowdate(),
-                "company": self.company,
-            }
-        )
-        loyalty_entry.insert(ignore_permissions=True)
-        frappe.db.commit()
+            loyalty_entry = frappe.get_doc(
+                {
+                    "doctype": "Loyalty Point Entry",
+                    "loyalty_program": self.loyalty_program,
+                    "loyalty_program_tier": self.product_name,
+                    "customer": self.customer_id,
+                    "custom_reward_product_order": self.name,
+                    "loyalty_points": -abs(flt(self.gift_points)),  # always negative
+                    "posting_date": nowdate(),
+                    "expiry_date": nowdate(),
+                    "company": self.company,
+                }
+            )
+            loyalty_entry.insert(ignore_permissions=True)
+            frappe.db.commit()
 
 
 @frappe.whitelist()
