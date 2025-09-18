@@ -192,7 +192,7 @@ def assign_custom_loyalty_now(program_name):
                 program.customer_territory,
             ]
         else:
-            filters["territory"] = [program.customer_territory]
+            filters["territory"] = program.customer_territory
 
     if not filters:
         frappe.throw("No Customer Group or Territory defined for this Loyalty Program")
@@ -203,7 +203,9 @@ def assign_custom_loyalty_now(program_name):
     skipped_count = 0
 
     for cust in customers:
-        existing_lp = frappe.db.get_value("Customer", cust, "loyalty_program")
+        customer_doc = frappe.get_doc("Customer", cust)
+        existing_lp = customer_doc.loyalty_program
+
         if existing_lp:
             existing_status = frappe.db.get_value(
                 "Loyalty Program", existing_lp, "custom_status"
@@ -213,20 +215,24 @@ def assign_custom_loyalty_now(program_name):
                 skipped_count += 1
                 continue
             elif existing_status in ("Expired", None):
-                frappe.db.set_value("Customer", cust, "loyalty_program", program.name)
+                customer_doc.loyalty_program = program.name
+                customer_doc.save(ignore_permissions=True)
                 assigned_count += 1
         else:
-            frappe.db.set_value("Customer", cust, "loyalty_program", program.name)
+            customer_doc.loyalty_program = program.name
+            customer_doc.save(ignore_permissions=True)
             assigned_count += 1
 
     program.custom_status = "Ongoing"
     program.save(ignore_permissions=True)
 
     frappe.db.commit()
+
     return (
         f"✅ Assigned Loyalty Program {program.name} to {assigned_count} customers. "
         f"⏭ Skipped {skipped_count} customers (already have active LP)."
     )
+
 
 
 def assign_loyalty_to_customers(lp):
