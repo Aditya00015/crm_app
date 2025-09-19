@@ -1,6 +1,6 @@
 frappe.ui.form.on("Loyalty Program", {
   refresh: function (frm) {
-    if (frm.doc.custom_status != "Ongoing") {
+    if (frm.doc.custom_status != "Ongoing" && frm.doc.auto_opt_in) {
       frm.add_custom_button("Assign Loyalty Program", function () {
         frappe.call({
           method:
