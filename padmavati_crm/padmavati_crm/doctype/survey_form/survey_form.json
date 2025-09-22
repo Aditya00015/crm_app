@@ -11,7 +11,6 @@
   "first_name",
   "contact_no",
   "whatsapp_no",
-  "contact",
   "email",
   "column_break_keyt",
   "employee",
@@ -56,12 +55,6 @@
    "fieldtype": "Data",
    "label": "Contact No ",
    "reqd": 1
-  },
-  {
-   "fieldname": "contact",
-   "fieldtype": "Link",
-   "label": "Contact",
-   "options": "Contact"
   },
   {
    "fieldname": "column_break_keyt",
@@ -135,7 +128,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2025-09-04 16:49:12.747083",
+ "modified": "2025-09-05 15:13:41.415240",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Survey Form",

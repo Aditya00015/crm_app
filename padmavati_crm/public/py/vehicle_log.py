@@ -36,8 +36,7 @@ def get_document_records_for_vehicle(doctype, vehicle_name):
             dr.documents_name,
             dr.documet_number,
             dr.issue_date,
-            dr.expiry_date,
-            dr.validity_period_months
+            dr.expiry_date
         FROM `tabDocument Record` dr
         JOIN `tabDynamic Link` dl ON dl.parent = dr.name
         WHERE dl.link_doctype = %s AND dl.link_name = %s
@@ -187,29 +186,79 @@ def remove_deleted_fields(docname, current_used_for=None):
             # frappe.msgprint(f"Client Script '{client_script_name}' not found.")
 
     return "Removed fields and client scripts for deleted child rows."
+@frappe.whitelist()
+def save_document_record(doc_name=None, data=None, attachments=None, attached_doctype=None, attached_docname=None):
+    print("\n\n\n\n",data,attachments)
+    """
+    Save Document Record and add attachments properly.
+    """
+    import json
+    data = json.loads(data or '{}')
+    attachments = json.loads(attachments or '[]')
+
+    if doc_name:
+        doc = frappe.get_doc("Document Record", doc_name)
+    else:
+        doc = frappe.new_doc("Document Record")
+
+    # populate fields
+    for k, v in data.items():
+        if doc.meta.get_field(k):
+            doc.set(k, v)
+
+    # link back to originating record if passed
+    if attached_doctype and attached_docname:
+        doc.link_doctype = attached_doctype
+        doc.link_name = attached_docname
+
+    # Save parent first (to get doc.name)
+    doc.save(ignore_permissions=True)
+
+    # --- Clear and re-add attachments ---
+    if attachments:
+        
+        
+            # normalize file_url
+            
+
+        file_doc = frappe.get_doc({
+            "doctype": "File",
+            "file_url": attachments,
+            "attached_to_doctype": doc.doctype,
+            "attached_to_name": doc.name,
+            "is_private": 0
+        })
+        file_doc.insert(ignore_permissions=True)
+
+            # doc.append("attachments", {
+            #     "file_url": file_url,
+            #     "file_name": file_url.split("/")[-1]
+            # })
+
+        doc.save(ignore_permissions=True)
+        frappe.db.commit()
+
+
+    return doc.name
 
 
 @frappe.whitelist()
 def create_dynamic_client_script(doctype_name):
-    """
-    Creates a Client Script in the specified Doctype to populate dynamic_html field
-    and triggers it on refresh.
-    """
     script_name = f"{doctype_name}-CustomDocumentList"
 
-    # Check if already exists
     if frappe.db.exists("Client Script", {"name": script_name}):
         return f"Client Script already exists for {doctype_name}"
 
+    # JS for Client Script
     script_content = f"""
 frappe.ui.form.on('{doctype_name}', {{
-    refresh: function(frm) {{
-        frm.trigger("dynamic_html");
+    refresh(frm) {{
+        frm.trigger('dynamic_html');
     }},
 
-    dynamic_html: function(frm) {{
+    dynamic_html(frm) {{
         if (!frm.fields_dict.dynamic_html) {{
-            console.log("dynamic_html field does not exist in this DocType. Skipping logic.");
+            console.log("dynamic_html field does not exist. Skipping logic.");
             return;
         }}
 
@@ -221,31 +270,26 @@ frappe.ui.form.on('{doctype_name}', {{
             }},
             callback: function(r) {{
                 if (r.message) {{
-                    console.log(r.message);
                     let html = `
-                        <div style="margin-top: 10px;">
+                        <div style="margin-top:10px;">
                             <h4>Document Records</h4>
-                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">`;
+                            <div style="display:flex;flex-wrap:wrap;gap:10px;">`;
 
                     r.message.forEach(function(record) {{
                         html += `
                             <div style="
-                                border: 1px solid #d1d8dd; 
-                                border-radius: 5px; 
-                                padding: 10px; 
-                                margin: 10px;
-                                width: 250px;
-                                background-color: #f9f9f9;
+                                border:1px solid #d1d8dd;
+                                border-radius:5px;
+                                padding:10px;
+                                width:250px;
+                                background-color:#f9f9f9;
                             ">`;
 
-                        // Show all images
+                        // attachments
                         if (record.attachments && record.attachments.length > 0) {{
                             html += `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">`;
                             record.attachments.forEach(function(file) {{
-                                html += `
-                                    <img src="${{file.file_url}}" alt="${{file.file_name || 'Attachment'}}"
-                                        style="max-width:100%;max-height:100px;border-radius:4px;">
-                                `;
+                                html += `<img src="${{file.file_url}}" alt="${{file.file_name}}" style="max-width:100%;max-height:100px;border-radius:4px;">`;
                             }});
                             html += `</div>`;
                         }}
@@ -257,73 +301,83 @@ frappe.ui.form.on('{doctype_name}', {{
                                 </a>
                             </h5>`;
 
-                        if (record.documet_number) {{
-                            html += `
-                                <p style="margin: 0;">
-                                    <strong>Number:</strong> ${{record.documet_number}}
-                                </p>
-                            `;
-                        }}
-
-                        if (record.issue_date) {{
-                            html += `
-                                <p style="margin: 0;">
-                                    <strong>Issue Date:</strong> ${{record.issue_date}}
-                                </p>
-                            `;
-                        }}
-
-                        if (record.expiry_date) {{
-                            html += `
-                                <p style="margin: 0;">
-                                    <strong>Expiry Date:</strong> ${{record.expiry_date}}
-                                </p>
-                            `;
-                        }}
-
-                        
-                        if (record.workflow_state) {{
-                            html += `
-                                <p style="margin: 0;">
-                                    <strong>Status:</strong> ${{record.workflow_state}}
-                                </p>
-                            `;
-                        }}
+                        if (record.documet_number) html += `<p><strong>Number:</strong> ${{record.documet_number}}</p>`;
+                        if (record.issue_date) html += `<p><strong>Issue Date:</strong> ${{record.issue_date}}</p>`;
+                        if (record.expiry_date) html += `<p><strong>Expiry Date:</strong> ${{record.expiry_date}}</p>`;
+                        if (record.workflow_state) html += `<p><strong>Status:</strong> ${{record.workflow_state}}</p>`;
 
                         html += `
                                 <button 
                                     style="
                                         margin-top:10px;
                                         padding:5px 10px;
-                                        background-color:rgb(3, 3, 3);
-                                        color: white;
-                                        border: none;
-                                        border-radius: 3px;
-                                        cursor: pointer;
+                                        background-color:#000;
+                                        color:#fff;
+                                        border:none;
+                                        border-radius:3px;
+                                        cursor:pointer;
                                     "
-                                    onclick="frappe.set_route('Form', 'Document Record', '${{record.name}}')"
+                                    onclick="open_document_dialog('${{record.name}}', '${doctype_name}')"
                                 >
                                     Edit
                                 </button>
-
-                            </div>
-                        `;
+                            </div>`;
                     }});
 
-                    html += `
-                            </div>
-                        </div>`;
-
+                    html += `</div></div>`;
                     frm.fields_dict.dynamic_html.$wrapper.html(html);
                 }}
             }}
         }});
     }}
 }});
+
+// global function to open dialog
+window.open_document_dialog = function(docname, doctype_name) {{
+    let d = new frappe.ui.Dialog({{
+        title: docname ? "Edit Document Record" : "New Document Record",
+        fields: [
+            {{fieldtype: "Data", fieldname: "documents_name", label: "Document Name", reqd:1}},
+            {{fieldtype: "Data", fieldname: "documet_number", label: "Number"}},
+            {{fieldtype: "Date", fieldname: "issue_date", label: "Issue Date"}},
+            {{fieldtype: "Date", fieldname: "expiry_date", label: "Expiry Date"}},
+            {{fieldtype: "Select", fieldname: "workflow_state", label: "Status", options:"Active\\nExpired\\nPending"}},
+            // Attach — will directly link file to the parent record
+            {{fieldtype: "Attach", fieldname: "attachments", label: "Attachments", reqd:0, multiple:1,
+              options: cur_frm.doctype + "," + cur_frm.doc.name }}
+        ],
+        primary_action_label: "Save",
+        primary_action(values) {{
+            frappe.call({{
+                method: "padmavati_crm.public.py.vehicle_log.save_document_record",
+                args: {{
+                    doc_name: docname,
+                    attached_doctype: cur_frm.doctype,
+                    attached_docname: cur_frm.doc.name,
+                    data: JSON.stringify(values),
+                    attachments: JSON.stringify(values.attachments || [])
+                }},
+                callback: function(r) {{
+                    if (!r.exc) {{
+                        frappe.msgprint("Document Record saved");
+                        d.hide();
+                        cur_frm.trigger('dynamic_html');
+                    }}
+                }}
+            }});
+        }}
+    }});
+
+    if (docname) {{
+        frappe.db.get_doc("Document Record", docname).then(function(doc) {{
+            d.set_values(doc);
+        }});
+    }}
+
+    d.show();
+}};
 """
 
-
-    # Create Client Script
     script_doc = frappe.new_doc("Client Script")
     script_doc.dt = doctype_name
     script_doc.script_type = "Client"

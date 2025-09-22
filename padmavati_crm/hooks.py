@@ -7,9 +7,11 @@ app_license = "mit"
 
 import frappe.model.document
 from padmavati_crm.overrides.document import check_if_latest
-
 frappe.model.document.Document.check_if_latest = check_if_latest
 
+from padmavati_crm.public.py.overide import CustomItemGSTDetails
+from india_compliance.gst_india.overrides.transaction import ItemGSTDetails
+ItemGSTDetails = CustomItemGSTDetails
 # Apps
 # ------------------
 
@@ -60,8 +62,8 @@ doctype_js = {
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
     "Loyalty Program":"public/js/loyalty_program.js",
-    "LMS Quiz":"public/js/lms_quiz.js"
-    
+    "LMS Quiz":"public/js/lms_quiz.js",
+    "Item Tax Template":"public/js/item_tax_template.js",
     # "Vehicle":"public/js/vehicle.js"
     
 }
@@ -164,6 +166,9 @@ override_doctype_class = {
    
 }
 
+# override_whitelisted_methods = {
+    
+# }
 # Document Events
 # ---------------
 # Hook on document methods and events
@@ -180,18 +185,21 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-    "Sales Order": {
-        "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
-    },
+    # "Sales Order": {
+    #     "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
+    # },
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
     },
-     "Sales Order": {
-    "validate": "padmavati_crm.public.py.rate.override_item_prices"
-    },
+    #  "Sales Order": {
+    # "validate": "padmavati_crm.public.py.salesorder.apply_custom_cess"
+    # },
        "*": {
         "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
     },
+     "Customer": {
+        "after_insert": "padmavati_crm.public.py.loyalty_program.assign_loyalty_to_new_customer"
+    }
 }
 
 
@@ -231,7 +239,8 @@ scheduler_events = {
 # ------------------------------
 #
 override_whitelisted_methods = {
-    "erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer"
+    "erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer",
+    
 }
 #
 # each overriding function accepts a `data` argument;
