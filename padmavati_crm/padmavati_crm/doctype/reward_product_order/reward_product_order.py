@@ -19,6 +19,30 @@ class RewardProductOrder(Document):
 
         self.check_customer_points()
 
+        redemption_mode = frappe.db.get_single_value(
+            "Loyality Program Settings", "product_redemption_mode"
+        )
+
+        if redemption_mode == "Single":
+            self.check_duplicate_redemption()
+
+    def check_duplicate_redemption(self):
+        """Prevent redeeming the same product twice in Single mode"""
+        exists = frappe.db.exists(
+            "Reward Product Order",
+            {
+                "customer_id": self.customer_id,
+                "product_id": self.product_id,
+                "workflow_state": "Requested",
+                "name": ["!=", self.name],
+            },
+        )
+        if exists:
+            frappe.throw(
+                f"Customer has already redeemed product '{self.product_id}'. "
+                f"Duplicate redemption is not allowed in Single mode."
+            )
+
     def check_customer_points(self):
 
         customer_points = int(self.customer_points or 0)
