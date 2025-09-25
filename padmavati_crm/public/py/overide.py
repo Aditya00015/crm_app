@@ -21,6 +21,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
     def set_item_code_wise_tax_details(self):
         # 1️⃣ Run the standard ERPNext logic first
         super().set_item_code_wise_tax_details()
+        
 
         total_cess_amount = 0
         item_wise_cess_map = {}
@@ -30,6 +31,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             item_taxes = self.item_tax_details.get(item_key)
             if not item_taxes:
                 continue
+            
 
             # 2️⃣ If our custom cess flag enabled → override cess amount
             if self._is_custom_cess_enabled(item):
@@ -41,6 +43,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
                         {"item_code": item.item_code, "price_list": "Standard Selling"},
                         "price_list_rate",
                     ) or 0
+                    print(mrp_value)
 
                     new_cess_amount = (mrp_value * cess_rate / 100) * item.qty
                     item_taxes["cess_amount"] = new_cess_amount
@@ -61,6 +64,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
                 tax_row.tax_amount = total_cess_amount
                 tax_row.base_tax_amount = total_cess_amount
                 tax_row.base_tax_amount_after_discount_amount = total_cess_amount
+                tax_row.tax_amount_after_discount_amount=total_cess_amount
                 tax_row.item_wise_tax_detail = json.dumps(item_wise_cess_map)
 
             if tax_row.included_in_print_rate:
@@ -72,25 +76,32 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             previous_total = tax_row.base_total
 
         # 5️⃣ Update totals
+        # 5️⃣ Update grand totals after custom cess logic
         if self.doc.get("taxes"):
-            included_tax_sum = sum(
-                tax.tax_amount for tax in self.doc.taxes if tax.included_in_print_rate
-            )
-            normal_tax_sum = sum(
-                tax.tax_amount for tax in self.doc.taxes if not tax.included_in_print_rate
-            )
+            included_tax_sum = sum(tax.tax_amount for tax in self.doc.taxes if tax.included_in_print_rate)
+            normal_tax_sum = sum(tax.tax_amount for tax in self.doc.taxes if not tax.included_in_print_rate)
 
             self.doc.total_taxes_and_charges = flt(
                 normal_tax_sum,
                 self.doc.precision("total_taxes_and_charges"),
             )
 
+            # Grand total in transaction currency
             self.doc.grand_total = self.doc.total + normal_tax_sum
-            self.doc.rounded_total = rounded(self.doc.grand_total)
+
+            # Base grand total (company currency)
+            conversion_rate = flt(self.doc.get("conversion_rate") or 1)
+            self.doc.base_grand_total = flt(
+                self.doc.grand_total * conversion_rate,
+                self.doc.precision("base_grand_total"),
+            )
+
+            # Rounded total in company currency
+            self.doc.rounded_total = rounded(self.doc.base_grand_total)
         else:
             self.doc.total_taxes_and_charges = 0.0
+            self.doc.base_grand_total = self.doc.total
 
-        frappe.logger().debug("Custom cess logic applied in CustomItemGSTDetails")
 
     def _is_custom_cess_enabled(self, item):
         if not item.get("item_tax_template"):
