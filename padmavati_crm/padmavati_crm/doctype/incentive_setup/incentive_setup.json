@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:INC-{YY}-{####}",
+ "creation": "2025-08-29 12:07:23.231880",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "incentive_name",
+  "period_from",
+  "period_to",
+  "territory",
+  "designation",
+  "calculation_type",
+  "incentive_slabs"
+ ],
+ "fields": [
+  {
+   "fieldname": "incentive_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Incentive Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Period From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "period_to",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Period To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "label": "Designation",
+   "options": "Designation"
+  },
+  {
+   "fieldname": "incentive_slabs",
+   "fieldtype": "Table",
+   "label": "Incentive Slabs",
+   "options": "Incentive Slabs"
+  },
+  {
+   "fieldname": "calculation_type",
+   "fieldtype": "Select",
+   "label": "Calculation Type",
+   "options": "Assigned Incentive\nTeam Performance",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-09-03 12:40:42.777390",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Incentive Setup",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,55 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-08-29 12:11:34.456652",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "from_",
+  "to",
+  "incentive_type",
+  "incentive_value"
+ ],
+ "fields": [
+  {
+   "fieldname": "incentive_value",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Incentive Value"
+  },
+  {
+   "fieldname": "to",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "To"
+  },
+  {
+   "fieldname": "incentive_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Incentive Type",
+   "options": "Percentage\nFixed"
+  },
+  {
+   "fieldname": "from_",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "From"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2025-09-02 14:59:47.568763",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Incentive Slabs",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -7,9 +7,11 @@ app_license = "mit"
 
 import frappe.model.document
 from padmavati_crm.overrides.document import check_if_latest
-
 frappe.model.document.Document.check_if_latest = check_if_latest
 
+from padmavati_crm.public.py.overide import CustomItemGSTDetails
+from india_compliance.gst_india.overrides.transaction import ItemGSTDetails
+ItemGSTDetails = CustomItemGSTDetails
 # Apps
 # ------------------
 
@@ -59,6 +61,9 @@ doctype_js = {
     "Address": "public/js/address.js",
     "Delivery Note": "public/js/delivery_note.js",
     "Opportunity":"public/js/opportunity.js",
+    "Loyalty Program":"public/js/loyalty_program.js",
+    "LMS Quiz":"public/js/lms_quiz.js"
+    
     # "Vehicle":"public/js/vehicle.js"
     
 }
@@ -133,6 +138,7 @@ doctype_js = {
 # Permissions
 # -----------
 # Permissions evaluated in scripted ways
+# override_taxes_and_totals = "padmavati_crm.overrides.tax.CustomTaxesAndTotals"
 
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
@@ -152,12 +158,16 @@ override_doctype_class = {
     "Customer": "padmavati_crm.overrides.customer.CustomCustomer",
     "Employee": "padmavati_crm.public.py.employee.CustomEmployee",
     "Address": "padmavati_crm.public.py.address.customAddress",
+    # "Sales Order": "padmavati_crm.public.py.salesorder.CustomSalesOrder",
+    "Loyalty Program":"padmavati_crm.public.py.loyalty_program.customLoyaltyProgram",
     # "Vehicle Log": "padmavati_crm.public.py.vehicle_log.CustomVehicleLog",
     # "Vehicle": "padmavati_crm.public.py.vehicle.CustomVehicle",
     # "Delivery Note": "padmavati_crm.public.py.delivery_note.CustomDeliveryNote",
    
 }
-
+# override_whitelisted_methods = {
+    
+# }
 # Document Events
 # ---------------
 # Hook on document methods and events
@@ -174,15 +184,15 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-    "Sales Order": {
-        "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
-    },
+    # "Sales Order": {
+    #     "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
+    # },
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
     },
-     "Sales Order": {
-    "validate": "padmavati_crm.public.py.rate.override_item_prices"
-    },
+    #  "Sales Order": {
+    # "validate": "padmavati_crm.public.py.salesorder.apply_custom_cess"
+    # },
        "*": {
         "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
     },
@@ -196,6 +206,24 @@ scheduler_events = {
     "monthly_template_target_update": {
         "00 23 * * *": ["padmavati_crm.public.py.salesPerson.updateTarget"]
     },
+    "daily": [
+        "padmavati_crm.public.py.loyalty_program.loyalty_program_month_end_rollover"
+    ],
+  
+    "cron": {
+        # ✅ Update Sales Incentives daily at 11 PM
+        "0 23 * * *": [
+            "padmavati_crm.padmavati_crm.doctype.sales_incentive.sales_incentive.update_daily_achieved"
+        ],
+        # ✅ Monthly target update (your existing one, renamed properly into cron)
+        "0 23 * * *": [
+            "padmavati_crm.public.py.salesPerson.updateTarget"
+        ],
+        # Example if you want 1st day of every month at 1 AM
+        "0 1 1 * *": [
+            "padmavati_crm.padmavati_crm.doctype.incentive_setup.incentive_setup.generate_incentives"
+        ]
+    },
 }
 
 # Testing
@@ -207,7 +235,8 @@ scheduler_events = {
 # ------------------------------
 #
 override_whitelisted_methods = {
-    "erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer"
+    "erpnext.crm.doctype.lead.lead.make_customer": "padmavati_crm.public.py.lead.make_customer",
+    
 }
 #
 # each overriding function accepts a `data` argument;
@@ -312,7 +341,7 @@ fixtures = [
     # },
     {
         "dt": "Workflow",
-        "filters": [["workflow_name", "in", ["Document Record"]]]
+        "filters": [["workflow_name", "in", ["Reward Product Order Approval"]]]
     },
     {
         "dt": "Workflow Action Master",

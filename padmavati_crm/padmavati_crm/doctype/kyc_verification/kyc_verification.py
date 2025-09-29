@@ -44,6 +44,50 @@ class KYCVerification(Document):
         self.set_verification_dates()
         self.fetch_customer_company()
         self.update_customer_contract_payment()
+        self.create_contact()
+    def create_contact(self):
+        if not self.contact_no:
+            return
+
+        # 🔍 Check if a Contact already exists with this number (check parent + child table)
+        existing_contact = frappe.db.exists("Contact", {"mobile_no": self.contact_no})
+        if not existing_contact:
+            existing_contact = frappe.db.sql("""
+                SELECT parent
+                FROM `tabContact Phone`
+                WHERE phone = %(contact_no)s OR phone = %(contact_no)s
+                LIMIT 1
+            """, {"contact_no": self.contact_no}, as_dict=True)
+
+        if existing_contact:
+            return  # Already exists, do nothing
+
+        # 🚀 Create new Contact with child tables
+        contact = frappe.get_doc({
+            "doctype": "Contact",
+            "first_name": self.first_name or "Unknown",
+            "email_ids": [
+                {
+                    "email_id": self.user,
+                    "is_primary": 1
+                }
+            ] if self.user else [],
+            "phone_nos": [
+                {
+                    "phone": self.contact_no,
+                    "is_primary_phone": 1,
+                    "is_primary_mobile_no": 1
+                }
+            ],
+            "links": [
+                {
+                    "link_doctype": "Survey Form",
+                    "link_name": self.name
+                }
+            ]
+        })
+        contact.insert(ignore_permissions=True)
+        frappe.msgprint(f"Contact {contact.name} created successfully and linked to Survey Form {self.name}.")
 
     def update_customer_contract_payment(self):
         if self.status == "Verified" and self.reference_type == "Customer":

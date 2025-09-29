@@ -1,0 +1,103 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:SINC-{YY}-{#####}",
+ "creation": "2025-08-29 12:23:27.631752",
+ "default_view": "List",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_incentive",
+  "sales_person",
+  "period_from",
+  "period_to",
+  "territory",
+  "achieved_amount",
+  "target_amount",
+  "achievement_",
+  "incentive_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_incentive",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Reference Incentive",
+   "options": "Incentive Setup"
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Sales Person",
+   "options": "Sales Person"
+  },
+  {
+   "fetch_from": "reference_incentive.period_from",
+   "fieldname": "period_from",
+   "fieldtype": "Date",
+   "label": "Period From"
+  },
+  {
+   "fetch_from": "reference_incentive.period_to",
+   "fieldname": "period_to",
+   "fieldtype": "Date",
+   "label": "Period To"
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Territory",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "achieved_amount",
+   "fieldtype": "Int",
+   "label": "Achieved Amount"
+  },
+  {
+   "fieldname": "achievement_",
+   "fieldtype": "Percent",
+   "label": "Achievement %"
+  },
+  {
+   "fieldname": "incentive_amount",
+   "fieldtype": "Int",
+   "label": "Incentive Amount"
+  },
+  {
+   "fieldname": "target_amount",
+   "fieldtype": "Int",
+   "label": "Target Amount"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2025-09-03 12:47:19.681789",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Sales Incentive",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "sales_person",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
