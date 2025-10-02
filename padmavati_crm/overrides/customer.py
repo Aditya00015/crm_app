@@ -16,7 +16,7 @@ class CustomCustomer(ERPNextCustomer):
 
         if not info:
             company = get_global_default("company")
-            currency = frappe.db.get_value("Company", company, "default_currency") or frappe.db.get_value("Currency", {"is_default": 1})
+            currency = frappe.db.get_value("Company", company, "default_currency")
             info = [{
                 "company": company,
                 "billing_this_year": 0.0,
