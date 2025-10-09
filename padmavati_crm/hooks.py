@@ -322,7 +322,10 @@ fixtures = [
     #     "dt": "Print Format",
     #     "filters": [["module", "=", "Padmavati_CRM"]],
     # },
-    # {"dt": "Letter Head"},
+    {
+        "dt": "Letter Head",
+        "filters": [["name", "in", ["Commom Header"]]],
+     },
     # {
     #     "dt": "Role",
     #     "filters": [
