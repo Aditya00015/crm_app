@@ -310,10 +310,10 @@ override_whitelisted_methods = {
 
 fixtures = [
     # {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
-    # {
-    #     "dt": "Workspace",
-    #     "filters": [["title", "=", "Target"]],
-    # },
+    {
+        "dt": "Workspace",
+        "filters": [["title", "=", "Target"]],
+    },
     # {
     #     "dt": "Property Setter",
     #     "filters": [["module", "=", "Padmavati_CRM"]],
