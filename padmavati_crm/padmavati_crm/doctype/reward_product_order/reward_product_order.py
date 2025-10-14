@@ -79,6 +79,8 @@ class RewardProductOrder(Document):
 
             from frappe.utils import flt
 
+            reward_message = f"Great choice! You’ve redeemed {self.gift_points} Points on {nowdate()} for your reward."
+
             loyalty_entry = frappe.get_doc(
                 {
                     "doctype": "Loyalty Point Entry",
@@ -90,6 +92,7 @@ class RewardProductOrder(Document):
                     "posting_date": nowdate(),
                     "expiry_date": nowdate(),
                     "company": self.company,
+                    "custom_reward_message": reward_message,
                 }
             )
             loyalty_entry.insert(ignore_permissions=True)

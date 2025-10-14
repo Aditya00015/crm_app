@@ -194,9 +194,9 @@ doc_events = {
     #  "Sales Order": {
     # "validate": "padmavati_crm.public.py.salesorder.apply_custom_cess"
     # },
-       "*": {
-        "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
-    },
+    #    "*": {
+    #     "validate": "padmavati_crm.public.py.vehicle_log.create_document_records_generic",
+    # },
      "Customer": {
         "after_insert": "padmavati_crm.public.py.loyalty_program.assign_loyalty_to_new_customer"
     }
@@ -310,10 +310,10 @@ override_whitelisted_methods = {
 
 fixtures = [
     # {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
-    # {
-    #     "dt": "Workspace",
-    #     "filters": [["title", "=", "Target"]],
-    # },
+    {
+        "dt": "Workspace",
+        "filters": [["title", "=", "Target"]],
+    },
     # {
     #     "dt": "Property Setter",
     #     "filters": [["module", "=", "Padmavati_CRM"]],
@@ -322,7 +322,10 @@ fixtures = [
     #     "dt": "Print Format",
     #     "filters": [["module", "=", "Padmavati_CRM"]],
     # },
-    # {"dt": "Letter Head"},
+    {
+        "dt": "Letter Head",
+        "filters": [["name", "in", ["Commom Header"]]],
+     },
     # {
     #     "dt": "Role",
     #     "filters": [
