@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestMaterialRifle(FrappeTestCase):
+class TestMaterialRefill(FrappeTestCase):
 	pass

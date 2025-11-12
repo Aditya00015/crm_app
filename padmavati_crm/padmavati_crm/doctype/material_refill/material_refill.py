@@ -5,7 +5,7 @@ import frappe
 from frappe.model.document import Document
 
 
-class MaterialRifle(Document):
+class MaterialRefill(Document):
 	def validate(self):
 		if self.from_time and self.added_qty:
 			production_capacity = frappe.db.get_value(
