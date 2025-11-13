@@ -1,14 +1,21 @@
 __version__ = "1.2.0"
 
 
+
 import importlib
 
-def monkey_patch_item_gst_details():
-    from padmavati_crm.public.py.overide import CustomItemGSTDetails
-    # import the real module object where ItemGSTDetails lives
-    m = importlib.import_module("india_compliance.gst_india.overrides.transaction")
-    # override the class in the module itself
-    m.ItemGSTDetails = CustomItemGSTDetails
+def monkey_patch_item_gst_overrides():
+    """Monkey-patch India Compliance GST classes."""
+    from padmavati_crm.public.py.overide import (
+        CustomItemGSTDetails,
+        CustomItemGSTTreatment,
+    )
 
-# run immediately at module import
-monkey_patch_item_gst_details()
+    m = importlib.import_module("india_compliance.gst_india.overrides.transaction")
+
+    # Replace both classes at runtime
+    m.ItemGSTDetails = CustomItemGSTDetails
+    m.ItemGSTTreatment = CustomItemGSTTreatment
+
+# Run patch immediately
+monkey_patch_item_gst_overrides()
