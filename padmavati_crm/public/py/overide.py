@@ -1,7 +1,7 @@
 import frappe, json
 from india_compliance.gst_india.overrides.transaction import ItemGSTDetails as BaseItemGSTDetails
 from frappe.utils import flt, rounded
-
+from india_compliance.gst_india.overrides.transaction import ItemGSTTreatment as BaseItemGSTTreatment
 class CustomItemGSTDetails(BaseItemGSTDetails):
     """Your overridden GST Details class with custom cess logic"""
     def update(self, doc):
@@ -114,3 +114,103 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             limit=1
         )
         return bool(child_rows)
+
+
+
+class CustomItemGSTTreatment(BaseItemGSTTreatment):
+    """Override GST treatment to handle MRP-based tax logic."""
+
+    def set(self, doc):
+        super().set(doc)
+
+        # Apply MRP cess only for Purchase docs
+        if doc.doctype in ("Purchase Invoice", "Purchase Order"):
+            self.apply_mrp_based_tax(doc)
+
+
+    def apply_mrp_based_tax(self, doc):
+        """Apply cess/tax based on MRP for items that have custom flag."""
+        if not doc.get("items"):
+            return
+
+        total_cess_amount = 0
+        item_wise_tax_map = {}
+
+        for item in doc.get("items"):
+            if not item.get("qty") or item.qty <= 0:
+                continue
+
+            if not self._is_custom_cess_enabled(item):
+                continue
+
+            cess_rate = frappe.db.get_value(
+                "Item Tax Template Detail",
+                {"parent": item.item_tax_template, "custom_cess_on_mrp": 1},
+                "tax_rate",
+            )
+
+            if not cess_rate:
+                continue
+
+            # Fetch MRP (from Item Price or Item master)
+            mrp_value = frappe.db.get_value(
+                "Item Price",
+                {"item_code": item.item_code, "price_list": "Standard Buying"},
+                "price_list_rate",
+            ) or frappe.db.get_value("Item", item.item_code, "mrp") or 0
+            print(mrp_value)
+            if not mrp_value:
+                continue
+
+            cess_amount = (mrp_value * cess_rate / 100) * item.qty
+
+            # optional fields on item row for visibility
+            item.cess_rate = cess_rate
+            item.cess_amount = cess_amount
+
+            item_wise_tax_map[item.item_code] = [cess_rate, cess_amount]
+            total_cess_amount += cess_amount
+
+        if total_cess_amount:
+            self._update_cess_tax_row(doc, total_cess_amount, item_wise_tax_map)
+
+    def _update_cess_tax_row(self, doc, total_cess_amount, item_wise_tax_map):
+        """Find or create the cess row and update values."""
+        import json
+
+        cess_row = None
+        for tax_row in doc.get("taxes", []):
+            if tax_row.get("gst_tax_type") == "cess":
+                cess_row = tax_row
+                break
+
+        if not cess_row:
+            cess_row = doc.append("taxes", {})
+            cess_row.charge_type = "On Net Total"
+            cess_row.description = "CESS on MRP"
+            cess_row.account_head = self._get_cess_account(doc)
+            cess_row.gst_tax_type = "cess"
+            cess_row.rate = 0
+
+        cess_row.tax_amount = total_cess_amount
+        cess_row.base_tax_amount = total_cess_amount
+        cess_row.item_wise_tax_detail = json.dumps(item_wise_tax_map)
+
+        # Recalculate document totals properly
+        # calculate_taxes_and_totals(doc)
+
+    def _get_cess_account(self, doc):
+        """Fetch CESS account for company."""
+        return (
+            frappe.db.get_value("Account", {"account_name": "CESS", "company": doc.company})
+            or f"CESS - {doc.company}"
+        )
+
+    def _is_custom_cess_enabled(self, item):
+        """Check if template has custom_cess_on_mrp flag."""
+        if not item.get("item_tax_template"):
+            return False
+        return frappe.db.exists(
+            "Item Tax Template Detail",
+            {"parent": item.item_tax_template, "custom_cess_on_mrp": 1},
+        )
