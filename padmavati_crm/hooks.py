@@ -215,6 +215,9 @@ scheduler_events = {
     ],
   
     "cron": {
+         "* * * * *": [
+            "padmavati_crm.padmavati_crm.doctype.material_refill.material_refill.send_material_refill_notifications"
+        ],
         # ✅ Update Sales Incentives daily at 11 PM
         "0 23 * * *": [
             "padmavati_crm.padmavati_crm.doctype.sales_incentive.sales_incentive.update_daily_achieved"
