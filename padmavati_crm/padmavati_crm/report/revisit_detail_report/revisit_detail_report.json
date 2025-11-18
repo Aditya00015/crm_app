@@ -1,0 +1,39 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2025-11-18 16:23:08.810393",
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "json": "{\"filters\":[],\"fields\":[[\"name\",\"Event\"],[\"docstatus\",\"Event\"],[\"subject\",\"Event\"],[\"status\",\"Event\"],[\"starts_on\",\"Event\"],[\"ends_on\",\"Event\"],[\"description\",\"Event\"],[\"reference_docname\",\"Event Participants\"],[\"link_name\",\"Dynamic Link\"]],\"order_by\":\"`tabEvent`.`modified` desc\",\"add_totals_row\":0,\"page_length\":2500,\"column_widths\":{\"name\":120,\"subject\":120,\"status\":120,\"starts_on\":120,\"ends_on\":120,\"description\":300,\"Event Participants:reference_docname\":120,\"Dynamic Link:link_name\":120},\"group_by\":null}",
+ "letter_head": "Commom Header",
+ "letterhead": null,
+ "modified": "2025-11-18 16:29:55.802754",
+ "modified_by": "Administrator",
+ "module": "Padmavati_CRM",
+ "name": "Revisit Detail Report",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Event",
+ "report_name": "Revisit Detail Report",
+ "report_type": "Report Builder",
+ "roles": [
+  {
+   "role": "All"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Sales Officer"
+  },
+  {
+   "role": "Area Sales Manager"
+  }
+ ],
+ "timeout": 0
+}
