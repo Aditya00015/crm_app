@@ -1,10 +1,11 @@
 import frappe, json
 from india_compliance.gst_india.overrides.transaction import ItemGSTDetails as BaseItemGSTDetails
 from frappe.utils import flt, rounded
-from india_compliance.gst_india.overrides.transaction import ItemGSTTreatment as BaseItemGSTTreatment
+from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 class CustomItemGSTDetails(BaseItemGSTDetails):
     """Your overridden GST Details class with custom cess logic"""
     def update(self, doc):
+        print("call this")
         """Ensure cess logic runs on update."""
         self.doc = doc
         if not self.doc.get("items"):
@@ -37,10 +38,15 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
             if self._is_custom_cess_enabled(item):
                 cess_rate = item_taxes.get("cess_rate", 0)
                 if cess_rate:
+                    if self.doc.doctype in ["Purchase Invoice", "Purchase Order", "Purchase Receipt"]:
+                        price_list = "Standard Buying"
+                    else:
+                        price_list = "Standard Selling"
+
                     # MRP-based cess
                     mrp_value = frappe.db.get_value(
                         "Item Price",
-                        {"item_code": item.item_code, "price_list": "Standard Selling"},
+                        {"item_code": item.item_code,"price_list":price_list},
                         "price_list_rate",
                     ) or 0
                     print(mrp_value)
@@ -66,6 +72,7 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
                 tax_row.base_tax_amount_after_discount_amount = total_cess_amount
                 tax_row.tax_amount_after_discount_amount=total_cess_amount
                 tax_row.item_wise_tax_detail = json.dumps(item_wise_cess_map)
+                print(tax_row.item_wise_tax_detail)
 
             if tax_row.included_in_print_rate:
                 tax_row.base_total = flt(previous_total - tax_row.tax_amount)
@@ -79,28 +86,54 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
         # 5️⃣ Update grand totals after custom cess logic
         if self.doc.get("taxes"):
             included_tax_sum = sum(tax.tax_amount for tax in self.doc.taxes if tax.included_in_print_rate)
-            normal_tax_sum = sum(tax.tax_amount for tax in self.doc.taxes if not tax.included_in_print_rate)
+        # Sum normal taxes (not included in print rate)
+        normal_tax_sum = sum(
+            flt(t.tax_amount) for t in self.doc.taxes if not t.included_in_print_rate
+        )
 
-            self.doc.total_taxes_and_charges = flt(
-                normal_tax_sum,
-                self.doc.precision("total_taxes_and_charges"),
+        # Sum included taxes
+        included_tax_sum = sum(
+            flt(t.tax_amount) for t in self.doc.taxes if t.included_in_print_rate
+        )
+
+        # 1️⃣ Transaction currency totals
+        self.doc.total_taxes_and_charges = flt(
+            normal_tax_sum,
+            self.doc.precision("total_taxes_and_charges")
+        )
+
+        # 2️⃣ Base currency totals
+        conversion_rate = flt(self.doc.get("conversion_rate") or 1)
+        self.doc.base_total_taxes_and_charges = flt(
+            normal_tax_sum * conversion_rate,
+            self.doc.precision("base_total_taxes_and_charges")
+        )
+
+        # 3️⃣ Grand totals
+        self.doc.grand_total = flt(self.doc.total + normal_tax_sum)
+        self.doc.base_grand_total = flt(
+            self.doc.grand_total * conversion_rate,
+            self.doc.precision("base_grand_total"),
+        )
+
+        # 4️⃣ Outstanding only for Sales Invoice
+        if self.doc.doctype == "Sales Invoice":
+            self.doc.outstanding_amount = flt(
+                self.doc.base_grand_total - flt(self.doc.total_advance),
+                self.doc.precision("outstanding_amount"),
             )
 
-            # Grand total in transaction currency
-            self.doc.grand_total = self.doc.total + normal_tax_sum
+        # 5️⃣ Rounded total
+        self.doc.rounded_total = rounded(self.doc.base_grand_total)
 
-            # Base grand total (company currency)
-            conversion_rate = flt(self.doc.get("conversion_rate") or 1)
-            self.doc.base_grand_total = flt(
-                self.doc.grand_total * conversion_rate,
-                self.doc.precision("base_grand_total"),
-            )
-
-            # Rounded total in company currency
-            self.doc.rounded_total = rounded(self.doc.base_grand_total)
-        else:
-            self.doc.total_taxes_and_charges = 0.0
-            self.doc.base_grand_total = self.doc.total
+        # Force-write: ERPNext sometimes overwrites again during save()
+        frappe.db.set_value(
+            self.doc.doctype,
+            self.doc.name,
+            "base_total_taxes_and_charges",
+            self.doc.base_total_taxes_and_charges,
+        )
+        
 
 
     def _is_custom_cess_enabled(self, item):
@@ -117,100 +150,58 @@ class CustomItemGSTDetails(BaseItemGSTDetails):
 
 
 
-class CustomItemGSTTreatment(BaseItemGSTTreatment):
-    """Override GST treatment to handle MRP-based tax logic."""
-
-    def set(self, doc):
-        super().set(doc)
-
-        # Apply MRP cess only for Purchase docs
-        if doc.doctype in ("Purchase Invoice", "Purchase Order"):
-            self.apply_mrp_based_tax(doc)
+class CustomSalesInvoice(SalesInvoice):
+    def __init__(self, *args, **kwargs):
+        print("Custom SalesInvoice LOADED ✔")
+        super().__init__(*args, **kwargs)
 
 
-    def apply_mrp_based_tax(self, doc):
-        """Apply cess/tax based on MRP for items that have custom flag."""
-        if not doc.get("items"):
-            return
+    def make_customer_gl_entry(self, gl_entries):
+        """Fully override ERPNext customer GL creation"""
 
-        total_cess_amount = 0
-        item_wise_tax_map = {}
+        # ---- Original ERPNext logic (copied) ----
+        grand_total = (
+            self.rounded_total
+            if (self.rounding_adjustment and self.rounded_total)
+            else self.grand_total
+        )
 
-        for item in doc.get("items"):
-            if not item.get("qty") or item.qty <= 0:
-                continue
+        base_grand_total = frappe.utils.flt(
+            self.base_rounded_total
+            if (self.base_rounding_adjustment and self.base_rounded_total)
+            else self.base_grand_total,
+            self.precision("base_grand_total"),
+        )
 
-            if not self._is_custom_cess_enabled(item):
-                continue
-
-            cess_rate = frappe.db.get_value(
-                "Item Tax Template Detail",
-                {"parent": item.item_tax_template, "custom_cess_on_mrp": 1},
-                "tax_rate",
+        if grand_total and not self.is_internal_transfer():
+            against_voucher = (
+                self.return_against
+                if self.is_return and self.return_against and not self.update_outstanding_for_self
+                else self.name
             )
 
-            if not cess_rate:
-                continue
 
-            # Fetch MRP (from Item Price or Item master)
-            mrp_value = frappe.db.get_value(
-                "Item Price",
-                {"item_code": item.item_code, "price_list": "Standard Buying"},
-                "price_list_rate",
-            ) or frappe.db.get_value("Item", item.item_code, "mrp") or 0
-            print(mrp_value)
-            if not mrp_value:
-                continue
+            gl_entries.append(
+                self.get_gl_dict(
+                    {
+                        "account": self.debit_to,
+                        "party_type": "Customer",
+                        "party": self.customer,
+                        "due_date": self.due_date,
+                        "against": self.against_income_account,
+                        "debit": grand_total,
+                        "debit_in_account_currency": (
+                            grand_total
+                        ),
+                        "debit_in_transaction_currency": grand_total,
+                        "against_voucher": against_voucher,
+                        "against_voucher_type": self.doctype,
+                        "cost_center": self.cost_center,
+                        "project": self.project,
+                    },
+                    self.party_account_currency,
+                    item=self,
+                )
+            )
 
-            cess_amount = (mrp_value * cess_rate / 100) * item.qty
-
-            # optional fields on item row for visibility
-            item.cess_rate = cess_rate
-            item.cess_amount = cess_amount
-
-            item_wise_tax_map[item.item_code] = [cess_rate, cess_amount]
-            total_cess_amount += cess_amount
-
-        if total_cess_amount:
-            self._update_cess_tax_row(doc, total_cess_amount, item_wise_tax_map)
-
-    def _update_cess_tax_row(self, doc, total_cess_amount, item_wise_tax_map):
-        """Find or create the cess row and update values."""
-        import json
-
-        cess_row = None
-        for tax_row in doc.get("taxes", []):
-            if tax_row.get("gst_tax_type") == "cess":
-                cess_row = tax_row
-                break
-
-        if not cess_row:
-            cess_row = doc.append("taxes", {})
-            cess_row.charge_type = "On Net Total"
-            cess_row.description = "CESS on MRP"
-            cess_row.account_head = self._get_cess_account(doc)
-            cess_row.gst_tax_type = "cess"
-            cess_row.rate = 0
-
-        cess_row.tax_amount = total_cess_amount
-        cess_row.base_tax_amount = total_cess_amount
-        cess_row.item_wise_tax_detail = json.dumps(item_wise_tax_map)
-
-        # Recalculate document totals properly
-        # calculate_taxes_and_totals(doc)
-
-    def _get_cess_account(self, doc):
-        """Fetch CESS account for company."""
-        return (
-            frappe.db.get_value("Account", {"account_name": "CESS", "company": doc.company})
-            or f"CESS - {doc.company}"
-        )
-
-    def _is_custom_cess_enabled(self, item):
-        """Check if template has custom_cess_on_mrp flag."""
-        if not item.get("item_tax_template"):
-            return False
-        return frappe.db.exists(
-            "Item Tax Template Detail",
-            {"parent": item.item_tax_template, "custom_cess_on_mrp": 1},
-        )
+  

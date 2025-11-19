@@ -185,9 +185,9 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-    # "Sales Order": {
-    #     "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
-    # },
+    "Sales Order": {
+        "validate": "padmavati_crm.public.py.salesorder.update_sales_team",
+    },
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
     },
@@ -215,6 +215,9 @@ scheduler_events = {
     ],
   
     "cron": {
+         "* * * * *": [
+            "padmavati_crm.padmavati_crm.doctype.material_refill.material_refill.send_material_refill_notifications"
+        ],
         # ✅ Update Sales Incentives daily at 11 PM
         "0 23 * * *": [
             "padmavati_crm.padmavati_crm.doctype.sales_incentive.sales_incentive.update_daily_achieved"
@@ -312,7 +315,7 @@ fixtures = [
     # {"dt": "Custom Field", "filters": [["module", "=", "Padmavati_CRM"]]},
     {
         "dt": "Workspace",
-        "filters": [["title", "=", "Target"]],
+        "filters": [["title", "in", ["Target","CRM"]]],
     },
     # {
     #     "dt": "Property Setter",

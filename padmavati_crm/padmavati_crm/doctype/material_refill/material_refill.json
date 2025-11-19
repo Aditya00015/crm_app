@@ -12,7 +12,8 @@
   "to_time",
   "column_break_sbsr",
   "time_in_mins",
-  "added_qty"
+  "added_qty",
+  "status"
  ],
  "fields": [
   {
@@ -58,12 +59,18 @@
    "fieldtype": "Float",
    "label": "Added Qty",
    "non_negative": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Issued\nConsuming\nCompleted"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-11-04 11:14:05.972314",
+ "modified": "2025-11-14 14:23:45.931672",
  "modified_by": "Administrator",
  "module": "Padmavati_CRM",
  "name": "Material Refill",
