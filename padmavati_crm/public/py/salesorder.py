@@ -193,3 +193,13 @@ def get_terms_and_conditions():
     """, as_dict=True)
 
     return result[0]["name"] if result else None
+
+
+def update_sales_team(doc, method):
+    if doc.custom_sales_person and (not doc.sales_team or len(doc.sales_team) == 0):
+        doc.append("sales_team", {
+            "sales_person": doc.custom_sales_person,
+            "allocated_percentage": 100,
+            "allocated_amount": doc.rounded_total,
+        })
+        frappe.db.commit()  # Ensure the change is saved

@@ -185,9 +185,9 @@ doc_events = {
     "Sales Person": {
         "after_insert": "padmavati_crm.public.py.salesPerson.SalesPerson_enqueue"
     },
-    # "Sales Order": {
-    #     "validate": "padmavati_crm.public.py.salesorder.validate_sales_order",
-    # },
+    "Sales Order": {
+        "validate": "padmavati_crm.public.py.salesorder.update_sales_team",
+    },
     "Address": {
         "after_insert": "padmavati_crm.public.py.address.autoFetchCoords",
     },
